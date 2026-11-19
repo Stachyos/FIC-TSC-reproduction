@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/hfawaz/InceptionTime",
+  "revision": "952d115e83fb3a66d75c5858c702f8dd5eeb18b7",
+  "reference": "classifiers/inception.py",
+  "implementation": "PyTorch architecture port in tsbench/models/native.py",
+  "license": "GPL-3.0",
+  "fic_tsc_algorithm": {
+    "paper": "FIC-TSC: Learning Time Series Classification with Fisher Information Constraint",
+    "publication": "ICML 2025, PMLR 267",
+    "url": "https://proceedings.mlr.press/v267/chen25cq.html",
+    "basis": "Equations 3-6, Algorithm 1, Appendix D",
+    "implementation": "tsbench/fic.py, FICTSC MLP head and AdamW training path",
+    "note": "Paper-derived implementation; not a copy of an official FIC-TSC source repository"
+  }
+}

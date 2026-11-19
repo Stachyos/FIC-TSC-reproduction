@@ -1,0 +1,152 @@
+"""Exact interruption/resume, not merely 'can load a state dictionary'."""
+import json
+import random
+
+import numpy as np
+import pandas as pd
+import pytest
+import torch
+from torch import nn
+
+import tsbench.training as training
+
+
+class StochasticTiny(nn.Module):
+    """Exercise model buffers and all three training RNGs using a tiny test net."""
+    def __init__(self):
+        super().__init__()
+        self.layers=nn.Sequential(nn.Flatten(),nn.Linear(12,16),nn.BatchNorm1d(16),nn.ReLU(),nn.Dropout(.3),nn.Linear(16,2))
+
+    def forward(self,x):
+        if self.training:
+            x=x+random.random()*.05+float(np.random.normal(0,.02))
+        return self.layers(x)
+
+
+@pytest.fixture(autouse=True)
+def single_thread():
+    previous=torch.get_num_threads()
+    torch.set_num_threads(1)
+    yield
+    torch.set_num_threads(previous)
+
+
+def samples():
+    rng=np.random.default_rng(3)
+    X=rng.normal(size=(20,1,12)).astype(np.float32)
+    y=np.tile(np.arange(2),10).astype(np.int64)
+    return X[:16],y[:16],X[16:],y[16:]
+
+
+def config(**overrides):
+    result=dict(seed=77,epochs=8,batch_size=4,lr=.005,weight_decay=0.,patience=0,checkpoint_every=3,log_every=100,code_revision='resume-test')
+    result.update(overrides)
+    return result
+
+
+def fresh_model(seed=77):
+    training.seed_everything(seed)
+    return StochasticTiny()
+
+
+def read_checkpoint(path):
+    return torch.load(path,map_location='cpu',weights_only=True)
+
+
+def assert_equal_state(a,b):
+    assert a.keys()==b.keys()
+    for key in a:
+        assert torch.equal(a[key],b[key]),key
+
+
+def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path,monkeypatch):
+    reference_dir=tmp_path/'reference'
+    resumed_dir=tmp_path/'resumed'
+    original_save=training._atomic_torch_save
+    training.fit_torch(fresh_model(),*samples(),reference_dir,config(),'cpu')
+
+    class SimulatedInterruption(Exception):
+        pass
+
+    def interrupt_after_commit(payload,path):
+        original_save(payload,path)
+        if path.name=='latest.pt' and payload['epoch']==3:
+            raise SimulatedInterruption
+
+    monkeypatch.setattr(training,'_atomic_torch_save',interrupt_after_commit)
+    with pytest.raises(SimulatedInterruption):
+        training.fit_torch(fresh_model(),*samples(),resumed_dir,config(),'cpu')
+    partial=read_checkpoint(resumed_dir/'latest.pt')
+    assert partial['epoch']==3 and partial['next_epoch']==4
+    assert not (resumed_dir/'training_complete.json').exists()
+
+    # A newer uncommitted best.pt can exist when power is lost between epoch
+    # checkpoints. It must not replace the committed best weights on resume.
+    bad_best=read_checkpoint(resumed_dir/'best.pt')
+    bad_best['epoch']=999
+    bad_best['model']={key:torch.zeros_like(value) for key,value in bad_best['model'].items()}
+    original_save(bad_best,resumed_dir/'best.pt')
+    monkeypatch.setattr(training,'_atomic_torch_save',original_save)
+    result=training.fit_torch(fresh_model(seed=999),*samples(),resumed_dir,config(checkpoint_every=2),'cpu')
+    assert result['resume_from_epoch']==3
+    assert result['epochs_trained']==8
+    assert result['skipped_completed'] is False
+    assert_equal_state(read_checkpoint(reference_dir/'latest.pt')['model'],read_checkpoint(resumed_dir/'latest.pt')['model'])
+    assert_equal_state(read_checkpoint(reference_dir/'best.pt')['model'],read_checkpoint(resumed_dir/'best.pt')['model'])
+    a=pd.read_csv(reference_dir/'history.csv').drop(columns='seconds')
+    b=pd.read_csv(resumed_dir/'history.csv').drop(columns='seconds')
+    pd.testing.assert_frame_equal(a,b,check_exact=True)
+    assert json.loads((resumed_dir/'training_status.json').read_text())['state']=='completed'
+
+
+def test_completed_member_is_skipped_but_settings_and_data_are_verified(tmp_path,monkeypatch):
+    directory=tmp_path/'complete'
+    args=samples()
+    result=training.fit_torch(fresh_model(),*args,directory,config(epochs=2),'cpu')
+    completed_model=fresh_model(seed=5)
+    expected=read_checkpoint(directory/'best.pt')['model']
+
+    def forbidden_training(*_args,**_kwargs):
+        raise AssertionError('A completed member was trained again')
+
+    monkeypatch.setattr(completed_model,'forward',forbidden_training)
+    skipped=training.fit_torch(completed_model,*args,directory,config(epochs=2),'cpu')
+    assert skipped['skipped_completed'] is True
+    assert skipped['best_epoch']==result['best_epoch']
+    assert_equal_state(expected,completed_model.state_dict())
+    with pytest.raises(ValueError,match='fingerprint mismatch'):
+        training.fit_torch(fresh_model(),*args,directory,config(epochs=3),'cpu')
+    changed=list(args)
+    changed[0]=changed[0]+1
+    with pytest.raises(ValueError,match='fingerprint mismatch'):
+        training.fit_torch(fresh_model(),*changed,directory,config(epochs=2),'cpu')
+
+
+def test_crash_after_final_checkpoint_only_finishes_completion_marker(tmp_path,monkeypatch):
+    directory=tmp_path/'final_commit'
+    training.fit_torch(fresh_model(),*samples(),directory,config(epochs=2),'cpu')
+    expected=read_checkpoint(directory/'best.pt')['model']
+    (directory/'training_complete.json').unlink()
+    model=fresh_model(seed=3)
+    def forbidden_training(*_args,**_kwargs):
+        raise AssertionError('The final committed epoch was replayed')
+    monkeypatch.setattr(model,'forward',forbidden_training)
+    result=training.fit_torch(model,*samples(),directory,config(epochs=2),'cpu')
+    assert result['resume_from_epoch']==2
+    assert result['epochs_trained']==2
+    assert_equal_state(expected,model.state_dict())
+    assert (directory/'training_complete.json').is_file()
+
+
+def test_overwrite_restarts_instead_of_loading_complete_member(tmp_path):
+    directory=tmp_path/'overwrite'
+    training.fit_torch(fresh_model(),*samples(),directory,config(epochs=2),'cpu')
+    result=training.fit_torch(fresh_model(),*samples(),directory,config(epochs=2,overwrite=True),'cpu')
+    assert result['resume_from_epoch']==0
+    assert result['skipped_completed'] is False
+
+
+def test_checkpoints_outside_project_are_not_loaded(tmp_path):
+    outside=training._PROJECT_ROOT.parent/'not-a-project-checkpoint.pt'
+    with pytest.raises(ValueError,match='restricted to this project'):
+        training._load_local_checkpoint(outside)

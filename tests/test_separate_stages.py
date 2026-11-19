@@ -1,0 +1,188 @@
+"""Separate train/test checks using mocked fitting and prediction only."""
+from copy import deepcopy
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+from torch import nn
+
+from tsbench import data, resources, runner
+from tsbench.data import DatasetSplit
+
+
+class StoredLogits(nn.Module):
+    """A saved parameter makes best/latest selection observable without training."""
+
+    def __init__(self, classes=2):
+        super().__init__()
+        self.logits = nn.Parameter(torch.zeros(classes))
+
+    def forward(self, values):
+        return self.logits.expand(len(values), -1)
+
+
+@pytest.fixture
+def staged(tmp_path, monkeypatch):
+    rng = np.random.default_rng(12)
+    dataset = DatasetSplit(
+        rng.normal(3, 2, size=(20, 1, 12)).astype(np.float32),
+        np.tile([0, 1], 10).astype(np.int64),
+        rng.normal(100, 2, size=(4, 1, 12)).astype(np.float32),
+        np.array([0, 1, 0, 1], dtype=np.int64),
+        'Coffee', 'UCR', {'classes': ['a', 'b'], 'source': {'zip_sha256': 'synthetic-fixture'}},
+    )
+    config = dict(output_dir=str(tmp_path / 'results'), data_dir='mock-data',
+                  epochs=3, ensemble_size=2, batch_size=4, lr=.001,
+                  weight_decay=0., patience=0, val_fraction=.2,
+                  normalization='train', device='cpu', profile='benchmark',
+                  model_config={}, auto_batch=False, resume=True)
+    state = SimpleNamespace(dataset=dataset, config=config, fitted=[], predicted=[], loaded=[])
+
+    def build(name, channels, classes, length, model_config):
+        assert name == 'itime' and channels == 1 and length == 12
+        return StoredLogits(classes)
+
+    def fit(model, X, y, X_val, y_val, out_dir, cfg, device):
+        # No optimizer or backward pass is used in any test in this module.
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        state.fitted.append(dict(seed=cfg['seed'], X=X.copy(), X_val=X_val.copy()))
+        logits = [2., -1.] if cfg['seed'] % 2 == 0 else [-1., 3.]
+        with torch.no_grad():
+            model.logits.copy_(torch.tensor(logits))
+        fingerprint = f"mock-member-{cfg['seed']}"
+        torch.save(dict(format_version=1, fingerprint=fingerprint, config=cfg,
+                        model=model.state_dict(), epoch=1, val_loss=.25), out_dir / 'best.pt')
+        # Last-epoch parameters deliberately differ from the best checkpoint.
+        torch.save(dict(model={'logits': torch.tensor([-20., 20.])}), out_dir / 'latest.pt')
+        result = dict(seed=cfg['seed'], best_epoch=1, best_val_loss=.25,
+                      epochs_trained=cfg['epochs'], training_seconds=.01,
+                      resume_from_epoch=0, skipped_completed=False)
+        runner.save_json(out_dir / 'training_complete.json',
+                         dict(format_version=1, fingerprint=fingerprint, result=result))
+        model.eval()
+        return result
+
+    def predict(model, X, device, batch_size=64):
+        assert not model.training
+        state.predicted.append(dict(X=X.copy(), device=str(device), batch_size=batch_size,
+                                    logits=model.logits.detach().cpu().clone()))
+        probabilities = model.logits.detach().softmax(-1).cpu().numpy()
+        return np.tile(probabilities, (len(X), 1))
+
+    def load(name, **kwargs):
+        assert name == dataset.name
+        assert kwargs.get('normalization') == 'none'
+        state.loaded.append(dict(kwargs))
+        return state.dataset
+
+    monkeypatch.setattr(runner, 'build_torch_model', build)
+    monkeypatch.setattr(runner, 'fit_torch', fit)
+    monkeypatch.setattr(runner, 'predict_probabilities', predict)
+    monkeypatch.setattr(runner, 'code_revision', lambda: 'separate-stage-tests')
+    monkeypatch.setattr(runner, 'environment', lambda: {'test_fixture': True})
+    monkeypatch.setattr(runner.torch.cuda, 'is_available', lambda: False)
+    monkeypatch.setattr(data, 'load_dataset', load)
+    return state
+
+
+def train_fixture(staged):
+    result = runner.run_experiment(staged.dataset, 'itime', 0, staged.config, stage='train')
+    return result, Path(result['output_dir'])
+
+
+def forbid_training(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Test-only evaluation attempted training or preprocessing fitting')
+    for name in ('fit_torch', 'fit_normalizer', 'validation_indices', 'seed_everything'):
+        monkeypatch.setattr(runner, name, forbidden)
+    monkeypatch.setattr(resources, 'plan_batch_size', forbidden)
+
+
+def test_train_only_saves_all_members_and_never_predicts_test_data(staged, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Train-only execution must not predict the test set')
+    monkeypatch.setattr(runner, 'predict_probabilities', forbidden)
+    result, folder = train_fixture(staged)
+    assert result['training_only'] is True
+    assert result['n_fit'] == 16 and result['n_val'] == 4
+    assert [row['seed'] for row in staged.fitted] == [0, 1]
+    assert (folder / 'training_result.json').is_file()
+    assert all((folder / f'member_{member}' / 'training_complete.json').is_file()
+               for member in range(2))
+    assert not any((folder / filename).exists()
+                   for filename in ('metrics.json', 'probabilities.npy', 'test_predictions.csv'))
+    assert max(abs(row['X'].mean()) for row in staged.fitted) < 1e-5
+
+
+def test_test_only_loads_best_members_and_saved_scaling_without_training(staged, monkeypatch):
+    trained, folder = train_fixture(staged)
+    preserved = {path: path.read_bytes() for path in folder.rglob('*') if path.is_file()}
+    with np.load(folder / 'normalizer.npz') as saved:
+        expected_values = (staged.dataset.X_test - saved['mean']) / saved['std']
+    forbid_training(monkeypatch)
+    # Testing can use current code/device settings while retaining training identity.
+    monkeypatch.setattr(runner, 'code_revision', lambda: 'later-test-only-code')
+    result = runner.test_experiment(folder, device='cpu', batch_size=1)
+    assert len(staged.fitted) == 2 and len(staged.predicted) == 2
+    assert result['signature'] == trained['signature']
+    assert result['protocol_id'] == trained['protocol_id']
+    assert result['n_test'] == len(staged.dataset.y_test)
+    assert staged.loaded and all(row.get('normalization') == 'none' for row in staged.loaded)
+    assert all(call['batch_size'] == 1 and call['device'] == 'cpu' for call in staged.predicted)
+    assert all(np.allclose(call['X'], expected_values) for call in staged.predicted)
+    expected_logits = [torch.tensor([2., -1.]), torch.tensor([-1., 3.])]
+    assert all(torch.equal(call['logits'], logits)
+               for call, logits in zip(staged.predicted, expected_logits))
+    probabilities = np.mean([values.softmax(-1).numpy() for values in expected_logits], axis=0)
+    assert np.allclose(np.load(folder / 'probabilities.npy'), np.tile(probabilities, (4, 1)))
+    assert json.loads((folder / 'metrics.json').read_text(encoding='utf-8'))['n_test'] == 4
+    assert all(path.read_bytes() == original for path, original in preserved.items())
+
+
+@pytest.mark.parametrize('missing', ['best.pt', 'training_complete.json'])
+def test_missing_member_fails_before_any_prediction(staged, monkeypatch, missing):
+    _, folder = train_fixture(staged)
+    (folder / 'member_1' / missing).unlink()
+    forbid_training(monkeypatch)
+    with pytest.raises((FileNotFoundError, ValueError, RuntimeError)):
+        runner.test_experiment(folder, device='cpu')
+    assert staged.predicted == []
+    assert not (folder / 'metrics.json').exists()
+
+
+@pytest.mark.parametrize('changed', ['X_train', 'X_test', 'y_test'])
+def test_same_shape_but_changed_dataset_is_rejected(staged, monkeypatch, changed):
+    _, folder = train_fixture(staged)
+    staged.dataset = deepcopy(staged.dataset)
+    values = getattr(staged.dataset, changed)
+    if changed.startswith('y_'):
+        values[0] = 1 - values[0]
+    else:
+        values.flat[0] += 7
+    forbid_training(monkeypatch)
+    with pytest.raises(ValueError):
+        runner.test_experiment(folder, device='cpu')
+    assert staged.predicted == []
+    assert not (folder / 'metrics.json').exists()
+
+
+def test_changed_normalizer_is_rejected_without_refitting(staged, monkeypatch):
+    _, folder = train_fixture(staged)
+    np.savez_compressed(folder / 'normalizer.npz',
+                        mean=np.full((1, 1, 1), 1000., np.float32),
+                        std=np.ones((1, 1, 1), np.float32))
+    forbid_training(monkeypatch)
+    with pytest.raises(ValueError):
+        runner.test_experiment(folder, device='cpu')
+    assert staged.predicted == []
+
+
+def test_combined_run_still_trains_then_averages_member_predictions(staged):
+    result = runner.run_experiment(staged.dataset, 'itime', 0, staged.config)
+    assert len(staged.fitted) == len(staged.predicted) == 2
+    assert result['ensemble_size'] == 2 and result['n_test'] == 4
+    assert (Path(result['output_dir']) / 'metrics.json').is_file()
