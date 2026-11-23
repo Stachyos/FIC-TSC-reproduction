@@ -130,7 +130,7 @@ def test_trained_but_untested_run_has_coverage_without_invented_scores(tmp_path)
 
 
 def test_pending_fic_plan_reports_two_uea_six_ucr_without_invented_baseline_rows(tmp_path):
-    datasets = ['FingerMovements', 'Heartbeat', 'FaceAll', 'MiddlePhalanxOutlineAgeGroup',
+    datasets = ['UWaveGestureLibrary', 'Heartbeat', 'FaceAll', 'MiddlePhalanxOutlineAgeGroup',
                 'MiddlePhalanxTW', 'DistalPhalanxOutlineAgeGroup', 'DistalPhalanxTW',
                 'ProximalPhalanxTW']
     save_plan(tmp_path, datasets, model='fic_tsc')
@@ -145,13 +145,13 @@ def test_pending_fic_plan_reports_two_uea_six_ucr_without_invented_baseline_rows
 
 
 def test_completed_fic_results_are_aggregated_in_their_own_model_namespace(tmp_path):
-    datasets = ['FingerMovements', 'Heartbeat', 'FaceAll', 'MiddlePhalanxOutlineAgeGroup',
+    datasets = ['UWaveGestureLibrary', 'Heartbeat', 'FaceAll', 'MiddlePhalanxOutlineAgeGroup',
                 'MiddlePhalanxTW', 'DistalPhalanxOutlineAgeGroup', 'DistalPhalanxTW',
                 'ProximalPhalanxTW']
     plan = save_plan(tmp_path, datasets, model='fic_tsc')
     for index, name in enumerate(datasets):
         add_metrics(tmp_path, plan, name, 0, .9 - index * .01)
-    obsolete = tmp_path / 'itime' / 'FingerMovements' / 'seed_0' / 'old_baseline'
+    obsolete = tmp_path / 'itime' / 'UWaveGestureLibrary' / 'seed_0' / 'old_baseline'
     obsolete.mkdir(parents=True)
     (obsolete / 'metrics.json').write_text('{}')
     make_report(tmp_path)

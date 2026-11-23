@@ -57,7 +57,7 @@ def test_code_change_rejects_resume_into_old_plan(tmp_path, monkeypatch):
 
 
 def test_dataset_subsets_and_expansion_preserve_completed_runs_and_protocol(tmp_path):
-    names = ['FingerMovements', 'Heartbeat', 'FaceAll', 'MiddlePhalanxOutlineAgeGroup',
+    names = ['UWaveGestureLibrary', 'Heartbeat', 'FaceAll', 'MiddlePhalanxOutlineAgeGroup',
              'MiddlePhalanxTW', 'DistalPhalanxOutlineAgeGroup', 'DistalPhalanxTW',
              'ProximalPhalanxTW']
     settings = options(model='fic_tsc', batch_size=None, lr=.005)

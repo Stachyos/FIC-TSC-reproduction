@@ -47,7 +47,7 @@ UEA10 = ANALYSIS10
 UCR30 = UCR85[:30]
 SELECTED40 = UEA10 + UCR30
 FIC_UNI8 = (
-    'FingerMovements', 'Heartbeat', 'FaceAll',
+    'UWaveGestureLibrary', 'Heartbeat', 'FaceAll',
     'MiddlePhalanxOutlineAgeGroup', 'MiddlePhalanxTW',
     'DistalPhalanxOutlineAgeGroup', 'DistalPhalanxTW', 'ProximalPhalanxTW',
 )

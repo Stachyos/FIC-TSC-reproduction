@@ -1,6 +1,6 @@
 {
   "datasets": [
-    "FingerMovements",
+    "UWaveGestureLibrary",
     "Heartbeat",
     "FaceAll",
     "MiddlePhalanxOutlineAgeGroup",

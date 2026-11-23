@@ -49,8 +49,8 @@ def test_baseline_defaults_and_fic_ablation_are_explicit():
     assert resolve_training_options('fic_tsc', 'UEA', disabled)['fic_epsilon'] is None
 
 
-def test_eight_datasets_match_screenshot_and_default_cli_and_json():
-    expected = ('FingerMovements', 'Heartbeat', 'FaceAll',
+def test_eight_datasets_match_requested_selection_and_default_cli_and_json():
+    expected = ('UWaveGestureLibrary', 'Heartbeat', 'FaceAll',
                 'MiddlePhalanxOutlineAgeGroup', 'MiddlePhalanxTW',
                 'DistalPhalanxOutlineAgeGroup', 'DistalPhalanxTW', 'ProximalPhalanxTW')
     assert FIC_UNI8 == expected

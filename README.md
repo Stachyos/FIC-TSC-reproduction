@@ -37,9 +37,9 @@ python main.py run
 Select one or several datasets with `--datasets`:
 
 ```bash
-python main.py train --datasets FingerMovements
-python main.py test --datasets FingerMovements
-python main.py run --datasets FingerMovements Heartbeat FaceAll
+python main.py train --datasets UWaveGestureLibrary
+python main.py test --datasets UWaveGestureLibrary
+python main.py run --datasets UWaveGestureLibrary Heartbeat FaceAll
 python main.py run --suite selected8
 ```
 
@@ -49,7 +49,7 @@ With unchanged training settings and source code, a later command can add datase
 
 | Archive | Dataset |
 | --- | --- |
-| UEA | FingerMovements |
+| UEA | UWaveGestureLibrary |
 | UEA | Heartbeat |
 | UCR | FaceAll |
 | UCR | MiddlePhalanxOutlineAgeGroup |
