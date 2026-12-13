@@ -130,6 +130,20 @@ python main.py test --output-dir results/another_run
 
 `--overwrite` retrains an identical configuration. Changing the paper's optimizer, learning rate, weight decay, epsilon or batch settings marks the result as `custom`. `--auto-batch` is unavailable for FIC-TSC so its configured physical batches remain explicit. The `itime` model retains the original single-layer-head baseline for comparison.
 
+## Preliminary analysis 
+
+A separate, self-contained reproduction of the paper's Section 3 ("Preliminary Analysis") lives in [preliminary-analysis/](preliminary-analysis/). It reproduces the two motivating observations: the train/test distribution shift (Wasserstein-1 histograms and dissimilarity matrices, Fig. 2) and the limited usefulness of Instance Normalization for classification (baseline vs. `+IN` accuracy, Fig. 3–4).
+
+```bash
+cd preliminary-analysis
+pip install -r requirements.txt
+python data/download_datasets.py             # all 10 UEA datasets (or --datasets UW SCP1 JV)
+python analysis/distribution_discrepancy.py   # Section 3.1 — NumPy only, no torch
+python analysis/revin_effectiveness.py        # Section 3.2 — needs torch
+```
+
+Figures and summaries are written to `preliminary-analysis/outputs/figures/`. See its [README](preliminary-analysis/README.md) for the dataset keys, settings and fidelity notes. These scripts keep their own data and outputs and do not touch the main benchmark.
+
 ## Validation and license
 
 Run offline unit checks with `python -m pytest -q`. Tests cover FIC mathematics, the model, synthetic ensemble training/evaluation, resumption, preprocessing and mocked downloads. They do not establish benchmark accuracy on the selected datasets.
