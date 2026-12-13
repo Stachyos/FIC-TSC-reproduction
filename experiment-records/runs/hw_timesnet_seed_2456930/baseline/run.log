@@ -1,0 +1,138 @@
+Experiment seed: 2456930
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1                   
+  Model ID:           Handwriting         Model:              TimesNet            
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          <repository>\data\UEA\Handwriting
+  Data Path:          ETTh1.csv           Features:           M                   
+  Target:             OT                  Freq:               h                   
+  Checkpoints:        ./checkpoints/      
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6                   
+  Enc In:             7                   Dec In:             7                   
+  C Out:              7                   d model:            32                  
+  n heads:            8                   e layers:           2                   
+  d layers:           1                   d FF:               64                  
+  Moving Avg:         25                  Factor:             1                   
+  Distil:             1                   Dropout:            0.1                 
+  Embed:              timeF               Activation:         gelu                
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1                   
+  Train Epochs:       30                  Batch Size:         16                  
+  Patience:           10                  Learning Rate:      0.001               
+  Des:                Exp                 Loss:               MSE                 
+  Lradj:              type1               Use Amp:            0                   
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0                   
+  Use Multi GPU:      0                   Devices:            0,1,2,3             
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2                   
+
+Use GPU: cuda:0
+150
+850
+>>>>>>>start training : classification_Handwriting_TimesNet_UEA_ftM_sl152_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+150
+850
+850
+Epoch: 1 cost time: 1.4222557544708252
+Epoch: 1, Steps: 10 | Train Loss: 3.354 Vali Loss: 3.280 Vali Acc: 0.036 Test Loss: 3.280 Test Acc: 0.036
+Validation loss decreased (inf --> -0.036471).  Saving model ...
+Epoch: 2 cost time: 0.3919332027435303
+Epoch: 2, Steps: 10 | Train Loss: 3.142 Vali Loss: 3.268 Vali Acc: 0.075 Test Loss: 3.268 Test Acc: 0.075
+Validation loss decreased (-0.036471 --> -0.075294).  Saving model ...
+Epoch: 3 cost time: 0.36553025245666504
+Epoch: 3, Steps: 10 | Train Loss: 2.974 Vali Loss: 3.262 Vali Acc: 0.098 Test Loss: 3.262 Test Acc: 0.098
+Validation loss decreased (-0.075294 --> -0.097647).  Saving model ...
+Epoch: 4 cost time: 0.3610103130340576
+Epoch: 4, Steps: 10 | Train Loss: 2.679 Vali Loss: 3.199 Vali Acc: 0.139 Test Loss: 3.199 Test Acc: 0.139
+Validation loss decreased (-0.097647 --> -0.138824).  Saving model ...
+Epoch: 5 cost time: 0.3950514793395996
+Epoch: 5, Steps: 10 | Train Loss: 2.382 Vali Loss: 3.128 Vali Acc: 0.167 Test Loss: 3.128 Test Acc: 0.167
+Validation loss decreased (-0.138824 --> -0.167059).  Saving model ...
+Epoch: 6 cost time: 0.3804185390472412
+Epoch: 6, Steps: 10 | Train Loss: 1.990 Vali Loss: 3.066 Vali Acc: 0.186 Test Loss: 3.066 Test Acc: 0.186
+Validation loss decreased (-0.167059 --> -0.185882).  Saving model ...
+Epoch: 7 cost time: 0.37291812896728516
+Epoch: 7, Steps: 10 | Train Loss: 1.600 Vali Loss: 3.043 Vali Acc: 0.192 Test Loss: 3.043 Test Acc: 0.192
+Validation loss decreased (-0.185882 --> -0.191765).  Saving model ...
+Epoch: 8 cost time: 0.3581883907318115
+Epoch: 8, Steps: 10 | Train Loss: 1.285 Vali Loss: 3.021 Vali Acc: 0.200 Test Loss: 3.021 Test Acc: 0.200
+Validation loss decreased (-0.191765 --> -0.200000).  Saving model ...
+Epoch: 9 cost time: 0.39243316650390625
+Epoch: 9, Steps: 10 | Train Loss: 1.029 Vali Loss: 3.044 Vali Acc: 0.224 Test Loss: 3.044 Test Acc: 0.224
+Validation loss decreased (-0.200000 --> -0.223529).  Saving model ...
+Epoch: 10 cost time: 0.36684274673461914
+Epoch: 10, Steps: 10 | Train Loss: 0.766 Vali Loss: 3.031 Vali Acc: 0.233 Test Loss: 3.031 Test Acc: 0.233
+Validation loss decreased (-0.223529 --> -0.232941).  Saving model ...
+Epoch: 11 cost time: 0.3637244701385498
+Epoch: 11, Steps: 10 | Train Loss: 0.491 Vali Loss: 3.003 Vali Acc: 0.254 Test Loss: 3.003 Test Acc: 0.254
+Validation loss decreased (-0.232941 --> -0.254118).  Saving model ...
+Epoch: 12 cost time: 0.3706490993499756
+Epoch: 12, Steps: 10 | Train Loss: 0.301 Vali Loss: 3.082 Vali Acc: 0.254 Test Loss: 3.082 Test Acc: 0.254
+Validation loss decreased (-0.254118 --> -0.254118).  Saving model ...
+Epoch: 13 cost time: 0.36664843559265137
+Epoch: 13, Steps: 10 | Train Loss: 0.220 Vali Loss: 3.115 Vali Acc: 0.262 Test Loss: 3.115 Test Acc: 0.262
+Validation loss decreased (-0.254118 --> -0.262353).  Saving model ...
+Epoch: 14 cost time: 0.38178491592407227
+Epoch: 14, Steps: 10 | Train Loss: 0.123 Vali Loss: 3.087 Vali Acc: 0.286 Test Loss: 3.087 Test Acc: 0.286
+Validation loss decreased (-0.262353 --> -0.285882).  Saving model ...
+Epoch: 15 cost time: 0.3692035675048828
+Epoch: 15, Steps: 10 | Train Loss: 0.120 Vali Loss: 3.147 Vali Acc: 0.284 Test Loss: 3.147 Test Acc: 0.284
+EarlyStopping counter: 1 out of 10
+Epoch: 16 cost time: 0.3635108470916748
+Epoch: 16, Steps: 10 | Train Loss: 0.078 Vali Loss: 3.166 Vali Acc: 0.280 Test Loss: 3.166 Test Acc: 0.280
+EarlyStopping counter: 2 out of 10
+Epoch: 17 cost time: 0.36513853073120117
+Epoch: 17, Steps: 10 | Train Loss: 0.052 Vali Loss: 3.217 Vali Acc: 0.289 Test Loss: 3.217 Test Acc: 0.289
+Validation loss decreased (-0.285882 --> -0.289412).  Saving model ...
+Epoch: 18 cost time: 0.3656005859375
+Epoch: 18, Steps: 10 | Train Loss: 0.081 Vali Loss: 3.136 Vali Acc: 0.291 Test Loss: 3.136 Test Acc: 0.291
+Validation loss decreased (-0.289412 --> -0.290588).  Saving model ...
+Epoch: 19 cost time: 0.37229180335998535
+Epoch: 19, Steps: 10 | Train Loss: 0.033 Vali Loss: 3.318 Vali Acc: 0.284 Test Loss: 3.318 Test Acc: 0.284
+EarlyStopping counter: 1 out of 10
+Epoch: 20 cost time: 0.3681211471557617
+Epoch: 20, Steps: 10 | Train Loss: 0.027 Vali Loss: 3.221 Vali Acc: 0.294 Test Loss: 3.221 Test Acc: 0.294
+Validation loss decreased (-0.290588 --> -0.294118).  Saving model ...
+Epoch: 21 cost time: 0.3719196319580078
+Epoch: 21, Steps: 10 | Train Loss: 0.043 Vali Loss: 3.243 Vali Acc: 0.300 Test Loss: 3.243 Test Acc: 0.300
+Validation loss decreased (-0.294118 --> -0.300000).  Saving model ...
+Epoch: 22 cost time: 0.3755185604095459
+Epoch: 22, Steps: 10 | Train Loss: 0.025 Vali Loss: 3.252 Vali Acc: 0.304 Test Loss: 3.252 Test Acc: 0.304
+Validation loss decreased (-0.300000 --> -0.303529).  Saving model ...
+Epoch: 23 cost time: 0.3758871555328369
+Epoch: 23, Steps: 10 | Train Loss: 0.019 Vali Loss: 3.250 Vali Acc: 0.305 Test Loss: 3.250 Test Acc: 0.305
+Validation loss decreased (-0.303529 --> -0.304706).  Saving model ...
+Epoch: 24 cost time: 0.3670673370361328
+Epoch: 24, Steps: 10 | Train Loss: 0.014 Vali Loss: 3.258 Vali Acc: 0.309 Test Loss: 3.258 Test Acc: 0.309
+Validation loss decreased (-0.304706 --> -0.309412).  Saving model ...
+Epoch: 25 cost time: 0.3756556510925293
+Epoch: 25, Steps: 10 | Train Loss: 0.020 Vali Loss: 3.286 Vali Acc: 0.302 Test Loss: 3.286 Test Acc: 0.302
+EarlyStopping counter: 1 out of 10
+Epoch: 26 cost time: 0.36719346046447754
+Epoch: 26, Steps: 10 | Train Loss: 0.033 Vali Loss: 3.214 Vali Acc: 0.300 Test Loss: 3.214 Test Acc: 0.300
+EarlyStopping counter: 2 out of 10
+Epoch: 27 cost time: 0.36572933197021484
+Epoch: 27, Steps: 10 | Train Loss: 0.016 Vali Loss: 3.302 Vali Acc: 0.306 Test Loss: 3.302 Test Acc: 0.306
+EarlyStopping counter: 3 out of 10
+Epoch: 28 cost time: 0.3832840919494629
+Epoch: 28, Steps: 10 | Train Loss: 0.013 Vali Loss: 3.261 Vali Acc: 0.313 Test Loss: 3.261 Test Acc: 0.313
+Validation loss decreased (-0.309412 --> -0.312941).  Saving model ...
+Epoch: 29 cost time: 0.3758430480957031
+Epoch: 29, Steps: 10 | Train Loss: 0.010 Vali Loss: 3.264 Vali Acc: 0.305 Test Loss: 3.264 Test Acc: 0.305
+EarlyStopping counter: 1 out of 10
+Epoch: 30 cost time: 0.3701760768890381
+Epoch: 30, Steps: 10 | Train Loss: 0.008 Vali Loss: 3.306 Vali Acc: 0.313 Test Loss: 3.306 Test Acc: 0.313
+Validation loss decreased (-0.312941 --> -0.312941).  Saving model ...
+>>>>>>>testing : classification_Handwriting_TimesNet_UEA_ftM_sl152_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+850
+test shape: torch.Size([850, 26]) torch.Size([850, 1])
+accuracy:0.3129411764705882

@@ -1,0 +1,3 @@
+group,epsilon,accuracy,correct,test_samples,epochs_trained,fic_scaled_batches,predictions,change_pp
+baseline,,0.8097560975609757,166,205,29,0,baseline/test_results/archived/test_predictions.npz,0.0
+fic_eps2,2.0,0.8146341463414634,167,205,29,292,fic_eps2/test_results/archived/test_predictions.npz,0.48780488

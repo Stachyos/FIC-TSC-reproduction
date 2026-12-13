@@ -1,0 +1,12 @@
+{
+  "pairs": 10,
+  "baseline_mean_pct": 32.94117647058823,
+  "fic_mean_pct": 33.48235294117647,
+  "mean_gain_pp": 0.5411764705882353,
+  "paired_gain_sd_pp": 0.4443675442891073,
+  "min_gain_pp": -0.11764705882352941,
+  "max_gain_pp": 1.1764705882352942,
+  "wins": 7,
+  "ties": 2,
+  "losses": 1
+}

@@ -1,0 +1,5 @@
+!runs/**/best.pt
+!runs/**/normalizer.npz
+!runs/**/split_indices.npz
+!runs/**/subset_indices.npz
+!runs/**/test_predictions.npz

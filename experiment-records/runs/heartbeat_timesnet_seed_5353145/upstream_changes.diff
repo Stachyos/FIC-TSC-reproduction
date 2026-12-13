@@ -1,0 +1,223 @@
+diff --git a/exp/exp_basic.py b/exp/exp_basic.py
+index 2f87908..96694a0 100644
+--- a/exp/exp_basic.py
++++ b/exp/exp_basic.py
+@@ -1,49 +1,15 @@
+ import os
++from importlib import import_module
+ import torch
+-from models import Autoformer, Transformer, TimesNet, Nonstationary_Transformer, DLinear, FEDformer, \
+-    Informer, LightTS, Reformer, ETSformer, Pyraformer, PatchTST, MICN, Crossformer, FiLM, iTransformer, \
+-    Koopa, TiDE, FreTS, TimeMixer, TSMixer, SegRNN, MambaSimple, TemporalFusionTransformer, SCINet, PAttn, TimeXer, \
+-    WPMixer, MultiPatchFormer
+ 
+ 
+ class Exp_Basic(object):
+     def __init__(self, args):
+         self.args = args
+-        self.model_dict = {
+-            'TimesNet': TimesNet,
+-            'Autoformer': Autoformer,
+-            'Transformer': Transformer,
+-            'Nonstationary_Transformer': Nonstationary_Transformer,
+-            'DLinear': DLinear,
+-            'FEDformer': FEDformer,
+-            'Informer': Informer,
+-            'LightTS': LightTS,
+-            'Reformer': Reformer,
+-            'ETSformer': ETSformer,
+-            'PatchTST': PatchTST,
+-            'Pyraformer': Pyraformer,
+-            'MICN': MICN,
+-            'Crossformer': Crossformer,
+-            'FiLM': FiLM,
+-            'iTransformer': iTransformer,
+-            'Koopa': Koopa,
+-            'TiDE': TiDE,
+-            'FreTS': FreTS,
+-            'MambaSimple': MambaSimple,
+-            'TimeMixer': TimeMixer,
+-            'TSMixer': TSMixer,
+-            'SegRNN': SegRNN,
+-            'TemporalFusionTransformer': TemporalFusionTransformer,
+-            "SCINet": SCINet,
+-            'PAttn': PAttn,
+-            'TimeXer': TimeXer,
+-            'WPMixer': WPMixer,
+-            'MultiPatchFormer': MultiPatchFormer
+-        }
+         if args.model == 'Mamba':
+             print('Please make sure you have successfully installed mamba_ssm')
+-            from models import Mamba
+-            self.model_dict['Mamba'] = Mamba
++        # Import only the selected model to avoid unrelated optional dependencies.
++        self.model_dict = {args.model: import_module(f'models.{args.model}')}
+ 
+         self.device = self._acquire_device()
+         self.model = self._build_model().to(self.device)
+diff --git a/exp/exp_classification.py b/exp/exp_classification.py
+index c4e39a6..62834ec 100644
+--- a/exp/exp_classification.py
++++ b/exp/exp_classification.py
+@@ -92,10 +92,14 @@ class Exp_Classification(Exp_Basic):
+ 
+         model_optim = self._select_optimizer()
+         criterion = self._select_criterion()
++        fic_epsilon = getattr(self.args, 'fic_epsilon', None)
++        if fic_epsilon is not None:
++            from tsbench.fic import apply_fisher_constraint
+ 
+         for epoch in range(self.args.train_epochs):
+             iter_count = 0
+             train_loss = []
++            fic_clipped = 0
+ 
+             self.model.train()
+             epoch_time = time.time()
+@@ -121,10 +125,15 @@ class Exp_Classification(Exp_Basic):
+                     time_now = time.time()
+ 
+                 loss.backward()
++                if fic_epsilon is not None:
++                    diagnostic = apply_fisher_constraint(self.model.parameters(), fic_epsilon)
++                    fic_clipped += int(diagnostic['clipped'])
+                 nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=4.0)
+                 model_optim.step()
+ 
+             print("Epoch: {} cost time: {}".format(epoch + 1, time.time() - epoch_time))
++            if fic_epsilon is not None:
++                print(f'FIC epoch {epoch + 1}: scaled {fic_clipped}/{train_steps} batches')
+             train_loss = np.average(train_loss)
+             vali_loss, val_accuracy = self.vali(vali_data, vali_loader, criterion)
+             test_loss, test_accuracy = self.vali(test_data, test_loader, criterion)
+@@ -176,6 +185,8 @@ class Exp_Classification(Exp_Basic):
+         accuracy = cal_accuracy(predictions, trues)
+ 
+         # result save
++        np.savez_compressed(os.path.join(folder_path, 'test_predictions.npz'),
++                            predicted=predictions, actual=trues)
+         folder_path = './results/' + setting + '/'
+         if not os.path.exists(folder_path):
+             os.makedirs(folder_path)
+diff --git a/layers/SelfAttention_Family.py b/layers/SelfAttention_Family.py
+index b151bff..c4513e0 100644
+--- a/layers/SelfAttention_Family.py
++++ b/layers/SelfAttention_Family.py
+@@ -3,7 +3,6 @@ import torch.nn as nn
+ import numpy as np
+ from math import sqrt
+ from utils.masking import TriangularCausalMask, ProbMask
+-from reformer_pytorch import LSHSelfAttention
+ from einops import rearrange, repeat
+ 
+ 
+@@ -217,6 +216,8 @@ class ReformerLayer(nn.Module):
+     def __init__(self, attention, d_model, n_heads, d_keys=None,
+                  d_values=None, causal=False, bucket_size=4, n_hashes=4):
+         super().__init__()
++        from reformer_pytorch import LSHSelfAttention
++
+         self.bucket_size = bucket_size
+         self.attn = LSHSelfAttention(
+             dim=d_model,
+diff --git a/run.py b/run.py
+index 793a53a..4f20902 100644
+--- a/run.py
++++ b/run.py
+@@ -2,21 +2,11 @@ import argparse
+ import os
+ import torch
+ import torch.backends
+-from exp.exp_long_term_forecasting import Exp_Long_Term_Forecast
+-from exp.exp_imputation import Exp_Imputation
+-from exp.exp_short_term_forecasting import Exp_Short_Term_Forecast
+-from exp.exp_anomaly_detection import Exp_Anomaly_Detection
+-from exp.exp_classification import Exp_Classification
+ from utils.print_args import print_args
+ import random
+ import numpy as np
+ 
+ if __name__ == '__main__':
+-    fix_seed = 2021
+-    random.seed(fix_seed)
+-    torch.manual_seed(fix_seed)
+-    np.random.seed(fix_seed)
+-
+     parser = argparse.ArgumentParser(description='TimesNet')
+ 
+     # basic config
+@@ -140,7 +130,17 @@ if __name__ == '__main__':
+     # TimeXer
+     parser.add_argument('--patch_len', type=int, default=16, help='patch length')
+ 
++    parser.add_argument('--fic_epsilon', type=float, default=None,
++                        help='Enable the FIC squared gradient norm bound in classification')
++    parser.add_argument('--experiment_seed', type=int, default=2021,
++                        help='Seed Python, NumPy and PyTorch for this experiment')
+     args = parser.parse_args()
++    if not 0 <= args.experiment_seed < 2 ** 32:
++        parser.error('--experiment_seed must be between 0 and 4294967295')
++    random.seed(args.experiment_seed)
++    torch.manual_seed(args.experiment_seed)
++    np.random.seed(args.experiment_seed)
++    print(f'Experiment seed: {args.experiment_seed}')
+     if torch.cuda.is_available() and args.use_gpu:
+         args.device = torch.device('cuda:{}'.format(args.gpu))
+         print('Using GPU')
+@@ -161,16 +161,22 @@ if __name__ == '__main__':
+     print_args(args)
+ 
+     if args.task_name == 'long_term_forecast':
++        from exp.exp_long_term_forecasting import Exp_Long_Term_Forecast
+         Exp = Exp_Long_Term_Forecast
+     elif args.task_name == 'short_term_forecast':
++        from exp.exp_short_term_forecasting import Exp_Short_Term_Forecast
+         Exp = Exp_Short_Term_Forecast
+     elif args.task_name == 'imputation':
++        from exp.exp_imputation import Exp_Imputation
+         Exp = Exp_Imputation
+     elif args.task_name == 'anomaly_detection':
++        from exp.exp_anomaly_detection import Exp_Anomaly_Detection
+         Exp = Exp_Anomaly_Detection
+     elif args.task_name == 'classification':
++        from exp.exp_classification import Exp_Classification
+         Exp = Exp_Classification
+     else:
++        from exp.exp_long_term_forecasting import Exp_Long_Term_Forecast
+         Exp = Exp_Long_Term_Forecast
+ 
+     if args.is_training:
+diff --git a/utils/tools.py b/utils/tools.py
+index 03ef974..3faeb12 100644
+--- a/utils/tools.py
++++ b/utils/tools.py
+@@ -2,11 +2,9 @@ import os
+ 
+ import numpy as np
+ import torch
+-import matplotlib.pyplot as plt
+ import pandas as pd
+ import math
+ 
+-plt.switch_backend('agg')
+ 
+ 
+ def adjust_learning_rate(optimizer, epoch, args):
+@@ -36,7 +34,7 @@ class EarlyStopping:
+         self.counter = 0
+         self.best_score = None
+         self.early_stop = False
+-        self.val_loss_min = np.Inf
++        self.val_loss_min = np.inf
+         self.delta = delta
+ 
+     def __call__(self, val_loss, model, path):
+@@ -84,6 +82,8 @@ def visual(true, preds=None, name='./pic/test.pdf'):
+     """
+     Results visualization
+     """
++    import matplotlib.pyplot as plt
++    plt.switch_backend('agg')
+     plt.figure()
+     if preds is not None:
+         plt.plot(preds, label='Prediction', linewidth=2)

@@ -1,0 +1,23 @@
+{
+  "pairs": 10,
+  "baseline_mean_pct": 96.54054054054055,
+  "fic_mean_pct": 96.56756756756756,
+  "mean_gain_pp": 0.02702702702702703,
+  "paired_gain_sd_pp": 0.4311166167209153,
+  "min_gain_pp": -0.8108108108108109,
+  "max_gain_pp": 0.8108108108108109,
+  "best_pairs": [
+    {
+      "seed": 5541462,
+      "baseline_correct": 355,
+      "fic_correct": 358,
+      "test_samples": 370,
+      "baseline_pct": 95.94594594594595,
+      "fic_pct": 96.75675675675676,
+      "gain_pp": 0.8108108108108109
+    }
+  ],
+  "wins": 4,
+  "ties": 3,
+  "losses": 3
+}

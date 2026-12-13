@@ -1,0 +1,89 @@
+{
+  "name": "Handwriting",
+  "archive": "UEA",
+  "classes": [
+    "1.0",
+    "10.0",
+    "11.0",
+    "12.0",
+    "13.0",
+    "14.0",
+    "15.0",
+    "16.0",
+    "17.0",
+    "18.0",
+    "19.0",
+    "2.0",
+    "20.0",
+    "21.0",
+    "22.0",
+    "23.0",
+    "24.0",
+    "25.0",
+    "26.0",
+    "3.0",
+    "4.0",
+    "5.0",
+    "6.0",
+    "7.0",
+    "8.0",
+    "9.0"
+  ],
+  "channels": 3,
+  "sequence_length": 152,
+  "train_size": 150,
+  "test_size": 850,
+  "normalization": "none",
+  "channel_mean": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "channel_std": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "C:\\Users\\Administrator\\Documents\\ChatGPT\\AIPROJECT\\data\\UEA\\Handwriting\\Handwriting_TRAIN.ts",
+  "test_file": "C:\\Users\\Administrator\\Documents\\ChatGPT\\AIPROJECT\\data\\UEA\\Handwriting\\Handwriting_TEST.ts",
+  "train_header": {
+    "problemname": "Handwriting",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "3",
+    "equallength": "true",
+    "serieslength": "152",
+    "classlabel": "true 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0 18.0 19.0 20.0 21.0 22.0 23.0 24.0 25.0 26.0",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "Handwriting",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "3",
+    "equallength": "true",
+    "serieslength": "152",
+    "classlabel": "true 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0 18.0 19.0 20.0 21.0 22.0 23.0 24.0 25.0 26.0",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Handwriting.zip",
+    "zip_sha256": "e8a19ce94c82ee76205d441c77928a08ec34f7dcbf3edc11f569055c6ed51a8b",
+    "dataset": "Handwriting",
+    "archive": "UEA",
+    "zip_bytes": 2810939,
+    "etag": "\"2ae43b-58fb1023ba540\"",
+    "last_modified": "Fri, 09 Aug 2019 15:41:33 GMT"
+  }
+}

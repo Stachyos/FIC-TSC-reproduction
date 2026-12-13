@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "fingerprint": "e2b0c7c4221ba5e7254167e82b58478bea32da9397b617d0906120dd84c51e70",
+  "result": {
+    "seed": 4,
+    "best_epoch": 1410,
+    "best_val_loss": null,
+    "selection_metric": "train_loss",
+    "best_selection_loss": 2.5961021576761225e-07,
+    "epochs_trained": 1500,
+    "training_seconds": 103.94087059993763,
+    "resume_from_epoch": 0,
+    "skipped_completed": false
+  }
+}

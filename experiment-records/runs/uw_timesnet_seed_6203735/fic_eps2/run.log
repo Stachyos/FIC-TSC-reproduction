@@ -1,0 +1,121 @@
+Experiment seed: 6203735
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1                   
+  Model ID:           UWaveGestureLibrary Model:              TimesNet            
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          <repository>\data\UEA\UWaveGestureLibrary
+  Data Path:          ETTh1.csv           Features:           M                   
+  Target:             OT                  Freq:               h                   
+  Checkpoints:        ./checkpoints/      
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6                   
+  Enc In:             7                   Dec In:             7                   
+  C Out:              7                   d model:            32                  
+  n heads:            8                   e layers:           2                   
+  d layers:           1                   d FF:               64                  
+  Moving Avg:         25                  Factor:             1                   
+  Distil:             1                   Dropout:            0.1                 
+  Embed:              timeF               Activation:         gelu                
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1                   
+  Train Epochs:       30                  Batch Size:         16                  
+  Patience:           10                  Learning Rate:      0.001               
+  Des:                Exp                 Loss:               MSE                 
+  Lradj:              type1               Use Amp:            0                   
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0                   
+  Use Multi GPU:      0                   Devices:            0,1,2,3             
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2                   
+
+Use GPU: cuda:0
+120
+320
+>>>>>>>start training : classification_UWaveGestureLibrary_TimesNet_UEA_ftM_sl315_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+120
+320
+320
+Epoch: 1 cost time: 1.5155854225158691
+FIC epoch 1: scaled 8/8 batches
+Epoch: 1, Steps: 8 | Train Loss: 2.222 Vali Loss: 2.031 Vali Acc: 0.275 Test Loss: 2.031 Test Acc: 0.275
+Validation loss decreased (inf --> -0.275000).  Saving model ...
+Epoch: 2 cost time: 0.5931379795074463
+FIC epoch 2: scaled 8/8 batches
+Epoch: 2, Steps: 8 | Train Loss: 1.859 Vali Loss: 1.458 Vali Acc: 0.709 Test Loss: 1.458 Test Acc: 0.709
+Validation loss decreased (-0.275000 --> -0.709375).  Saving model ...
+Epoch: 3 cost time: 0.5762538909912109
+FIC epoch 3: scaled 8/8 batches
+Epoch: 3, Steps: 8 | Train Loss: 1.205 Vali Loss: 0.923 Vali Acc: 0.812 Test Loss: 0.923 Test Acc: 0.812
+Validation loss decreased (-0.709375 --> -0.812500).  Saving model ...
+Epoch: 4 cost time: 0.5819647312164307
+FIC epoch 4: scaled 8/8 batches
+Epoch: 4, Steps: 8 | Train Loss: 0.715 Vali Loss: 0.637 Vali Acc: 0.816 Test Loss: 0.637 Test Acc: 0.816
+Validation loss decreased (-0.812500 --> -0.815625).  Saving model ...
+Epoch: 5 cost time: 0.5870771408081055
+FIC epoch 5: scaled 8/8 batches
+Epoch: 5, Steps: 8 | Train Loss: 0.428 Vali Loss: 0.487 Vali Acc: 0.863 Test Loss: 0.487 Test Acc: 0.863
+Validation loss decreased (-0.815625 --> -0.862500).  Saving model ...
+Epoch: 6 cost time: 0.5789146423339844
+FIC epoch 6: scaled 8/8 batches
+Epoch: 6, Steps: 8 | Train Loss: 0.275 Vali Loss: 0.454 Vali Acc: 0.863 Test Loss: 0.454 Test Acc: 0.863
+Validation loss decreased (-0.862500 --> -0.862500).  Saving model ...
+Epoch: 7 cost time: 0.5889379978179932
+FIC epoch 7: scaled 8/8 batches
+Epoch: 7, Steps: 8 | Train Loss: 0.184 Vali Loss: 0.460 Vali Acc: 0.863 Test Loss: 0.460 Test Acc: 0.863
+Validation loss decreased (-0.862500 --> -0.862500).  Saving model ...
+Epoch: 8 cost time: 0.5707955360412598
+FIC epoch 8: scaled 6/8 batches
+Epoch: 8, Steps: 8 | Train Loss: 0.110 Vali Loss: 0.441 Vali Acc: 0.875 Test Loss: 0.441 Test Acc: 0.875
+Validation loss decreased (-0.862500 --> -0.875000).  Saving model ...
+Epoch: 9 cost time: 0.5719382762908936
+FIC epoch 9: scaled 6/8 batches
+Epoch: 9, Steps: 8 | Train Loss: 0.073 Vali Loss: 0.447 Vali Acc: 0.853 Test Loss: 0.447 Test Acc: 0.853
+EarlyStopping counter: 1 out of 10
+Epoch: 10 cost time: 0.614954948425293
+FIC epoch 10: scaled 3/8 batches
+Epoch: 10, Steps: 8 | Train Loss: 0.046 Vali Loss: 0.445 Vali Acc: 0.866 Test Loss: 0.445 Test Acc: 0.866
+EarlyStopping counter: 2 out of 10
+Epoch: 11 cost time: 0.5970561504364014
+FIC epoch 11: scaled 2/8 batches
+Epoch: 11, Steps: 8 | Train Loss: 0.028 Vali Loss: 0.446 Vali Acc: 0.869 Test Loss: 0.446 Test Acc: 0.869
+EarlyStopping counter: 3 out of 10
+Epoch: 12 cost time: 0.6130635738372803
+FIC epoch 12: scaled 2/8 batches
+Epoch: 12, Steps: 8 | Train Loss: 0.017 Vali Loss: 0.477 Vali Acc: 0.872 Test Loss: 0.477 Test Acc: 0.872
+EarlyStopping counter: 4 out of 10
+Epoch: 13 cost time: 0.5714783668518066
+FIC epoch 13: scaled 0/8 batches
+Epoch: 13, Steps: 8 | Train Loss: 0.009 Vali Loss: 0.505 Vali Acc: 0.863 Test Loss: 0.505 Test Acc: 0.863
+EarlyStopping counter: 5 out of 10
+Epoch: 14 cost time: 0.5802536010742188
+FIC epoch 14: scaled 0/8 batches
+Epoch: 14, Steps: 8 | Train Loss: 0.008 Vali Loss: 0.523 Vali Acc: 0.856 Test Loss: 0.523 Test Acc: 0.856
+EarlyStopping counter: 6 out of 10
+Epoch: 15 cost time: 0.5926275253295898
+FIC epoch 15: scaled 0/8 batches
+Epoch: 15, Steps: 8 | Train Loss: 0.005 Vali Loss: 0.545 Vali Acc: 0.856 Test Loss: 0.545 Test Acc: 0.856
+EarlyStopping counter: 7 out of 10
+Epoch: 16 cost time: 0.5734758377075195
+FIC epoch 16: scaled 0/8 batches
+Epoch: 16, Steps: 8 | Train Loss: 0.004 Vali Loss: 0.534 Vali Acc: 0.869 Test Loss: 0.534 Test Acc: 0.869
+EarlyStopping counter: 8 out of 10
+Epoch: 17 cost time: 0.5642678737640381
+FIC epoch 17: scaled 0/8 batches
+Epoch: 17, Steps: 8 | Train Loss: 0.003 Vali Loss: 0.549 Vali Acc: 0.866 Test Loss: 0.549 Test Acc: 0.866
+EarlyStopping counter: 9 out of 10
+Epoch: 18 cost time: 0.5479722023010254
+FIC epoch 18: scaled 0/8 batches
+Epoch: 18, Steps: 8 | Train Loss: 0.002 Vali Loss: 0.567 Vali Acc: 0.859 Test Loss: 0.567 Test Acc: 0.859
+EarlyStopping counter: 10 out of 10
+Early stopping
+>>>>>>>testing : classification_UWaveGestureLibrary_TimesNet_UEA_ftM_sl315_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+320
+test shape: torch.Size([320, 8]) torch.Size([320, 1])
+accuracy:0.875

@@ -1,0 +1,6 @@
+﻿group,epsilon,correct,test_samples,accuracy,macro_f1,metrics_path,improvement_pp
+baseline,,285,320,0.890625,0.8879723872852883,results/uwave_figure5/baseline/fic_tsc/UWaveGestureLibrary/seed_0/3b78b5e14bb9/metrics.json,0.0
+eps2,2,286,320,0.89375,0.8897849275489622,results/fic_uni8_cuda/fic_tsc/UWaveGestureLibrary/seed_0/9b5e15c08976/metrics.json,0.3125
+eps4,4,285,320,0.890625,0.8860976621852443,results/uwave_figure5/eps4/fic_tsc/UWaveGestureLibrary/seed_0/6d70027d5226/metrics.json,0.0
+eps10,10,286,320,0.89375,0.8907932199995799,results/uwave_figure5/eps10/fic_tsc/UWaveGestureLibrary/seed_0/e08a0e3f7c1a/metrics.json,0.3125
+eps20,20,285,320,0.890625,0.8879723872852883,results/uwave_figure5/eps20/fic_tsc/UWaveGestureLibrary/seed_0/f6d6cb0baea2/metrics.json,0.0

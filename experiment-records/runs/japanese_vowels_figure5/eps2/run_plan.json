@@ -1,0 +1,46 @@
+{
+  "plan_id": "4baf57dcfae61c4d",
+  "datasets": [
+    "JapaneseVowels"
+  ],
+  "seeds": [
+    0
+  ],
+  "epochs": 1500,
+  "ensemble_size": 5,
+  "code_revision": "9f33e54d66c4fe8a",
+  "training": {
+    "epochs": 1500,
+    "batch_size": null,
+    "optimizer": "adamw",
+    "lr": 0.005,
+    "weight_decay": 0.0001,
+    "scheduler": "none",
+    "fic_enabled": true,
+    "fic_epsilon": 2.0,
+    "patience": 0,
+    "val_fraction": 0.0,
+    "normalization": "train",
+    "device": "cuda",
+    "data_dir": "data",
+    "ensemble_size": 5,
+    "max_train": null,
+    "max_test": null,
+    "auto_batch": false,
+    "model": "fic_tsc",
+    "batch_size_policy": "fic_uni_by_archive",
+    "requested_batch_size": null,
+    "profile": "benchmark",
+    "model_config": {}
+  },
+  "created_at": "2026-11-23T13:05:35.870639+00:00",
+  "runs": {
+    "JapaneseVowels/seed_0": {
+      "dataset": "JapaneseVowels",
+      "seed": 0,
+      "state": "complete",
+      "updated_at": "2026-11-23T13:14:36.137433+00:00",
+      "output_dir": "results/japanese_vowels_figure5/eps2/fic_tsc/JapaneseVowels/seed_0/216c3968a7fd"
+    }
+  }
+}

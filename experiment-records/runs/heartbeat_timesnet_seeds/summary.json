@@ -1,0 +1,32 @@
+{
+  "pairs": 10,
+  "baseline_mean_pct": 76.6829268292683,
+  "fic_mean_pct": 76.82926829268293,
+  "mean_gain_pp": 0.14634146341463414,
+  "paired_gain_sd_pp": 0.652435858463053,
+  "min_gain_pp": -0.975609756097561,
+  "max_gain_pp": 0.975609756097561,
+  "best_pairs": [
+    {
+      "seed": 3504589,
+      "baseline_correct": 155,
+      "fic_correct": 157,
+      "test_samples": 205,
+      "baseline_pct": 75.60975609756098,
+      "fic_pct": 76.58536585365853,
+      "gain_pp": 0.975609756097561
+    },
+    {
+      "seed": 3425683,
+      "baseline_correct": 157,
+      "fic_correct": 159,
+      "test_samples": 205,
+      "baseline_pct": 76.58536585365853,
+      "fic_pct": 77.5609756097561,
+      "gain_pp": 0.975609756097561
+    }
+  ],
+  "wins": 5,
+  "ties": 2,
+  "losses": 3
+}

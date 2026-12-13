@@ -1,0 +1,6 @@
+﻿group,epsilon,correct,test_samples,accuracy,macro_f1,metrics_path,improvement_pp
+baseline,,126,205,0.6146341463414634,0.6083339379428765,results/heartbeat_figure5/baseline/fic_tsc/Heartbeat/seed_0/196a075998af/metrics.json,0.0
+eps2,2,139,205,0.6780487804878049,0.6585402786190188,results/heartbeat_fic_uni/fic_tsc/Heartbeat/seed_0/26f11560c547/metrics.json,6.34146341
+eps4,4,146,205,0.7121951219512195,0.6789136956117763,results/heartbeat_figure5/eps4/fic_tsc/Heartbeat/seed_0/14570525d9bc/metrics.json,9.75609756
+eps10,10,130,205,0.6341463414634146,0.6281651309584271,results/heartbeat_figure5/eps10/fic_tsc/Heartbeat/seed_0/e7f508ceb07c/metrics.json,1.95121951
+eps20,20,130,205,0.6341463414634146,0.6237979886955883,results/heartbeat_figure5/eps20/fic_tsc/Heartbeat/seed_0/64902499ee3b/metrics.json,1.95121951

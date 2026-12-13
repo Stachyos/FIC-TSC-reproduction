@@ -1,0 +1,197 @@
+Experiment seed: 6203735
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1                   
+  Model ID:           JapaneseVowels      Model:              TimesNet            
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          <repository>\data\UEA\JapaneseVowels
+  Data Path:          ETTh1.csv           Features:           M                   
+  Target:             OT                  Freq:               h                   
+  Checkpoints:        ./checkpoints/      
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6                   
+  Enc In:             7                   Dec In:             7                   
+  C Out:              7                   d model:            16                  
+  n heads:            8                   e layers:           2                   
+  d layers:           1                   d FF:               32                  
+  Moving Avg:         25                  Factor:             1                   
+  Distil:             1                   Dropout:            0.1                 
+  Embed:              timeF               Activation:         gelu                
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1                   
+  Train Epochs:       60                  Batch Size:         16                  
+  Patience:           10                  Learning Rate:      0.001               
+  Des:                Exp                 Loss:               MSE                 
+  Lradj:              type1               Use Amp:            0                   
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0                   
+  Use Multi GPU:      0                   Devices:            0,1,2,3             
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2                   
+
+Use GPU: cuda:0
+270
+370
+>>>>>>>start training : classification_JapaneseVowels_TimesNet_UEA_ftM_sl29_ll48_pl0_dm16_nh8_el2_dl1_df32_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+270
+370
+370
+Epoch: 1 cost time: 2.4543848037719727
+FIC epoch 1: scaled 17/17 batches
+Epoch: 1, Steps: 17 | Train Loss: 2.247 Vali Loss: 2.166 Vali Acc: 0.162 Test Loss: 2.166 Test Acc: 0.162
+Validation loss decreased (inf --> -0.162162).  Saving model ...
+Epoch: 2 cost time: 1.1136078834533691
+FIC epoch 2: scaled 17/17 batches
+Epoch: 2, Steps: 17 | Train Loss: 2.179 Vali Loss: 2.073 Vali Acc: 0.286 Test Loss: 2.073 Test Acc: 0.286
+Validation loss decreased (-0.162162 --> -0.286486).  Saving model ...
+Epoch: 3 cost time: 1.0253863334655762
+FIC epoch 3: scaled 17/17 batches
+Epoch: 3, Steps: 17 | Train Loss: 2.065 Vali Loss: 1.955 Vali Acc: 0.435 Test Loss: 1.955 Test Acc: 0.435
+Validation loss decreased (-0.286486 --> -0.435135).  Saving model ...
+Epoch: 4 cost time: 1.092176914215088
+FIC epoch 4: scaled 17/17 batches
+Epoch: 4, Steps: 17 | Train Loss: 1.935 Vali Loss: 1.805 Vali Acc: 0.595 Test Loss: 1.805 Test Acc: 0.595
+Validation loss decreased (-0.435135 --> -0.594595).  Saving model ...
+Epoch: 5 cost time: 1.1397526264190674
+FIC epoch 5: scaled 17/17 batches
+Epoch: 5, Steps: 17 | Train Loss: 1.765 Vali Loss: 1.623 Vali Acc: 0.714 Test Loss: 1.623 Test Acc: 0.714
+Validation loss decreased (-0.594595 --> -0.713514).  Saving model ...
+Epoch: 6 cost time: 0.9769389629364014
+FIC epoch 6: scaled 17/17 batches
+Epoch: 6, Steps: 17 | Train Loss: 1.550 Vali Loss: 1.421 Vali Acc: 0.819 Test Loss: 1.421 Test Acc: 0.819
+Validation loss decreased (-0.713514 --> -0.818919).  Saving model ...
+Epoch: 7 cost time: 1.1073334217071533
+FIC epoch 7: scaled 17/17 batches
+Epoch: 7, Steps: 17 | Train Loss: 1.318 Vali Loss: 1.219 Vali Acc: 0.862 Test Loss: 1.219 Test Acc: 0.862
+Validation loss decreased (-0.818919 --> -0.862162).  Saving model ...
+Epoch: 8 cost time: 1.1540782451629639
+FIC epoch 8: scaled 17/17 batches
+Epoch: 8, Steps: 17 | Train Loss: 1.106 Vali Loss: 1.032 Vali Acc: 0.868 Test Loss: 1.032 Test Acc: 0.868
+Validation loss decreased (-0.862162 --> -0.867568).  Saving model ...
+Epoch: 9 cost time: 1.0163195133209229
+FIC epoch 9: scaled 17/17 batches
+Epoch: 9, Steps: 17 | Train Loss: 0.880 Vali Loss: 0.846 Vali Acc: 0.878 Test Loss: 0.846 Test Acc: 0.878
+Validation loss decreased (-0.867568 --> -0.878378).  Saving model ...
+Epoch: 10 cost time: 1.3980128765106201
+FIC epoch 10: scaled 16/17 batches
+Epoch: 10, Steps: 17 | Train Loss: 0.695 Vali Loss: 0.680 Vali Acc: 0.900 Test Loss: 0.680 Test Acc: 0.900
+Validation loss decreased (-0.878378 --> -0.900000).  Saving model ...
+Epoch: 11 cost time: 1.3885388374328613
+FIC epoch 11: scaled 14/17 batches
+Epoch: 11, Steps: 17 | Train Loss: 0.547 Vali Loss: 0.556 Vali Acc: 0.903 Test Loss: 0.556 Test Acc: 0.903
+Validation loss decreased (-0.900000 --> -0.902703).  Saving model ...
+Epoch: 12 cost time: 1.3527803421020508
+FIC epoch 12: scaled 10/17 batches
+Epoch: 12, Steps: 17 | Train Loss: 0.421 Vali Loss: 0.441 Vali Acc: 0.941 Test Loss: 0.441 Test Acc: 0.941
+Validation loss decreased (-0.902703 --> -0.940541).  Saving model ...
+Epoch: 13 cost time: 1.0220670700073242
+FIC epoch 13: scaled 2/17 batches
+Epoch: 13, Steps: 17 | Train Loss: 0.331 Vali Loss: 0.384 Vali Acc: 0.946 Test Loss: 0.384 Test Acc: 0.946
+Validation loss decreased (-0.940541 --> -0.945946).  Saving model ...
+Epoch: 14 cost time: 0.7698423862457275
+FIC epoch 14: scaled 2/17 batches
+Epoch: 14, Steps: 17 | Train Loss: 0.256 Vali Loss: 0.307 Vali Acc: 0.957 Test Loss: 0.307 Test Acc: 0.957
+Validation loss decreased (-0.945946 --> -0.956757).  Saving model ...
+Epoch: 15 cost time: 1.0140876770019531
+FIC epoch 15: scaled 1/17 batches
+Epoch: 15, Steps: 17 | Train Loss: 0.200 Vali Loss: 0.275 Vali Acc: 0.954 Test Loss: 0.275 Test Acc: 0.954
+EarlyStopping counter: 1 out of 10
+Epoch: 16 cost time: 0.8322157859802246
+FIC epoch 16: scaled 1/17 batches
+Epoch: 16, Steps: 17 | Train Loss: 0.173 Vali Loss: 0.236 Vali Acc: 0.957 Test Loss: 0.236 Test Acc: 0.957
+Validation loss decreased (-0.956757 --> -0.956757).  Saving model ...
+Epoch: 17 cost time: 0.8842630386352539
+FIC epoch 17: scaled 0/17 batches
+Epoch: 17, Steps: 17 | Train Loss: 0.139 Vali Loss: 0.201 Vali Acc: 0.959 Test Loss: 0.201 Test Acc: 0.959
+Validation loss decreased (-0.956757 --> -0.959459).  Saving model ...
+Epoch: 18 cost time: 1.0690159797668457
+FIC epoch 18: scaled 0/17 batches
+Epoch: 18, Steps: 17 | Train Loss: 0.115 Vali Loss: 0.197 Vali Acc: 0.962 Test Loss: 0.197 Test Acc: 0.962
+Validation loss decreased (-0.959459 --> -0.962162).  Saving model ...
+Epoch: 19 cost time: 0.9893903732299805
+FIC epoch 19: scaled 0/17 batches
+Epoch: 19, Steps: 17 | Train Loss: 0.093 Vali Loss: 0.169 Vali Acc: 0.959 Test Loss: 0.169 Test Acc: 0.959
+EarlyStopping counter: 1 out of 10
+Epoch: 20 cost time: 0.7713649272918701
+FIC epoch 20: scaled 0/17 batches
+Epoch: 20, Steps: 17 | Train Loss: 0.082 Vali Loss: 0.181 Vali Acc: 0.959 Test Loss: 0.181 Test Acc: 0.959
+EarlyStopping counter: 2 out of 10
+Epoch: 21 cost time: 1.0248332023620605
+FIC epoch 21: scaled 0/17 batches
+Epoch: 21, Steps: 17 | Train Loss: 0.068 Vali Loss: 0.159 Vali Acc: 0.962 Test Loss: 0.159 Test Acc: 0.962
+Validation loss decreased (-0.962162 --> -0.962162).  Saving model ...
+Epoch: 22 cost time: 1.0275952816009521
+FIC epoch 22: scaled 0/17 batches
+Epoch: 22, Steps: 17 | Train Loss: 0.056 Vali Loss: 0.154 Vali Acc: 0.959 Test Loss: 0.154 Test Acc: 0.959
+EarlyStopping counter: 1 out of 10
+Epoch: 23 cost time: 0.8498420715332031
+FIC epoch 23: scaled 0/17 batches
+Epoch: 23, Steps: 17 | Train Loss: 0.054 Vali Loss: 0.156 Vali Acc: 0.959 Test Loss: 0.156 Test Acc: 0.959
+EarlyStopping counter: 2 out of 10
+Epoch: 24 cost time: 0.9883072376251221
+FIC epoch 24: scaled 0/17 batches
+Epoch: 24, Steps: 17 | Train Loss: 0.042 Vali Loss: 0.152 Vali Acc: 0.954 Test Loss: 0.152 Test Acc: 0.954
+EarlyStopping counter: 3 out of 10
+Epoch: 25 cost time: 1.0887436866760254
+FIC epoch 25: scaled 0/17 batches
+Epoch: 25, Steps: 17 | Train Loss: 0.041 Vali Loss: 0.159 Vali Acc: 0.957 Test Loss: 0.159 Test Acc: 0.957
+EarlyStopping counter: 4 out of 10
+Epoch: 26 cost time: 1.1369459629058838
+FIC epoch 26: scaled 0/17 batches
+Epoch: 26, Steps: 17 | Train Loss: 0.034 Vali Loss: 0.136 Vali Acc: 0.959 Test Loss: 0.136 Test Acc: 0.959
+EarlyStopping counter: 5 out of 10
+Epoch: 27 cost time: 1.2279479503631592
+FIC epoch 27: scaled 0/17 batches
+Epoch: 27, Steps: 17 | Train Loss: 0.030 Vali Loss: 0.123 Vali Acc: 0.968 Test Loss: 0.123 Test Acc: 0.968
+Validation loss decreased (-0.962162 --> -0.967568).  Saving model ...
+Epoch: 28 cost time: 0.7210357189178467
+FIC epoch 28: scaled 0/17 batches
+Epoch: 28, Steps: 17 | Train Loss: 0.029 Vali Loss: 0.137 Vali Acc: 0.959 Test Loss: 0.137 Test Acc: 0.959
+EarlyStopping counter: 1 out of 10
+Epoch: 29 cost time: 0.7576947212219238
+FIC epoch 29: scaled 0/17 batches
+Epoch: 29, Steps: 17 | Train Loss: 0.026 Vali Loss: 0.119 Vali Acc: 0.965 Test Loss: 0.119 Test Acc: 0.965
+EarlyStopping counter: 2 out of 10
+Epoch: 30 cost time: 0.8845698833465576
+FIC epoch 30: scaled 0/17 batches
+Epoch: 30, Steps: 17 | Train Loss: 0.021 Vali Loss: 0.118 Vali Acc: 0.965 Test Loss: 0.118 Test Acc: 0.965
+EarlyStopping counter: 3 out of 10
+Epoch: 31 cost time: 1.1585588455200195
+FIC epoch 31: scaled 0/17 batches
+Epoch: 31, Steps: 17 | Train Loss: 0.019 Vali Loss: 0.122 Vali Acc: 0.965 Test Loss: 0.122 Test Acc: 0.965
+EarlyStopping counter: 4 out of 10
+Epoch: 32 cost time: 1.127790927886963
+FIC epoch 32: scaled 0/17 batches
+Epoch: 32, Steps: 17 | Train Loss: 0.019 Vali Loss: 0.134 Vali Acc: 0.959 Test Loss: 0.134 Test Acc: 0.959
+EarlyStopping counter: 5 out of 10
+Epoch: 33 cost time: 1.0357768535614014
+FIC epoch 33: scaled 0/17 batches
+Epoch: 33, Steps: 17 | Train Loss: 0.016 Vali Loss: 0.111 Vali Acc: 0.962 Test Loss: 0.111 Test Acc: 0.962
+EarlyStopping counter: 6 out of 10
+Epoch: 34 cost time: 0.9423346519470215
+FIC epoch 34: scaled 0/17 batches
+Epoch: 34, Steps: 17 | Train Loss: 0.015 Vali Loss: 0.109 Vali Acc: 0.959 Test Loss: 0.109 Test Acc: 0.959
+EarlyStopping counter: 7 out of 10
+Epoch: 35 cost time: 1.0094614028930664
+FIC epoch 35: scaled 0/17 batches
+Epoch: 35, Steps: 17 | Train Loss: 0.013 Vali Loss: 0.110 Vali Acc: 0.965 Test Loss: 0.110 Test Acc: 0.965
+EarlyStopping counter: 8 out of 10
+Epoch: 36 cost time: 1.0804872512817383
+FIC epoch 36: scaled 0/17 batches
+Epoch: 36, Steps: 17 | Train Loss: 0.013 Vali Loss: 0.111 Vali Acc: 0.965 Test Loss: 0.111 Test Acc: 0.965
+EarlyStopping counter: 9 out of 10
+Epoch: 37 cost time: 1.0478384494781494
+FIC epoch 37: scaled 0/17 batches
+Epoch: 37, Steps: 17 | Train Loss: 0.011 Vali Loss: 0.109 Vali Acc: 0.965 Test Loss: 0.109 Test Acc: 0.965
+EarlyStopping counter: 10 out of 10
+Early stopping
+>>>>>>>testing : classification_JapaneseVowels_TimesNet_UEA_ftM_sl29_ll48_pl0_dm16_nh8_el2_dl1_df32_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+370
+test shape: torch.Size([370, 9]) torch.Size([370, 1])
+accuracy:0.9675675675675676
