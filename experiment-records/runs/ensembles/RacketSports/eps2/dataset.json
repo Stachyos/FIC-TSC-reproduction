@@ -1,0 +1,73 @@
+{
+  "name": "RacketSports",
+  "archive": "UEA",
+  "classes": [
+    "Badminton_Clear",
+    "Badminton_Smash",
+    "Squash_BackhandBoast",
+    "Squash_ForehandBoast"
+  ],
+  "channels": 6,
+  "sequence_length": 30,
+  "train_size": 151,
+  "test_size": 152,
+  "normalization": "none",
+  "channel_mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "channel_std": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UEA/RacketSports/RacketSports_TRAIN.ts",
+  "test_file": "data/UEA/RacketSports/RacketSports_TEST.ts",
+  "train_header": {
+    "problemname": "RacketSports",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "6",
+    "equallength": "true",
+    "serieslength": "30",
+    "classlabel": "true Badminton_Smash Badminton_Clear Squash_ForehandBoast Squash_BackhandBoast",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "RacketSports",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "6",
+    "equallength": "true",
+    "serieslength": "30",
+    "classlabel": "true Badminton_Smash Badminton_Clear Squash_ForehandBoast Squash_BackhandBoast",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/RacketSports.zip",
+    "zip_sha256": "230c10f30f6800297313eb9aa77a9c2c8ba0714ce1364d3356cb3c342f69a90a",
+    "dataset": "RacketSports",
+    "archive": "UEA",
+    "zip_bytes": 675914,
+    "etag": "\"a504a-58ffd4aae7b80\"",
+    "last_modified": "Tue, 13 Aug 2019 10:42:06 GMT"
+  }
+}

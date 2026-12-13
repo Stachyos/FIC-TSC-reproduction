@@ -42,7 +42,7 @@ def test_baseline_defaults_and_fic_ablation_are_explicit():
     assert baseline['batch_size'] == 64 and baseline['batch_size_policy'] == 'fixed'
     assert baseline['optimizer'] == 'adam' and baseline['lr'] == .001
     assert baseline['weight_decay'] == 0. and baseline['scheduler'] == 'plateau'
-    assert baseline['val_fraction'] == .2 and baseline['fic_enabled'] is False
+    assert baseline['val_fraction'] == 0. and baseline['fic_enabled'] is False
     assert baseline['fic_epsilon'] is None
     disabled = resolve_training_options('fic_tsc', 'UEA', {'fic_enabled': False, 'fic_epsilon': 2.})
     assert disabled['fic_epsilon'] is None
@@ -72,7 +72,7 @@ def test_cli_model_selection_sets_defaults_before_explicit_overrides():
     baseline = parse_args(['train', '--model', 'itime'])
     assert baseline.models == ['itime'] and baseline.model == 'itime'
     assert baseline.optimizer == 'adam' and baseline.batch_size == 64
-    assert baseline.fic_epsilon is None and baseline.val_fraction == .2
+    assert baseline.fic_epsilon is None and baseline.val_fraction == 0.
     args = parse_args(['train', '--lr', '.02', '--batch-size', '8', '--fic-epsilon', '10',
                        '--optimizer', 'adam', '--scheduler', 'plateau', '--val-fraction', '.1'])
     assert args.lr == .02 and args.batch_size == 8 and args.fic_epsilon == 10.

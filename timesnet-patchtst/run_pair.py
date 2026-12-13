@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,9 +16,10 @@ import numpy as np
 
 MODULE = Path(__file__).resolve().parent
 REPO = MODULE.parent
-UPSTREAM = REPO / '.local' / 'timesnet-patchtst-tslib'
-REVISION = '4c2fae5cf876be2da36f1ae3288877ad169662c2'
-PATCH = MODULE / 'tslib-fic.patch'
+UPSTREAMS = {
+    'TimesNet': (REPO / '.local/timesnet-patchtst-tslib', '4c2fae5cf876be2da36f1ae3288877ad169662c2', MODULE / 'tslib-fic.patch'),
+    'PatchTST': (REPO / '.local/patchtst-tslib', '4e938a1767106324dd753b2a44832bf870a0252e', MODULE / 'patchtst-fic.patch'),
+}
 RESULTS = REPO / 'results' / 'tslib'
 DATASETS = {
     'Handwriting': ('hw', 850),
@@ -30,18 +32,20 @@ SETTINGS = {
     ('TimesNet', 'Heartbeat'): dict(e_layers=3, d_model=16, d_ff=32, top_k=1, train_epochs=30),
     ('TimesNet', 'JapaneseVowels'): dict(e_layers=2, d_model=16, d_ff=32, top_k=3, train_epochs=60),
     ('TimesNet', 'UWaveGestureLibrary'): dict(e_layers=2, d_model=32, d_ff=64, top_k=3, train_epochs=30),
-    ('PatchTST', 'Heartbeat'): dict(e_layers=3, d_model=128, d_ff=256, top_k=3, train_epochs=100),
+    **{('PatchTST', name): dict(e_layers=3, d_model=128, d_ff=256, top_k=3, train_epochs=100)
+       for name in DATASETS},
 }
 
 
-def ensure_upstream():
-    if not (UPSTREAM / 'run.py').is_file():
-        raise ValueError(f'Missing Time-Series-Library checkout at {UPSTREAM}. See the README.')
-    git = ['git', '-C', str(UPSTREAM)]
-    if subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip() != REVISION:
-        raise ValueError(f'Time-Series-Library must be checked out at {REVISION}')
-    if subprocess.run([*git, 'apply', '--reverse', '--check', str(PATCH)], capture_output=True).returncode:
-        raise ValueError(f'Apply {PATCH.name} to the pinned checkout before running')
+def ensure_upstream(model='TimesNet'):
+    upstream, revision, patch = UPSTREAMS[model]
+    if not (upstream / 'run.py').is_file():
+        raise ValueError(f'Missing Time-Series-Library checkout at {upstream}. See the README.')
+    git = ['git', '-C', str(upstream)]
+    if subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip() != revision:
+        raise ValueError(f'Time-Series-Library must be checked out at {revision}')
+    if subprocess.run([*git, 'apply', '--reverse', '--check', str(patch)], capture_output=True).returncode:
+        raise ValueError(f'Apply {patch.name} to the pinned checkout before running')
 
 
 def read_group(directory, group, epsilon, test_samples):
@@ -80,18 +84,31 @@ def run_group(output, group, epsilon, command, environment, test_samples):
 
 
 def run_pair(model, dataset, seed, epsilon):
+    if seed != 0:
+        raise ValueError('Single-model experiments require seed 0')
+    upstream, revision, patch = UPSTREAMS[model]
     settings = SETTINGS[model, dataset]
     slug, test_samples = DATASETS[dataset]
     data = REPO / 'data' / 'UEA' / dataset
     if not all((data / f'{dataset}_{split}.ts').is_file() for split in ('TRAIN', 'TEST')):
         raise ValueError(f'Download the official UEA splits first: python main.py download --datasets {dataset}')
-    output = RESULTS / f'{slug}_{model.lower()}_e{epsilon}_s{seed}'
-    protocol = dict(model=model, dataset=dataset, seed=seed, fic_epsilon=epsilon,
-                    test_samples=test_samples, upstream_revision=REVISION,
-                    optimizer='RAdam', learning_rate=0.001, batch_size=16, patience=10,
+    inputs = [patch, Path(__file__), REPO / 'tsbench' / 'fic.py',
+              *(data / f'{dataset}_{split}.ts' for split in ('TRAIN', 'TEST'))]
+    digests = {}
+    for path in inputs:
+        with path.open('rb') as stream:
+            digests[path.relative_to(REPO).as_posix()] = hashlib.file_digest(stream, 'sha256').hexdigest()
+
+    upstream_changes = subprocess.check_output(['git', '-C', str(upstream), 'diff', 'HEAD', '--binary'])
+    protocol = dict(upstream_diff_sha256=hashlib.sha256(upstream_changes).hexdigest(), model=model, dataset=dataset, seed=seed, fic_epsilon=epsilon,
+                    test_samples=test_samples, upstream_revision=revision,
+                    optimizer='RAdam', learning_rate=0.001, batch_size=16,
                     baseline_grad_clip_l2=4.0,
-                    model_selection='upstream early stopping on official TEST accuracy',
+                    model_selection='final-epoch', input_sha256=digests,
+                    normalization='TRAIN statistics',
                     **settings)
+    version = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()[:16]
+    output = RESULTS / f'{slug}_{model.lower()}_e{epsilon}_s{seed}_final-epoch_{version}'
     if (output / 'comparison.csv').is_file():
         saved = json.loads((output / 'protocol.json').read_text(encoding='utf-8'))
         if saved != protocol:
@@ -100,11 +117,11 @@ def run_pair(model, dataset, seed, epsilon):
         fic, _ = read_group(output / 'fic', 'fic', epsilon, test_samples)
         return baseline, fic
 
-    command = [sys.executable, '-B', '-u', str(UPSTREAM / 'run.py'),
+    command = [sys.executable, '-B', '-u', str(upstream / 'run.py'),
                '--task_name', 'classification', '--is_training', '1',
                '--root_path', str(data), '--model_id', dataset, '--model', model, '--data', 'UEA',
                '--batch_size', '16', '--des', 'Exp', '--itr', '1', '--learning_rate', '0.001',
-               '--patience', '10', '--num_workers', '0', '--gpu', '0', '--experiment_seed', str(seed)]
+               '--num_workers', '0', '--gpu', '0', '--experiment_seed', str(seed)]
     for name, value in settings.items():
         command.extend([f'--{name}', str(value)])
 
@@ -132,18 +149,16 @@ def run_pair(model, dataset, seed, epsilon):
     return baseline, fic
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', choices=('TimesNet', 'PatchTST'), required=True)
     parser.add_argument('--dataset', choices=DATASETS, required=True)
-    parser.add_argument('--seed', type=int, default=2021)
+    parser.add_argument('--seed', type=int, choices=[0], default=0)
     parser.add_argument('--epsilon', type=int, default=2)
-    args = parser.parse_args()
-    if (args.model, args.dataset) not in SETTINGS:
-        parser.error('The PatchTST reproduction uses Heartbeat')
-    if not 0 <= args.seed < 2 ** 32 or args.epsilon < 1:
-        parser.error('Use a 32-bit unsigned seed and a positive epsilon')
-    ensure_upstream()
+    args = parser.parse_args(argv)
+    if args.epsilon < 1:
+        parser.error('Use a positive epsilon')
+    ensure_upstream(args.model)
     baseline, fic = run_pair(args.model, args.dataset, args.seed, args.epsilon)
     print(f"Baseline {baseline['accuracy']:.2%}, +FIC {fic['accuracy']:.2%}")
 

@@ -36,7 +36,7 @@ def synthetic_dataset(name='UWaveGestureLibrary', archive='UEA', count=16, chann
 
 def options(output, **overrides):
     values = dict(output_dir=str(output), data_dir='synthetic-cache', device='cpu',
-                  profile='benchmark', epochs=2, ensemble_size=2, patience=0,
+                  profile='benchmark', epochs=2, ensemble_size=5, patience=0,
                   normalization='train', model_config={'depth': 3, 'filters': 4},
                   checkpoint_every=1, log_every=100)
     values.update(overrides)
@@ -56,7 +56,7 @@ def test_full_train_saved_fic_ensemble_reconstructs_without_fitting_at_test(tmp_
     assert trained['n_fit'] == len(dataset.y_train) and trained['n_val'] == 0
     assert trained['optimizer'] == 'adamw' and trained['lr'] == .005
     assert trained['weight_decay'] == .0001 and trained['fic_epsilon'] == 2.
-    assert trained['scheduler'] == 'none' and trained['checkpoint_metric'] == 'train_loss'
+    assert trained['scheduler'] == 'none' and trained['checkpoint_metric'] == 'final_epoch'
     assert trained['requested_batch_size'] == 64
     assert '/fic_tsc/' in folder.as_posix()
     assert not (folder / 'metrics.json').exists()
@@ -69,11 +69,11 @@ def test_full_train_saved_fic_ensemble_reconstructs_without_fitting_at_test(tmp_
     assert np.max(mean) < 10  # TEST values around 100 never influence the statistics.
     saved_config = read_json(folder / 'config.json')
     probabilities = []
-    for member in range(2):
+    for member in range(5):
         checkpoint = torch.load(folder / f'member_{member}' / 'best.pt', weights_only=True)
         assert checkpoint['config']['seed'] == member
         assert checkpoint['config']['model'] == 'fic_tsc'
-        assert checkpoint['selection_metric'] == 'train_loss' and checkpoint['val_loss'] is None
+        assert checkpoint['selection_metric'] == 'final_epoch' and checkpoint['val_loss'] is None
         latest = torch.load(folder / f'member_{member}' / 'latest.pt', weights_only=True)
         assert latest['scheduler'] is None
         assert latest['optimizer']['param_groups'][0]['lr'] == .005
@@ -104,7 +104,7 @@ def test_full_train_saved_fic_ensemble_reconstructs_without_fitting_at_test(tmp_
         testing.setattr(runner, 'fit_normalizer', forbidden)
         testing.setattr(runner, 'validation_indices', forbidden)
         tested = runner.test_experiment(folder, device='cpu', batch_size=2)
-    assert tested['model'] == 'fic_tsc' and tested['ensemble_size'] == 2
+    assert tested['model'] == 'fic_tsc' and tested['ensemble_size'] == 5
     assert tested['protocol_id'] == trained['protocol_id']
     assert tested['n_test'] == len(dataset.y_test)
     assert np.allclose(np.load(folder / 'probabilities.npy'), expected_probabilities, atol=1e-6)
@@ -145,11 +145,10 @@ def test_uni_archive_batches_share_one_protocol_and_average_five_members(tmp_pat
         directory.mkdir(parents=True, exist_ok=True)
         fingerprint = f"fixture-{config['dataset']}-{config['seed']}"
         torch.save(dict(format_version=1, fingerprint=fingerprint, model=model.state_dict(),
-                        config=config, epoch=1, val_loss=None, selection_metric='train_loss',
-                        selection_loss=.2), directory / 'best.pt')
+                        config=config, epoch=config['epochs'], val_loss=None, selection_metric='final_epoch'), directory / 'best.pt')
         detail = dict(seed=config['seed'], epochs_trained=config['epochs'],
-                      best_epoch=1, best_val_loss=None, best_selection_loss=.2,
-                      selection_metric='train_loss', training_seconds=0.)
+                      final_epoch=config['epochs'], final_val_loss=None,
+                      selection_metric='final_epoch', training_seconds=0.)
         runner.save_json(directory / 'training_complete.json',
                          dict(format_version=1, fingerprint=fingerprint, result=detail))
         return detail

@@ -137,7 +137,7 @@ def load_dataset(name: str, data_dir: Union[str, Path]):
     if not train_file.exists() or not test_file.exists():
         raise FileNotFoundError(
             f"Dataset '{name}' not found under {folder}. "
-            f"Run `python data/download_datasets.py --datasets {name}` first."
+            f"From the repository root run `python main.py download --datasets {name}`."
         )
     X_train, y_train, meta = load_ts_file(train_file)
     X_test, y_test, _ = load_ts_file(test_file)

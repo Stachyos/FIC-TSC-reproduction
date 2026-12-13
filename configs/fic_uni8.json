@@ -26,7 +26,7 @@
   "device": "auto",
   "threads": 4,
   "data_dir": "data",
-  "output_dir": "results/fic_uni8",
+  "output_dir": "results/final_epoch/fic_uni8",
   "resume": true,
   "checkpoint_every": 50,
   "log_every": 50,

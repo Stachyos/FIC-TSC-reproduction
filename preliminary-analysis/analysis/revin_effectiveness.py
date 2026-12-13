@@ -52,16 +52,15 @@ def build_model(n_channels: int, n_classes: int, use_in: bool) -> nn.Module:
 def train_model(model, train_loader, test_loader, epochs, lr, weight_decay, device, tag="") -> float:
     model = model.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    best = 0.0
+    if epochs < 1:
+        raise ValueError("epochs must be positive")
     report_every = max(1, epochs // 10)  # print ~10 progress lines per model
     for epoch in range(epochs):
         train_acc = train_one_epoch(model, train_loader, optimizer, device)
-        # evaluate on the fixed test split; keep the best seen accuracy
-        best = max(best, evaluate(model, test_loader, device))
         if (epoch + 1) % report_every == 0 or (epoch + 1) == epochs:
             print(f"  [{tag}] epoch {epoch + 1:>3}/{epochs} | "
-                  f"train acc={train_acc:.4f} | best test acc={best:.4f}", flush=True)
-    return best
+                  f"train acc={train_acc:.4f}", flush=True)
+    return evaluate(model, test_loader, device)
 
 
 def analyze(name: str, data_dir: Path, args, device) -> dict:
@@ -100,7 +99,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--lr", type=float, default=LEARNING_RATE)
     parser.add_argument("--weight-decay", type=float, default=WEIGHT_DECAY)
-    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--seed", type=int, choices=[SEED], default=SEED)
     parser.add_argument("--device", default="cpu", help="cpu | cuda | mps")
     args = parser.parse_args()
 

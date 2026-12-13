@@ -1,0 +1,118 @@
+{
+  "accuracy": 0.9855072463768116,
+  "balanced_accuracy": 0.9858903020667726,
+  "f1_macro": 0.9858903020667726,
+  "precision_macro": 0.9858903020667726,
+  "recall_macro": 0.9858903020667726,
+  "confusion_matrix": [
+    [
+      33,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      37,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      36
+    ]
+  ],
+  "model": "fic_tsc",
+  "dataset": "Epilepsy",
+  "archive": "UEA",
+  "seed": 0,
+  "profile": "benchmark",
+  "signature": "final-3f8d07791acc",
+  "protocol_id": "final-b28f00ef8e45",
+  "protocol_variant": "uni",
+  "n_train": 137,
+  "n_fit": 137,
+  "n_val": 0,
+  "n_test": 138,
+  "n_channels": 3,
+  "seq_len": 206,
+  "n_classes": 4,
+  "ensemble_size": 5,
+  "physical_batch_size": 64,
+  "requested_batch_size": 64,
+  "batch_size_policy": "fic_uni_by_archive",
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "fic_epsilon": 2.0,
+  "checkpoint_metric": "final_epoch",
+  "scheduler": "none",
+  "auto_batch": false,
+  "training_wall_seconds": 279.0920113999998,
+  "training": [
+    {
+      "seed": 0,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 8.88604110089406e-05,
+      "final_val_loss": null,
+      "training_seconds": 70.58248130000004,
+      "source_sha256": "eb6d88f162b438a48202ccbe16a7675fa74ee2a5b8e68c9bbe4fad577f61089b"
+    },
+    {
+      "seed": 1,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.007332729066919236,
+      "final_val_loss": null,
+      "training_seconds": 58.13266349999992,
+      "source_sha256": "41c0a423cea94232720d523d17a7d201482b810619f57ea97808cacb26d74537"
+    },
+    {
+      "seed": 2,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.0004043559949330129,
+      "final_val_loss": null,
+      "training_seconds": 50.083335199999965,
+      "source_sha256": "e19acebd4d1ad1444dabfd44f4d2063095b9c4a8620243634e27e5f2320cca00"
+    },
+    {
+      "seed": 3,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.00016680925601862207,
+      "final_val_loss": null,
+      "training_seconds": 50.3630048,
+      "source_sha256": "b1b9a55dc19ea0123ca4096457c5ecdf2edc8cda95d94aa2af65b5b737d9546b"
+    },
+    {
+      "seed": 4,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.0011384978246310876,
+      "final_val_loss": null,
+      "training_seconds": 49.930526599999894,
+      "source_sha256": "30989fa597c99082bd2411d46e5e9640687826af75c095ea8394891c13a10084"
+    }
+  ],
+  "output_dir": "runs/ensembles/Epilepsy/eps2",
+  "prediction_seconds": 0.18109209999238374,
+  "evaluation_device": "cuda",
+  "evaluation_batch_size": 64,
+  "evaluation_code_revision": "4fbf556956a7667b",
+  "test_source": "saved_final_checkpoints"
+}

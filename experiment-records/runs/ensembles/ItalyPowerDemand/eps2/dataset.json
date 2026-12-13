@@ -1,0 +1,59 @@
+{
+  "name": "ItalyPowerDemand",
+  "archive": "UCR",
+  "classes": [
+    "1",
+    "2"
+  ],
+  "channels": 1,
+  "sequence_length": 24,
+  "train_size": 67,
+  "test_size": 1029,
+  "normalization": "none",
+  "channel_mean": [
+    0.0
+  ],
+  "channel_std": [
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UCR/ItalyPowerDemand/ItalyPowerDemand_TRAIN.ts",
+  "test_file": "data/UCR/ItalyPowerDemand/ItalyPowerDemand_TEST.ts",
+  "train_header": {
+    "problemname": "ItalyPowerDemand",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "24",
+    "classlabel": "true 1 2",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "ItalyPowerDemand",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "24",
+    "classlabel": "true 1 2",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ItalyPowerDemand.zip",
+    "zip_sha256": "4b68635dc79855fbdb7787d5dff5bac978fd0448afaa8eb7811dae52d43e5e46",
+    "dataset": "ItalyPowerDemand",
+    "archive": "UCR",
+    "zip_bytes": 380040,
+    "etag": "\"5cc88-58fb0dae4d840\"",
+    "last_modified": "Fri, 09 Aug 2019 15:30:33 GMT"
+  }
+}

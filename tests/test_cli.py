@@ -79,7 +79,7 @@ def test_explicit_inceptiontime_and_legacy_suite_still_schedule_40(execution):
         assert model == 'itime' and seed == 0
         assert options['optimizer'] == 'adam' and options['lr'] == .001
         assert options['weight_decay'] == 0. and options['fic_epsilon'] is None
-        assert options['val_fraction'] == .2 and options['batch_size'] == 64
+        assert options['val_fraction'] == 0. and options['batch_size'] == 64
 
 
 def test_fic_auto_batch_cannot_silently_change_paper_batch_sizes(execution):
@@ -95,9 +95,8 @@ def test_frozen_configuration_selects_the_same_eight_and_explicit_options_overri
     assert get_datasets(args.datasets or args.suite) == list(FIC_UNI8)
     assert args.seeds == [0] and args.ensemble_size == 5 and args.epochs == 1500
     assert args.batch_size is None and args.resume and not args.auto_batch
-    changed = cli.parse_args(['run', '--config', str(config_path), '--epochs', '7', '--seeds', '9',
-                              '--ensemble-size', '2', '--no-resume', '--auto-batch'])
-    assert changed.epochs == 7 and changed.seeds == [9] and changed.ensemble_size == 2
+    changed = cli.parse_args(['run', '--config', str(config_path), '--epochs', '7', '--no-resume', '--auto-batch'])
+    assert changed.epochs == 7 and changed.seeds == [0] and changed.ensemble_size == 5
     assert not changed.resume and changed.auto_batch
 
 
@@ -175,6 +174,7 @@ def test_subset_options_mark_run_and_report_as_smoke(execution):
 
 @pytest.mark.parametrize('arguments', [
     ['--seeds', '0', '0'], ['--seeds', '-1'], ['--batch-size', '1'],
+    ['--seeds', '1'], ['--seeds', '0', '1'], ['--ensemble-size', '2'], ['--patience', '2'],
     ['--epochs', '0'], ['--val-fraction', '1'], ['--max-train', '0'],
     ['--checkpoint-every', '0'], ['--log-every', '0'], ['--models', 'OtherModel'],
 ])

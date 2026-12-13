@@ -1,0 +1,105 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1
+  Model ID:           UWaveGestureLibrary Model:              TimesNet
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\UWaveGestureLibrary
+  Data Path:          ETTh1.csv           Features:           M
+  Target:             OT                  Freq:               h
+  Checkpoints:        ./checkpoints/
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6
+  Enc In:             7                   Dec In:             7
+  C Out:              7                   d model:            32
+  n heads:            8                   e layers:           2
+  d layers:           1                   d FF:               64
+  Moving Avg:         25                  Factor:             1
+  Distil:             1                   Dropout:            0.1
+  Embed:              timeF               Activation:         gelu
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1
+  Train Epochs:       30                  Batch Size:         16
+  Patience:           3                   Learning Rate:      0.001
+  Des:                Exp                 Loss:               MSE
+  Lradj:              type1               Use Amp:            0
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0
+  Use Multi GPU:      0                   Devices:            0,1,2,3
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2
+
+Use GPU: cuda:0
+120
+>>>>>>>start training : classification_UWaveGestureLibrary_TimesNet_UEA_ftM_sl315_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+120
+Epoch: 1 cost time: 16.824439525604248
+Epoch: 1, Steps: 8 | Train Loss: 2.009
+Epoch: 2 cost time: 0.5955758094787598
+Epoch: 2, Steps: 8 | Train Loss: 1.639
+Epoch: 3 cost time: 0.5521917343139648
+Epoch: 3, Steps: 8 | Train Loss: 1.080
+Epoch: 4 cost time: 0.5543801784515381
+Epoch: 4, Steps: 8 | Train Loss: 0.675
+Epoch: 5 cost time: 0.5688083171844482
+Epoch: 5, Steps: 8 | Train Loss: 0.464
+Epoch: 6 cost time: 0.5634047985076904
+Epoch: 6, Steps: 8 | Train Loss: 0.293
+Epoch: 7 cost time: 0.5794210433959961
+Epoch: 7, Steps: 8 | Train Loss: 0.200
+Epoch: 8 cost time: 0.5549659729003906
+Epoch: 8, Steps: 8 | Train Loss: 0.133
+Epoch: 9 cost time: 0.5853781700134277
+Epoch: 9, Steps: 8 | Train Loss: 0.085
+Epoch: 10 cost time: 0.5873303413391113
+Epoch: 10, Steps: 8 | Train Loss: 0.055
+Epoch: 11 cost time: 0.5991213321685791
+Epoch: 11, Steps: 8 | Train Loss: 0.037
+Epoch: 12 cost time: 0.5575249195098877
+Epoch: 12, Steps: 8 | Train Loss: 0.026
+Epoch: 13 cost time: 0.5662038326263428
+Epoch: 13, Steps: 8 | Train Loss: 0.017
+Epoch: 14 cost time: 0.5747792720794678
+Epoch: 14, Steps: 8 | Train Loss: 0.014
+Epoch: 15 cost time: 0.5907688140869141
+Epoch: 15, Steps: 8 | Train Loss: 0.009
+Epoch: 16 cost time: 0.5946836471557617
+Epoch: 16, Steps: 8 | Train Loss: 0.008
+Epoch: 17 cost time: 0.5714776515960693
+Epoch: 17, Steps: 8 | Train Loss: 0.007
+Epoch: 18 cost time: 0.5957620143890381
+Epoch: 18, Steps: 8 | Train Loss: 0.005
+Epoch: 19 cost time: 0.5713632106781006
+Epoch: 19, Steps: 8 | Train Loss: 0.005
+Epoch: 20 cost time: 0.5795178413391113
+Epoch: 20, Steps: 8 | Train Loss: 0.004
+Epoch: 21 cost time: 0.5845720767974854
+Epoch: 21, Steps: 8 | Train Loss: 0.004
+Epoch: 22 cost time: 0.5812959671020508
+Epoch: 22, Steps: 8 | Train Loss: 0.003
+Epoch: 23 cost time: 0.5562033653259277
+Epoch: 23, Steps: 8 | Train Loss: 0.003
+Epoch: 24 cost time: 0.5673248767852783
+Epoch: 24, Steps: 8 | Train Loss: 0.003
+Epoch: 25 cost time: 0.5789453983306885
+Epoch: 25, Steps: 8 | Train Loss: 0.002
+Epoch: 26 cost time: 0.5970931053161621
+Epoch: 26, Steps: 8 | Train Loss: 0.002
+Epoch: 27 cost time: 0.583735466003418
+Epoch: 27, Steps: 8 | Train Loss: 0.002
+Epoch: 28 cost time: 0.5828447341918945
+Epoch: 28, Steps: 8 | Train Loss: 0.002
+Epoch: 29 cost time: 0.5915782451629639
+Epoch: 29, Steps: 8 | Train Loss: 0.002
+Epoch: 30 cost time: 0.5991735458374023
+Epoch: 30, Steps: 8 | Train Loss: 0.001
+>>>>>>>testing : classification_UWaveGestureLibrary_TimesNet_UEA_ftM_sl315_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+320
+test shape: torch.Size([320, 8]) torch.Size([320, 1])
+accuracy:0.875

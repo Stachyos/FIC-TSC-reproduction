@@ -1,3 +1,0 @@
-group,epsilon,accuracy,correct,test_samples,epochs_trained,fic_scaled_batches,predictions,change_pp
-baseline,,0.3305882352941176,281,850,30,0,../hw_timesnet_seed_2322455/baseline/test_results/archived/test_predictions.npz,0.0
-fic_eps10,10.0,0.33176470588235296,282,850,30,129,fic_eps10/test_results/archived/test_predictions.npz,0.11764706

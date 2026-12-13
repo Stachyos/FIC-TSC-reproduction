@@ -18,7 +18,9 @@ from .tsfile import load_dataset
 
 def encode_labels(y_train: np.ndarray, y_test: np.ndarray):
     """Map string labels to 0..C-1 consistently across train and test."""
-    classes = np.unique(np.concatenate([y_train, y_test]))
+    classes = np.unique(y_train)
+    if not np.isin(y_test, classes).all():
+        raise ValueError("TEST contains classes absent from TRAIN")
     class_to_idx = {c: i for i, c in enumerate(classes)}
     return class_to_idx, classes
 

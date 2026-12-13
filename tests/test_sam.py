@@ -8,6 +8,30 @@ from torch import nn
 
 from tsbench import cli, training
 from tsbench.sam import sam_second_backward
+from benchmark_sam_fic import DATASETS, parse_args, training_folder
+
+
+@pytest.mark.parametrize('dataset', DATASETS)
+@pytest.mark.parametrize('method', ['fic', 'sam'])
+def test_benchmark_compares_against_epsilon_two(dataset, method):
+    opts = parse_args(['--dataset', dataset, '--method', method])
+    assert opts.epsilon == 2.0
+
+
+def test_benchmark_reuse_requires_complete_local_run(tmp_path):
+    import json
+    folder = tmp_path / 'weights'
+    folder.mkdir()
+    entry = {'state': 'complete', 'output_dir': str(folder)}
+    plan = {'runs': {'Heartbeat/seed_0': entry}}
+    path = tmp_path / 'run_plan.json'
+    path.write_text(json.dumps(plan), encoding='utf-8')
+    assert training_folder(tmp_path, 'Heartbeat') == folder
+    for state, source in [('running', folder), ('complete', tmp_path.parent)]:
+        entry.update(state=state, output_dir=str(source))
+        path.write_text(json.dumps(plan), encoding='utf-8')
+        with pytest.raises(ValueError):
+            training_folder(tmp_path, 'Heartbeat')
 
 
 class Quadratic(nn.Module):

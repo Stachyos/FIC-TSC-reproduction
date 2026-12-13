@@ -1,0 +1,54 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "runs/ensembles/GunPoint/eps2",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "GunPoint",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      50,
+      1,
+      150
+    ],
+    "test_shape": [
+      150,
+      1,
+      150
+    ],
+    "classes": [
+      "1",
+      "2"
+    ],
+    "zip_sha256": "d7513cfe222418fabfdb5a6434ffb21ac3de4923e637971e9388ebc857816803",
+    "train_sha256": "616346ca0dfda1cc8be28fa5db245f8e9a62cfc5382bb53c7dd34fc92c2d0dd7",
+    "test_sha256": "407ac02d3a69d60aa217aabb1d74a4e58c47a62232dfbab91add452eaf8fa1f7"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

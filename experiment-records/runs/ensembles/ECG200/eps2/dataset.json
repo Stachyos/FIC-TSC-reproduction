@@ -1,0 +1,59 @@
+{
+  "name": "ECG200",
+  "archive": "UCR",
+  "classes": [
+    "-1",
+    "1"
+  ],
+  "channels": 1,
+  "sequence_length": 96,
+  "train_size": 100,
+  "test_size": 100,
+  "normalization": "none",
+  "channel_mean": [
+    0.0
+  ],
+  "channel_std": [
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UCR/ECG200/ECG200_TRAIN.ts",
+  "test_file": "data/UCR/ECG200/ECG200_TEST.ts",
+  "train_header": {
+    "problemname": "ECG200",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "96",
+    "classlabel": "true -1 1",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "ECG200",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "96",
+    "classlabel": "true -1 1",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ECG200.zip",
+    "zip_sha256": "755937ea37849346ea20033666b19d17345bb039971e8fa33458b16b62c09380",
+    "dataset": "ECG200",
+    "archive": "UCR",
+    "zip_bytes": 298857,
+    "etag": "\"48f69-58fb0d3dc4ec0\"",
+    "last_modified": "Fri, 09 Aug 2019 15:28:35 GMT"
+  }
+}

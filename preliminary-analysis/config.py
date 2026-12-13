@@ -7,7 +7,7 @@ Section 3 has two parts:
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT / "data" if (ROOT / "data").is_dir() else ROOT.parent / "data" / "UEA"
 OUTPUT_DIR = ROOT / "outputs"
 FIG_DIR = OUTPUT_DIR / "figures"
 
@@ -40,7 +40,7 @@ BATCH_SIZE = 64
 LEARNING_RATE = 5e-3
 WEIGHT_DECAY = 1e-4
 EPOCHS = 100          # paper does not fix this for Section 3; 100 is a sane default
-SEED = 42
+SEED = 0
 
 # Number of InceptionTime blocks / filters per branch (4 * n_filters = 128 channels).
 N_BLOCKS = 3

@@ -1,0 +1,67 @@
+{
+  "name": "MedicalImages",
+  "archive": "UCR",
+  "classes": [
+    "1",
+    "10",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "channels": 1,
+  "sequence_length": 99,
+  "train_size": 381,
+  "test_size": 760,
+  "normalization": "none",
+  "channel_mean": [
+    0.0
+  ],
+  "channel_std": [
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UCR/MedicalImages/MedicalImages_TRAIN.ts",
+  "test_file": "data/UCR/MedicalImages/MedicalImages_TEST.ts",
+  "train_header": {
+    "problemname": "MedicalImages",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "99",
+    "classlabel": "true 1 2 3 4 5 6 7 8 9 10",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "MedicalImages",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "99",
+    "classlabel": "true 1 2 3 4 5 6 7 8 9 10",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/MedicalImages.zip",
+    "zip_sha256": "dd58761619a92eabffc2691f22aa7639040f74a1840238a8512f766a05e2ead4",
+    "dataset": "MedicalImages",
+    "archive": "UCR",
+    "zip_bytes": 1713895,
+    "etag": "\"1a26e7-58fb0dbd8fc40\"",
+    "last_modified": "Fri, 09 Aug 2019 15:30:49 GMT"
+  }
+}

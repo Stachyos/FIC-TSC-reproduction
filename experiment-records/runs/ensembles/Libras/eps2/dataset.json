@@ -1,0 +1,76 @@
+{
+  "name": "Libras",
+  "archive": "UEA",
+  "classes": [
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "channels": 2,
+  "sequence_length": 45,
+  "train_size": 180,
+  "test_size": 180,
+  "normalization": "none",
+  "channel_mean": [
+    0.0,
+    0.0
+  ],
+  "channel_std": [
+    1.0,
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UEA/Libras/Libras_TRAIN.ts",
+  "test_file": "data/UEA/Libras/Libras_TEST.ts",
+  "train_header": {
+    "problemname": "Libras",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "2",
+    "equallength": "true",
+    "serieslength": "45",
+    "classlabel": "true 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "Libras",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "2",
+    "equallength": "true",
+    "serieslength": "45",
+    "classlabel": "true 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Libras.zip",
+    "zip_sha256": "8c7f9c67e9c6c66ca659f65e077e3d1f212ab1f237dd212d488df13f25fa3688",
+    "dataset": "Libras",
+    "archive": "UEA",
+    "zip_bytes": 197696,
+    "etag": "\"30440-58ffd3b10ae00\"",
+    "last_modified": "Tue, 13 Aug 2019 10:37:44 GMT"
+  }
+}

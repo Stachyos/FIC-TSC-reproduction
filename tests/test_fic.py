@@ -205,7 +205,7 @@ class TrainOnlyTiny(nn.Sequential):
         return super().forward(values)
 
 
-def test_full_train_without_validation_selects_train_loss_and_resumes_exactly(tmp_path, monkeypatch, cpu_thread):
+def test_full_train_without_validation_uses_final_epoch_and_resumes_exactly(tmp_path, monkeypatch, cpu_thread):
     rng = np.random.default_rng(13)
     X = (rng.normal(size=(20, 1, 4)) * 10).astype(np.float32)
     y = np.tile([0, 1], 10).astype(np.int64)
@@ -222,7 +222,7 @@ def test_full_train_without_validation_selects_train_loss_and_resumes_exactly(tm
     reference = tmp_path / 'full_reference'
     interrupted = tmp_path / 'full_resume'
     result = training.fit_torch(build(), *arguments, reference, settings, 'cpu')
-    assert result['selection_metric'] == 'train_loss' and result['best_val_loss'] is None
+    assert result['selection_metric'] == 'final_epoch' and result['final_val_loss'] is None
     atomic_save = training._atomic_torch_save
 
     class Interruption(Exception):
@@ -238,11 +238,11 @@ def test_full_train_without_validation_selects_train_loss_and_resumes_exactly(tm
         training.fit_torch(build(), *arguments, interrupted, settings, 'cpu')
     monkeypatch.setattr(training, '_atomic_torch_save', atomic_save)
     resumed = training.fit_torch(build(seed=999), *arguments, interrupted, settings, 'cpu')
-    assert resumed['resume_from_epoch'] == 2 and resumed['best_val_loss'] is None
+    assert resumed['resume_from_epoch'] == 2 and resumed['final_val_loss'] is None
     for filename in ('latest.pt', 'best.pt'):
         expected = torch.load(reference / filename, weights_only=True)
         actual = torch.load(interrupted / filename, weights_only=True)
-        assert expected['selection_metric'] == actual['selection_metric'] == 'train_loss'
+        assert expected['selection_metric'] == actual['selection_metric'] == 'final_epoch'
         for key in expected['model']:
             assert torch.equal(expected['model'][key], actual['model'][key])
     history = pd.read_csv(reference / 'history.csv').drop(columns='seconds')
@@ -251,7 +251,7 @@ def test_full_train_without_validation_selects_train_loss_and_resumes_exactly(tm
     assert history.val_loss.isna().all() and history.val_accuracy.isna().all()
     assert history.fic_clip_fraction.gt(0).any()
     assert history.fic_max_norm_after.le(math.sqrt(2.) + 1e-6).all()
-    assert result['best_selection_loss'] == pytest.approx(history.train_loss.min())
+    assert result['final_train_loss'] == pytest.approx(history.train_loss.iloc[-1])
     best = torch.load(reference / 'best.pt', weights_only=True)
     assert best['val_loss'] is None
-    assert best['selection_loss'] == result['best_selection_loss']
+    assert best['epoch'] == result['final_epoch'] == settings['epochs']

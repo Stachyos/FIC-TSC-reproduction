@@ -1,0 +1,135 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1
+  Model ID:           UWaveGestureLibrary Model:              TimesNet
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\UWaveGestureLibrary
+  Data Path:          ETTh1.csv           Features:           M
+  Target:             OT                  Freq:               h
+  Checkpoints:        ./checkpoints/
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6
+  Enc In:             7                   Dec In:             7
+  C Out:              7                   d model:            32
+  n heads:            8                   e layers:           2
+  d layers:           1                   d FF:               64
+  Moving Avg:         25                  Factor:             1
+  Distil:             1                   Dropout:            0.1
+  Embed:              timeF               Activation:         gelu
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1
+  Train Epochs:       30                  Batch Size:         16
+  Patience:           3                   Learning Rate:      0.001
+  Des:                Exp                 Loss:               MSE
+  Lradj:              type1               Use Amp:            0
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0
+  Use Multi GPU:      0                   Devices:            0,1,2,3
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2
+
+Use GPU: cuda:0
+120
+>>>>>>>start training : classification_UWaveGestureLibrary_TimesNet_UEA_ftM_sl315_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+120
+Epoch: 1 cost time: 16.88089609146118
+FIC epoch 1: scaled 8/8 batches
+Epoch: 1, Steps: 8 | Train Loss: 2.046
+Epoch: 2 cost time: 0.6497952938079834
+FIC epoch 2: scaled 8/8 batches
+Epoch: 2, Steps: 8 | Train Loss: 1.703
+Epoch: 3 cost time: 0.6303417682647705
+FIC epoch 3: scaled 8/8 batches
+Epoch: 3, Steps: 8 | Train Loss: 1.121
+Epoch: 4 cost time: 0.6255676746368408
+FIC epoch 4: scaled 8/8 batches
+Epoch: 4, Steps: 8 | Train Loss: 0.695
+Epoch: 5 cost time: 0.6218750476837158
+FIC epoch 5: scaled 8/8 batches
+Epoch: 5, Steps: 8 | Train Loss: 0.474
+Epoch: 6 cost time: 0.6011998653411865
+FIC epoch 6: scaled 8/8 batches
+Epoch: 6, Steps: 8 | Train Loss: 0.299
+Epoch: 7 cost time: 0.6330869197845459
+FIC epoch 7: scaled 8/8 batches
+Epoch: 7, Steps: 8 | Train Loss: 0.202
+Epoch: 8 cost time: 0.6188993453979492
+FIC epoch 8: scaled 8/8 batches
+Epoch: 8, Steps: 8 | Train Loss: 0.136
+Epoch: 9 cost time: 0.6212413311004639
+FIC epoch 9: scaled 6/8 batches
+Epoch: 9, Steps: 8 | Train Loss: 0.085
+Epoch: 10 cost time: 0.624025821685791
+FIC epoch 10: scaled 5/8 batches
+Epoch: 10, Steps: 8 | Train Loss: 0.054
+Epoch: 11 cost time: 0.6010804176330566
+FIC epoch 11: scaled 1/8 batches
+Epoch: 11, Steps: 8 | Train Loss: 0.033
+Epoch: 12 cost time: 0.6000576019287109
+FIC epoch 12: scaled 1/8 batches
+Epoch: 12, Steps: 8 | Train Loss: 0.024
+Epoch: 13 cost time: 0.6152098178863525
+FIC epoch 13: scaled 0/8 batches
+Epoch: 13, Steps: 8 | Train Loss: 0.010
+Epoch: 14 cost time: 0.6112174987792969
+FIC epoch 14: scaled 0/8 batches
+Epoch: 14, Steps: 8 | Train Loss: 0.007
+Epoch: 15 cost time: 0.5701229572296143
+FIC epoch 15: scaled 0/8 batches
+Epoch: 15, Steps: 8 | Train Loss: 0.004
+Epoch: 16 cost time: 0.6164224147796631
+FIC epoch 16: scaled 0/8 batches
+Epoch: 16, Steps: 8 | Train Loss: 0.003
+Epoch: 17 cost time: 0.5828900337219238
+FIC epoch 17: scaled 0/8 batches
+Epoch: 17, Steps: 8 | Train Loss: 0.003
+Epoch: 18 cost time: 0.5997092723846436
+FIC epoch 18: scaled 0/8 batches
+Epoch: 18, Steps: 8 | Train Loss: 0.002
+Epoch: 19 cost time: 0.5661401748657227
+FIC epoch 19: scaled 0/8 batches
+Epoch: 19, Steps: 8 | Train Loss: 0.002
+Epoch: 20 cost time: 0.5828127861022949
+FIC epoch 20: scaled 0/8 batches
+Epoch: 20, Steps: 8 | Train Loss: 0.002
+Epoch: 21 cost time: 0.5644176006317139
+FIC epoch 21: scaled 0/8 batches
+Epoch: 21, Steps: 8 | Train Loss: 0.002
+Epoch: 22 cost time: 0.5735378265380859
+FIC epoch 22: scaled 0/8 batches
+Epoch: 22, Steps: 8 | Train Loss: 0.001
+Epoch: 23 cost time: 0.5864644050598145
+FIC epoch 23: scaled 0/8 batches
+Epoch: 23, Steps: 8 | Train Loss: 0.001
+Epoch: 24 cost time: 0.5591945648193359
+FIC epoch 24: scaled 0/8 batches
+Epoch: 24, Steps: 8 | Train Loss: 0.001
+Epoch: 25 cost time: 0.5798883438110352
+FIC epoch 25: scaled 0/8 batches
+Epoch: 25, Steps: 8 | Train Loss: 0.001
+Epoch: 26 cost time: 0.5837917327880859
+FIC epoch 26: scaled 0/8 batches
+Epoch: 26, Steps: 8 | Train Loss: 0.001
+Epoch: 27 cost time: 0.5842733383178711
+FIC epoch 27: scaled 0/8 batches
+Epoch: 27, Steps: 8 | Train Loss: 0.001
+Epoch: 28 cost time: 0.5838818550109863
+FIC epoch 28: scaled 0/8 batches
+Epoch: 28, Steps: 8 | Train Loss: 0.001
+Epoch: 29 cost time: 0.5519688129425049
+FIC epoch 29: scaled 0/8 batches
+Epoch: 29, Steps: 8 | Train Loss: 0.001
+Epoch: 30 cost time: 0.58292555809021
+FIC epoch 30: scaled 0/8 batches
+Epoch: 30, Steps: 8 | Train Loss: 0.001
+>>>>>>>testing : classification_UWaveGestureLibrary_TimesNet_UEA_ftM_sl315_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+320
+test shape: torch.Size([320, 8]) torch.Size([320, 1])
+accuracy:0.871875

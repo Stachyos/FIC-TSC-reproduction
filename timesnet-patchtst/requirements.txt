@@ -1,6 +1,7 @@
 -r ../requirements.txt
 einops==0.8.0
 pandas==2.3.3
+huggingface-hub
 patool==4.1.0
 sktime==1.3.0
 tqdm==4.70.1

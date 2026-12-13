@@ -38,8 +38,8 @@ def test_full_training_checkpoint_predictions_and_train_only_scaling(tmp_path):
     y=np.tile(np.arange(2),10).astype(np.int64)
     X=rng.normal(size=(20,1,12)).astype(np.float32)
     ds=DatasetSplit(X,y,X[:4]+100,y[:4],'Coffee','UCR',{'classes':['a','b']})
-    cfg=dict(output_dir=str(tmp_path),epochs=2,batch_size=4,lr=.001,weight_decay=0.,patience=2,val_fraction=.2,normalization='train',device='cpu',profile='smoke',ensemble_size=2,model_config={'depth':3,'filters':4})
-    result=run_experiment(ds,'itime',3,cfg)
+    cfg=dict(output_dir=str(tmp_path),epochs=2,batch_size=4,lr=.001,weight_decay=0.,patience=0,val_fraction=.2,normalization='train',device='cpu',profile='smoke',ensemble_size=5,model_config={'depth':3,'filters':4})
+    result=run_experiment(ds,'itime',0,cfg)
     folder=__import__('pathlib').Path(result['output_dir'])
     stats=np.load(folder/'normalizer.npz')
     split=np.load(folder/'split_indices.npz')
@@ -48,8 +48,9 @@ def test_full_training_checkpoint_predictions_and_train_only_scaling(tmp_path):
     from tsbench.models import build_torch_model
     probabilities=[]
     seeds=[]
-    for member in range(2):
+    for member in range(5):
         saved=torch.load(folder/f'member_{member}'/'best.pt',weights_only=True)
+        assert saved['epoch'] == 2 and saved['selection_metric'] == 'final_epoch'
         seeds.append(saved['config']['seed'])
         model=build_torch_model('itime',1,2,12,{'depth':3,'filters':4})
         model.load_state_dict(saved['model'])
@@ -57,7 +58,7 @@ def test_full_training_checkpoint_predictions_and_train_only_scaling(tmp_path):
         with torch.no_grad():
             logits=model(torch.from_numpy((ds.X_test-stats['mean'])/stats['std']))
         probabilities.append(logits.softmax(-1).numpy())
-    assert seeds==[30021,30022]
+    assert seeds==[0,1,2,3,4]
     ensemble_probabilities=np.mean(probabilities,axis=0)
     assert np.allclose(ensemble_probabilities,np.load(folder/'probabilities.npy'))
     pred=pd.read_csv(folder/'test_predictions.csv')

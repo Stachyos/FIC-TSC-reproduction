@@ -1,0 +1,55 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "runs/ensembles/ProximalPhalanxOutlineAgeGroup/eps2",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "ProximalPhalanxOutlineAgeGroup",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      400,
+      1,
+      80
+    ],
+    "test_shape": [
+      205,
+      1,
+      80
+    ],
+    "classes": [
+      "1",
+      "2",
+      "3"
+    ],
+    "zip_sha256": "9a67e846b01b5b1d531ecacad4e9eda54966f6f11495532de8ca266c3d972a48",
+    "train_sha256": "06c2bb82feb4fe3924c1c5aabae6567c93909caeaf8e28eccf8048d1500fda7f",
+    "test_sha256": "a7efb6157bfe1fe893a8cf85ba807ce84cd1405434817af129896e17b9329032"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

@@ -1,0 +1,135 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1
+  Model ID:           Handwriting         Model:              TimesNet
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\Handwriting
+  Data Path:          ETTh1.csv           Features:           M
+  Target:             OT                  Freq:               h
+  Checkpoints:        ./checkpoints/
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6
+  Enc In:             7                   Dec In:             7
+  C Out:              7                   d model:            32
+  n heads:            8                   e layers:           2
+  d layers:           1                   d FF:               64
+  Moving Avg:         25                  Factor:             1
+  Distil:             1                   Dropout:            0.1
+  Embed:              timeF               Activation:         gelu
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1
+  Train Epochs:       30                  Batch Size:         16
+  Patience:           3                   Learning Rate:      0.001
+  Des:                Exp                 Loss:               MSE
+  Lradj:              type1               Use Amp:            0
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0
+  Use Multi GPU:      0                   Devices:            0,1,2,3
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2
+
+Use GPU: cuda:0
+150
+>>>>>>>start training : classification_Handwriting_TimesNet_UEA_ftM_sl152_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+150
+Epoch: 1 cost time: 16.97222328186035
+FIC epoch 1: scaled 10/10 batches
+Epoch: 1, Steps: 10 | Train Loss: 3.257
+Epoch: 2 cost time: 0.5532135963439941
+FIC epoch 2: scaled 10/10 batches
+Epoch: 2, Steps: 10 | Train Loss: 3.130
+Epoch: 3 cost time: 0.588547945022583
+FIC epoch 3: scaled 10/10 batches
+Epoch: 3, Steps: 10 | Train Loss: 2.927
+Epoch: 4 cost time: 0.5807373523712158
+FIC epoch 4: scaled 10/10 batches
+Epoch: 4, Steps: 10 | Train Loss: 2.652
+Epoch: 5 cost time: 0.5748112201690674
+FIC epoch 5: scaled 10/10 batches
+Epoch: 5, Steps: 10 | Train Loss: 2.314
+Epoch: 6 cost time: 0.551156759262085
+FIC epoch 6: scaled 10/10 batches
+Epoch: 6, Steps: 10 | Train Loss: 1.874
+Epoch: 7 cost time: 0.573469877243042
+FIC epoch 7: scaled 10/10 batches
+Epoch: 7, Steps: 10 | Train Loss: 1.502
+Epoch: 8 cost time: 0.5813887119293213
+FIC epoch 8: scaled 10/10 batches
+Epoch: 8, Steps: 10 | Train Loss: 1.131
+Epoch: 9 cost time: 0.5836911201477051
+FIC epoch 9: scaled 10/10 batches
+Epoch: 9, Steps: 10 | Train Loss: 0.905
+Epoch: 10 cost time: 0.6038768291473389
+FIC epoch 10: scaled 10/10 batches
+Epoch: 10, Steps: 10 | Train Loss: 0.614
+Epoch: 11 cost time: 0.5744500160217285
+FIC epoch 11: scaled 10/10 batches
+Epoch: 11, Steps: 10 | Train Loss: 0.368
+Epoch: 12 cost time: 0.577970027923584
+FIC epoch 12: scaled 10/10 batches
+Epoch: 12, Steps: 10 | Train Loss: 0.259
+Epoch: 13 cost time: 0.5929031372070312
+FIC epoch 13: scaled 10/10 batches
+Epoch: 13, Steps: 10 | Train Loss: 0.186
+Epoch: 14 cost time: 0.5970010757446289
+FIC epoch 14: scaled 8/10 batches
+Epoch: 14, Steps: 10 | Train Loss: 0.157
+Epoch: 15 cost time: 0.5871767997741699
+FIC epoch 15: scaled 5/10 batches
+Epoch: 15, Steps: 10 | Train Loss: 0.120
+Epoch: 16 cost time: 0.5982716083526611
+FIC epoch 16: scaled 4/10 batches
+Epoch: 16, Steps: 10 | Train Loss: 0.062
+Epoch: 17 cost time: 0.5803208351135254
+FIC epoch 17: scaled 1/10 batches
+Epoch: 17, Steps: 10 | Train Loss: 0.038
+Epoch: 18 cost time: 0.5924489498138428
+FIC epoch 18: scaled 1/10 batches
+Epoch: 18, Steps: 10 | Train Loss: 0.024
+Epoch: 19 cost time: 0.6302661895751953
+FIC epoch 19: scaled 2/10 batches
+Epoch: 19, Steps: 10 | Train Loss: 0.032
+Epoch: 20 cost time: 0.6156773567199707
+FIC epoch 20: scaled 1/10 batches
+Epoch: 20, Steps: 10 | Train Loss: 0.038
+Epoch: 21 cost time: 0.632636547088623
+FIC epoch 21: scaled 0/10 batches
+Epoch: 21, Steps: 10 | Train Loss: 0.015
+Epoch: 22 cost time: 0.6238617897033691
+FIC epoch 22: scaled 0/10 batches
+Epoch: 22, Steps: 10 | Train Loss: 0.011
+Epoch: 23 cost time: 0.628920316696167
+FIC epoch 23: scaled 0/10 batches
+Epoch: 23, Steps: 10 | Train Loss: 0.008
+Epoch: 24 cost time: 0.6201493740081787
+FIC epoch 24: scaled 1/10 batches
+Epoch: 24, Steps: 10 | Train Loss: 0.012
+Epoch: 25 cost time: 0.6427547931671143
+FIC epoch 25: scaled 0/10 batches
+Epoch: 25, Steps: 10 | Train Loss: 0.007
+Epoch: 26 cost time: 0.6365549564361572
+FIC epoch 26: scaled 0/10 batches
+Epoch: 26, Steps: 10 | Train Loss: 0.004
+Epoch: 27 cost time: 0.6304795742034912
+FIC epoch 27: scaled 0/10 batches
+Epoch: 27, Steps: 10 | Train Loss: 0.004
+Epoch: 28 cost time: 0.6149287223815918
+FIC epoch 28: scaled 0/10 batches
+Epoch: 28, Steps: 10 | Train Loss: 0.003
+Epoch: 29 cost time: 0.6157674789428711
+FIC epoch 29: scaled 0/10 batches
+Epoch: 29, Steps: 10 | Train Loss: 0.007
+Epoch: 30 cost time: 0.6354770660400391
+FIC epoch 30: scaled 0/10 batches
+Epoch: 30, Steps: 10 | Train Loss: 0.005
+>>>>>>>testing : classification_Handwriting_TimesNet_UEA_ftM_sl152_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+850
+test shape: torch.Size([850, 26]) torch.Size([850, 1])
+accuracy:0.33176470588235296

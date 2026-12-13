@@ -1,0 +1,225 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1
+  Model ID:           JapaneseVowels      Model:              TimesNet
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\JapaneseVowels
+  Data Path:          ETTh1.csv           Features:           M
+  Target:             OT                  Freq:               h
+  Checkpoints:        ./checkpoints/
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6
+  Enc In:             7                   Dec In:             7
+  C Out:              7                   d model:            16
+  n heads:            8                   e layers:           2
+  d layers:           1                   d FF:               32
+  Moving Avg:         25                  Factor:             1
+  Distil:             1                   Dropout:            0.1
+  Embed:              timeF               Activation:         gelu
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1
+  Train Epochs:       60                  Batch Size:         16
+  Patience:           3                   Learning Rate:      0.001
+  Des:                Exp                 Loss:               MSE
+  Lradj:              type1               Use Amp:            0
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0
+  Use Multi GPU:      0                   Devices:            0,1,2,3
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2
+
+Use GPU: cuda:0
+270
+>>>>>>>start training : classification_JapaneseVowels_TimesNet_UEA_ftM_sl26_ll48_pl0_dm16_nh8_el2_dl1_df32_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+270
+Epoch: 1 cost time: 17.321951627731323
+FIC epoch 1: scaled 17/17 batches
+Epoch: 1, Steps: 17 | Train Loss: 2.205
+Epoch: 2 cost time: 0.6870460510253906
+FIC epoch 2: scaled 17/17 batches
+Epoch: 2, Steps: 17 | Train Loss: 2.145
+Epoch: 3 cost time: 0.6514289379119873
+FIC epoch 3: scaled 17/17 batches
+Epoch: 3, Steps: 17 | Train Loss: 2.026
+Epoch: 4 cost time: 0.6940371990203857
+FIC epoch 4: scaled 17/17 batches
+Epoch: 4, Steps: 17 | Train Loss: 1.917
+Epoch: 5 cost time: 0.7036323547363281
+FIC epoch 5: scaled 17/17 batches
+Epoch: 5, Steps: 17 | Train Loss: 1.776
+Epoch: 6 cost time: 0.6922688484191895
+FIC epoch 6: scaled 17/17 batches
+Epoch: 6, Steps: 17 | Train Loss: 1.616
+Epoch: 7 cost time: 0.7348341941833496
+FIC epoch 7: scaled 17/17 batches
+Epoch: 7, Steps: 17 | Train Loss: 1.417
+Epoch: 8 cost time: 0.7143921852111816
+FIC epoch 8: scaled 17/17 batches
+Epoch: 8, Steps: 17 | Train Loss: 1.236
+Epoch: 9 cost time: 0.6190295219421387
+FIC epoch 9: scaled 17/17 batches
+Epoch: 9, Steps: 17 | Train Loss: 1.062
+Epoch: 10 cost time: 0.6889994144439697
+FIC epoch 10: scaled 17/17 batches
+Epoch: 10, Steps: 17 | Train Loss: 0.883
+Epoch: 11 cost time: 0.7058737277984619
+FIC epoch 11: scaled 17/17 batches
+Epoch: 11, Steps: 17 | Train Loss: 0.720
+Epoch: 12 cost time: 0.6749539375305176
+FIC epoch 12: scaled 14/17 batches
+Epoch: 12, Steps: 17 | Train Loss: 0.561
+Epoch: 13 cost time: 0.6374139785766602
+FIC epoch 13: scaled 11/17 batches
+Epoch: 13, Steps: 17 | Train Loss: 0.445
+Epoch: 14 cost time: 0.5837230682373047
+FIC epoch 14: scaled 5/17 batches
+Epoch: 14, Steps: 17 | Train Loss: 0.347
+Epoch: 15 cost time: 0.6006717681884766
+FIC epoch 15: scaled 3/17 batches
+Epoch: 15, Steps: 17 | Train Loss: 0.271
+Epoch: 16 cost time: 0.6071269512176514
+FIC epoch 16: scaled 3/17 batches
+Epoch: 16, Steps: 17 | Train Loss: 0.215
+Epoch: 17 cost time: 0.6054131984710693
+FIC epoch 17: scaled 3/17 batches
+Epoch: 17, Steps: 17 | Train Loss: 0.167
+Epoch: 18 cost time: 0.5695693492889404
+FIC epoch 18: scaled 1/17 batches
+Epoch: 18, Steps: 17 | Train Loss: 0.131
+Epoch: 19 cost time: 0.594749927520752
+FIC epoch 19: scaled 3/17 batches
+Epoch: 19, Steps: 17 | Train Loss: 0.123
+Epoch: 20 cost time: 0.5884926319122314
+FIC epoch 20: scaled 0/17 batches
+Epoch: 20, Steps: 17 | Train Loss: 0.100
+Epoch: 21 cost time: 0.567559003829956
+FIC epoch 21: scaled 0/17 batches
+Epoch: 21, Steps: 17 | Train Loss: 0.071
+Epoch: 22 cost time: 0.5684413909912109
+FIC epoch 22: scaled 0/17 batches
+Epoch: 22, Steps: 17 | Train Loss: 0.069
+Epoch: 23 cost time: 0.5923011302947998
+FIC epoch 23: scaled 1/17 batches
+Epoch: 23, Steps: 17 | Train Loss: 0.061
+Epoch: 24 cost time: 0.5876832008361816
+FIC epoch 24: scaled 0/17 batches
+Epoch: 24, Steps: 17 | Train Loss: 0.046
+Epoch: 25 cost time: 0.5759499073028564
+FIC epoch 25: scaled 0/17 batches
+Epoch: 25, Steps: 17 | Train Loss: 0.039
+Epoch: 26 cost time: 0.5935330390930176
+FIC epoch 26: scaled 0/17 batches
+Epoch: 26, Steps: 17 | Train Loss: 0.033
+Epoch: 27 cost time: 0.5680086612701416
+FIC epoch 27: scaled 0/17 batches
+Epoch: 27, Steps: 17 | Train Loss: 0.030
+Epoch: 28 cost time: 0.5827507972717285
+FIC epoch 28: scaled 0/17 batches
+Epoch: 28, Steps: 17 | Train Loss: 0.028
+Epoch: 29 cost time: 0.5581216812133789
+FIC epoch 29: scaled 0/17 batches
+Epoch: 29, Steps: 17 | Train Loss: 0.027
+Epoch: 30 cost time: 0.5742859840393066
+FIC epoch 30: scaled 0/17 batches
+Epoch: 30, Steps: 17 | Train Loss: 0.024
+Epoch: 31 cost time: 0.61037278175354
+FIC epoch 31: scaled 1/17 batches
+Epoch: 31, Steps: 17 | Train Loss: 0.023
+Epoch: 32 cost time: 0.6013095378875732
+FIC epoch 32: scaled 1/17 batches
+Epoch: 32, Steps: 17 | Train Loss: 0.023
+Epoch: 33 cost time: 0.5985350608825684
+FIC epoch 33: scaled 0/17 batches
+Epoch: 33, Steps: 17 | Train Loss: 0.017
+Epoch: 34 cost time: 0.5697760581970215
+FIC epoch 34: scaled 0/17 batches
+Epoch: 34, Steps: 17 | Train Loss: 0.015
+Epoch: 35 cost time: 0.5830185413360596
+FIC epoch 35: scaled 1/17 batches
+Epoch: 35, Steps: 17 | Train Loss: 0.015
+Epoch: 36 cost time: 0.5696370601654053
+FIC epoch 36: scaled 0/17 batches
+Epoch: 36, Steps: 17 | Train Loss: 0.012
+Epoch: 37 cost time: 0.579308032989502
+FIC epoch 37: scaled 1/17 batches
+Epoch: 37, Steps: 17 | Train Loss: 0.015
+Epoch: 38 cost time: 0.6007883548736572
+FIC epoch 38: scaled 0/17 batches
+Epoch: 38, Steps: 17 | Train Loss: 0.014
+Epoch: 39 cost time: 0.5678932666778564
+FIC epoch 39: scaled 1/17 batches
+Epoch: 39, Steps: 17 | Train Loss: 0.029
+Epoch: 40 cost time: 0.5806658267974854
+FIC epoch 40: scaled 0/17 batches
+Epoch: 40, Steps: 17 | Train Loss: 0.010
+Epoch: 41 cost time: 0.5684616565704346
+FIC epoch 41: scaled 0/17 batches
+Epoch: 41, Steps: 17 | Train Loss: 0.009
+Epoch: 42 cost time: 0.5672242641448975
+FIC epoch 42: scaled 0/17 batches
+Epoch: 42, Steps: 17 | Train Loss: 0.009
+Epoch: 43 cost time: 0.6149749755859375
+FIC epoch 43: scaled 0/17 batches
+Epoch: 43, Steps: 17 | Train Loss: 0.008
+Epoch: 44 cost time: 0.5816614627838135
+FIC epoch 44: scaled 0/17 batches
+Epoch: 44, Steps: 17 | Train Loss: 0.006
+Epoch: 45 cost time: 0.5993876457214355
+FIC epoch 45: scaled 0/17 batches
+Epoch: 45, Steps: 17 | Train Loss: 0.005
+Epoch: 46 cost time: 0.5710875988006592
+FIC epoch 46: scaled 2/17 batches
+Epoch: 46, Steps: 17 | Train Loss: 0.018
+Epoch: 47 cost time: 0.561199426651001
+FIC epoch 47: scaled 1/17 batches
+Epoch: 47, Steps: 17 | Train Loss: 0.010
+Epoch: 48 cost time: 0.5901618003845215
+FIC epoch 48: scaled 0/17 batches
+Epoch: 48, Steps: 17 | Train Loss: 0.006
+Epoch: 49 cost time: 0.5876398086547852
+FIC epoch 49: scaled 0/17 batches
+Epoch: 49, Steps: 17 | Train Loss: 0.005
+Epoch: 50 cost time: 0.5722825527191162
+FIC epoch 50: scaled 0/17 batches
+Epoch: 50, Steps: 17 | Train Loss: 0.005
+Epoch: 51 cost time: 0.5742318630218506
+FIC epoch 51: scaled 0/17 batches
+Epoch: 51, Steps: 17 | Train Loss: 0.005
+Epoch: 52 cost time: 0.5873117446899414
+FIC epoch 52: scaled 0/17 batches
+Epoch: 52, Steps: 17 | Train Loss: 0.005
+Epoch: 53 cost time: 0.579775333404541
+FIC epoch 53: scaled 0/17 batches
+Epoch: 53, Steps: 17 | Train Loss: 0.004
+Epoch: 54 cost time: 0.5822813510894775
+FIC epoch 54: scaled 0/17 batches
+Epoch: 54, Steps: 17 | Train Loss: 0.004
+Epoch: 55 cost time: 0.5546426773071289
+FIC epoch 55: scaled 0/17 batches
+Epoch: 55, Steps: 17 | Train Loss: 0.003
+Epoch: 56 cost time: 0.5822851657867432
+FIC epoch 56: scaled 0/17 batches
+Epoch: 56, Steps: 17 | Train Loss: 0.006
+Epoch: 57 cost time: 0.5834231376647949
+FIC epoch 57: scaled 0/17 batches
+Epoch: 57, Steps: 17 | Train Loss: 0.003
+Epoch: 58 cost time: 0.5816237926483154
+FIC epoch 58: scaled 0/17 batches
+Epoch: 58, Steps: 17 | Train Loss: 0.003
+Epoch: 59 cost time: 0.5812740325927734
+FIC epoch 59: scaled 0/17 batches
+Epoch: 59, Steps: 17 | Train Loss: 0.003
+Epoch: 60 cost time: 0.5702910423278809
+FIC epoch 60: scaled 0/17 batches
+Epoch: 60, Steps: 17 | Train Loss: 0.003
+>>>>>>>testing : classification_JapaneseVowels_TimesNet_UEA_ftM_sl26_ll48_pl0_dm16_nh8_el2_dl1_df32_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+370
+test shape: torch.Size([370, 9]) torch.Size([370, 1])
+accuracy:0.9675675675675676

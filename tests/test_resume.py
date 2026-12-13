@@ -81,9 +81,9 @@ def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path,mon
     assert partial['epoch']==3 and partial['next_epoch']==4
     assert not (resumed_dir/'training_complete.json').exists()
 
-    # A newer uncommitted best.pt can exist when power is lost between epoch
-    # checkpoints. It must not replace the committed best weights on resume.
-    bad_best=read_checkpoint(resumed_dir/'best.pt')
+    # Partial checkpoints must never be exported as the final weights.
+    assert not (resumed_dir/'best.pt').exists()
+    bad_best = dict(partial)
     bad_best['epoch']=999
     bad_best['model']={key:torch.zeros_like(value) for key,value in bad_best['model'].items()}
     original_save(bad_best,resumed_dir/'best.pt')
@@ -113,7 +113,7 @@ def test_completed_member_is_skipped_but_settings_and_data_are_verified(tmp_path
     monkeypatch.setattr(completed_model,'forward',forbidden_training)
     skipped=training.fit_torch(completed_model,*args,directory,config(epochs=2),'cpu')
     assert skipped['skipped_completed'] is True
-    assert skipped['best_epoch']==result['best_epoch']
+    assert skipped['final_epoch']==result['final_epoch']
     assert_equal_state(expected,completed_model.state_dict())
     with pytest.raises(ValueError,match='fingerprint mismatch'):
         training.fit_torch(fresh_model(),*args,directory,config(epochs=3),'cpu')
@@ -151,3 +151,15 @@ def test_checkpoints_outside_project_are_not_loaded(tmp_path):
     outside=training._PROJECT_ROOT.parent/'not-a-project-checkpoint.pt'
     with pytest.raises(ValueError,match='restricted to this project'):
         training._load_local_checkpoint(outside)
+
+
+def test_final_epoch_export_even_when_validation_loss_rises(tmp_path):
+    X = np.ones((8, 1, 2), dtype=np.float32)
+    y = np.zeros(8, dtype=np.int64)
+    model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(2, 2))
+    result = training.fit_torch(model, X, y, X, 1-y, tmp_path, config(epochs=3), 'cpu')
+    history = pd.read_csv(tmp_path / 'history.csv')
+    assert history.val_loss.iloc[-1] > history.val_loss.iloc[0]
+    exported = read_checkpoint(tmp_path / 'best.pt')
+    assert exported['epoch'] == result['final_epoch'] == 3
+    assert_equal_state(exported['model'], read_checkpoint(tmp_path / 'latest.pt')['model'])

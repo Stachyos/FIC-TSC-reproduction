@@ -3,7 +3,7 @@
 These runners reproduce our paired baseline and FIC classification experiments
 for Figures 6 and 7 of [FIC-TSC](https://proceedings.mlr.press/v267/chen25cq.html).
 The TimesNet experiments cover Handwriting, Heartbeat, JapaneseVowels and
-UWaveGestureLibrary. The PatchTST experiment covers Heartbeat.
+UWaveGestureLibrary. PatchTST supports the same four datasets using the settings in the pinned upstream classification script. [The current results](../experiment-records/model_pairs.csv) cover those four datasets for each backbone.
 
 ## Setup
 
@@ -16,6 +16,9 @@ python -m pip install -r timesnet-patchtst/requirements.txt
 git clone --no-checkout https://github.com/thuml/Time-Series-Library.git .local/timesnet-patchtst-tslib
 git -C .local/timesnet-patchtst-tslib checkout --detach 4c2fae5cf876be2da36f1ae3288877ad169662c2
 git -C .local/timesnet-patchtst-tslib apply ../../timesnet-patchtst/tslib-fic.patch
+git clone --no-checkout https://github.com/thuml/Time-Series-Library.git .local/patchtst-tslib
+git -C .local/patchtst-tslib checkout --detach 4e938a1767106324dd753b2a44832bf870a0252e
+git -C .local/patchtst-tslib apply ../../timesnet-patchtst/patchtst-fic.patch
 python main.py download --datasets Handwriting Heartbeat JapaneseVowels UWaveGestureLibrary
 ```
 
@@ -29,26 +32,32 @@ The baseline leaves FIC disabled. Each pair uses the same seed and configuration
 ## Run the experiments
 
 ```sh
-python timesnet-patchtst/run_pair.py --model TimesNet --dataset Heartbeat --seed 2021 --epsilon 2
-python timesnet-patchtst/run_pair.py --model PatchTST --dataset Heartbeat --seed 2021 --epsilon 2
-python timesnet-patchtst/run_timesnet_seeds.py --dataset Handwriting
-python timesnet-patchtst/run_timesnet_seeds.py --dataset Heartbeat
-python timesnet-patchtst/run_timesnet_seeds.py --dataset JapaneseVowels
-python timesnet-patchtst/run_timesnet_seeds.py --dataset UWaveGestureLibrary
-python timesnet-patchtst/run_timesnet_seeds.py --dataset Handwriting --epsilon 10
+python timesnet-patchtst/run_pair.py --model TimesNet --dataset Heartbeat --seed 0 --epsilon 2
+python timesnet-patchtst/run_pair.py --model PatchTST --dataset Heartbeat --seed 0 --epsilon 2
 ```
 
-The Heartbeat seed list includes the two initial pairs as well as the ten-seed
-sweep. The epsilon 10 runner trains both conditions under the same seed. The
-original comparison reused compatible baseline runs when they were available.
+Each invocation trains one baseline and one FIC model, both with seed 0.
+The full study runs both backbones on all four datasets with `python main.py study run`.
 
 Outputs go to `results/tslib/`. Each completed pair has a protocol file, a
 comparison CSV, commands, logs, checkpoints and test predictions. An interrupted
 pair leaves a `run-*` directory with its logs. Retry with the same command to
-start a new attempt. Seed summaries report the mean paired gain and the
-largest observed gain separately.
+start a new attempt.
 
-This reproduces the upstream classification protocol, which uses the official
-TEST split to select checkpoints and then reports accuracy on that split. Treat
-the scores as a reproduction of that protocol. Use a validation split from TRAIN
-for checkpoint selection when reporting an independent test estimate.
+## Final-epoch results
+
+Each pair uses the maximum sequence length and channel statistics fitted on TRAIN.
+The evaluation uses TEST once after the final epoch. Both conditions use seed 0.
+The FIC condition uses ε = 2. Directory fingerprints cover the runner, patch,
+model settings and TRAIN/TEST inputs.
+
+| Model | Baseline | FIC | Average change |
+| --- | ---: | ---: | ---: |
+| TimesNet | 71.44% | 71.96% | +0.52 pp |
+| PatchTST | 67.91% | 67.33% | −0.58 pp |
+
+See the [TimesNet plot](../experiment-records/analysis/timesnet-fic-seed0.png)
+and [PatchTST plot](../experiment-records/analysis/patchtst-fic-seed0.png).
+The [prediction bundles](../experiment-records/runs/backbones/) include
+both conditions, training logs and model protocols. From the repository root,
+run `python main.py study verify` to check the included measurements offline.
