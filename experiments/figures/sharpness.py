@@ -8,15 +8,14 @@ import numpy as np
 import torch
 from torch.nn.functional import cross_entropy
 
-from ..layout import DATASETS, FIGURES, REPO, condition_root, read_json, checked_run
-
 from tsbench.data import load_dataset
 from tsbench.models import build_torch_model
 from tsbench.runner import _dataset_identity, _file_digest, environment, save_json
 from tsbench.training import _load_local_checkpoint
 
+from ..layout import DATASETS, REPO, RESULTS, checked_run, condition_root, read_json
 
-OUTPUT = FIGURES / "fictsc-sharpness-reduction"
+OUTPUT = RESULTS / "sharpness/sharpness"
 BATCH_SIZE = 16
 PREPROCESSING = ("normalizer.npz", "split_indices.npz", "subset_indices.npz")
 
@@ -34,7 +33,11 @@ def open_run(root, dataset, epsilon):
 
 def load_training_data(dataset, folder, record, config):
     data = load_dataset(
-        dataset, archive=config["archive"], data_dir=REPO / "data", download=False, normalization="none"
+        dataset,
+        archive=config["archive"],
+        data_dir=REPO / "data",
+        download=False,
+        normalization="none",
     )
     if _dataset_identity(data) != config["dataset_identity"]:
         raise ValueError(f"{dataset}: cached data differs from training data")
@@ -117,7 +120,8 @@ def evaluate_dataset(dataset, baseline, fic, device):
     }:
         raise ValueError(f"Model training settings differ for {dataset}")
     if any(
-        base_record["file_sha256"][name] != fic_run[1]["file_sha256"][name] for name in PREPROCESSING
+        base_record["file_sha256"][name] != fic_run[1]["file_sha256"][name]
+        for name in PREPROCESSING
     ):
         raise ValueError(f"Data splits or normalizers differ for {dataset}")
     members = base_record["ensemble_size"]
@@ -142,7 +146,9 @@ def evaluate_dataset(dataset, baseline, fic, device):
     base_mean = groups["baseline"]["mean_sharpness_proxy"]
     fic_mean = groups["fic"]["mean_sharpness_proxy"]
     if base_mean <= 0:
-        raise ValueError(f"Cannot compute relative reduction with zero baseline sharpness for {dataset}")
+        raise ValueError(
+            f"Cannot compute relative reduction with zero baseline sharpness for {dataset}"
+        )
     return dict(
         dataset=dataset,
         train_samples=len(labels),
@@ -156,7 +162,7 @@ def plot(results, average):
 
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
-    from matplotlib.ticker import MaxNLocator, FuncFormatter
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "svg.fonttype": "none"})
     ink, grid, steel_blue, navy = "#253440", "#E3E9EE", "#5D87A5", "#2F5672"
@@ -165,7 +171,11 @@ def plot(results, average):
     fig, ax = plt.subplots(figsize=(7.3, 4.1), facecolor="white")
     fig.subplots_adjust(left=0.17, right=0.972, bottom=0.14, top=0.875)
     ax.set_title(
-        r"FIC-TSC ($\epsilon = 2$) on official TRAIN splits", loc="left", pad=13, fontsize=14, color=ink
+        r"FIC-TSC ($\epsilon = 2$) on official TRAIN splits",
+        loc="left",
+        pad=13,
+        fontsize=14,
+        color=ink,
     )
     ax.bar(labels, values, width=0.67, color=[steel_blue] * len(results) + [navy], zorder=3)
     # A near-zero baseline can make a single relative change dominate the axis.
@@ -209,10 +219,8 @@ def main():
     torch.backends.cudnn.conv.fp32_precision = "ieee"
     torch.backends.cuda.matmul.fp32_precision = "ieee"
     results = {
-        short: evaluate_dataset(
-            name, condition_root(name, sweep, None), condition_root(name, sweep, 2), device
-        )
-        for short, name, sweep in DATASETS
+        short: evaluate_dataset(name, condition_root(name, None), condition_root(name, 2), device)
+        for short, name in DATASETS.items()
     }
     average = fmean(result["reduction"] for result in results.values())
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

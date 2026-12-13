@@ -9,18 +9,19 @@ interpolate missing values inside each series, use TRAIN maximum length (except
 the paper's JV=29/SAD=93), zero right-padding after optional TRAIN-channel z-score.
 No TEST values or labels are used to fit shape, imputation or scaling statistics.
 """
+
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
-from pathlib import Path, PurePosixPath
 import tempfile
 import zipfile
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 
 import numpy as np
 
 from .catalog import resolve_dataset
-from .downloads import download_archive, DownloadError
+from .downloads import DownloadError, download_archive
 from .storage import replace_file
 
 
@@ -66,9 +67,10 @@ def _extract_splits(archive_file: Path, target: Path, name: str) -> None:
         for file in expected.values():
             destination = target / file
             # Copy incrementally; dataset archives may be substantially larger than RAM.
-            with bundle.open(members[file.lower()]) as source, tempfile.NamedTemporaryFile(
-                dir=target, suffix=".part", delete=False
-            ) as output:
+            with (
+                bundle.open(members[file.lower()]) as source,
+                tempfile.NamedTemporaryFile(dir=target, suffix=".part", delete=False) as output,
+            ):
                 temporary = Path(output.name)
                 try:
                     for block in iter(lambda: source.read(1024 * 1024), b""):
@@ -77,7 +79,7 @@ def _extract_splits(archive_file: Path, target: Path, name: str) -> None:
                     output.close()
                     temporary.unlink(missing_ok=True)
                     raise
-            replace_file(temporary,destination)
+            replace_file(temporary, destination)
 
 
 def download_dataset(name: str, archive: str = "auto", data_dir: str | Path = "data") -> Path:
@@ -97,7 +99,8 @@ def download_dataset(name: str, archive: str = "auto", data_dir: str | Path = "d
     primary = f"https://timeseriesclassification.com/aeon-toolkit/{name}.zip"
     try:
         downloaded = download_archive(
-            primary, zip_path,
+            primary,
+            zip_path,
             expected_filenames=[f"{name}_TRAIN.ts", f"{name}_TEST.ts"],
         )
     except DownloadError as exc:
@@ -106,12 +109,21 @@ def download_dataset(name: str, archive: str = "auto", data_dir: str | Path = "d
             f"{name}_TRAIN.ts and {name}_TEST.ts in {target} for offline use. {exc}"
         ) from exc
     _extract_splits(zip_path, target, name)
-    (target / "source.json").write_text(json.dumps({
-        "url": downloaded.get('final_url', primary), "zip_sha256": downloaded['sha256'],
-        "dataset": name, "archive": archive,
-        "zip_bytes": downloaded['total_bytes'],
-        "etag": downloaded.get('etag'), "last_modified": downloaded.get('last_modified'),
-    }, indent=2), encoding="utf-8")
+    (target / "source.json").write_text(
+        json.dumps(
+            {
+                "url": downloaded.get("final_url", primary),
+                "zip_sha256": downloaded["sha256"],
+                "dataset": name,
+                "archive": archive,
+                "zip_bytes": downloaded["total_bytes"],
+                "etag": downloaded.get("etag"),
+                "last_modified": downloaded.get("last_modified"),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     return target
 
 
@@ -121,42 +133,42 @@ def _split_outside_parentheses(text: str, delimiter: str) -> list[str]:
     start = 0
     depth = 0
     for index, char in enumerate(text):
-        if char == '(':
+        if char == "(":
             depth += 1
-        elif char == ')':
+        elif char == ")":
             depth -= 1
             if depth < 0:
-                raise ValueError('Unbalanced timestamp parentheses')
+                raise ValueError("Unbalanced timestamp parentheses")
         elif char == delimiter and depth == 0:
             parts.append(text[start:index])
             start = index + 1
     if depth:
-        raise ValueError('Unbalanced timestamp parentheses')
+        raise ValueError("Unbalanced timestamp parentheses")
     parts.append(text[start:])
     return parts
 
 
 def _number(value: str) -> float:
     value = value.strip()
-    return np.nan if value in {'?', '', 'NaN', 'nan'} else float(value)
+    return np.nan if value in {"?", "", "NaN", "nan"} else float(value)
 
 
 def _read_channel(channel: str, timestamps: bool) -> np.ndarray:
     if not channel.strip():
         return np.empty(0, dtype=np.float32)
     if not timestamps:
-        return np.asarray([_number(value) for value in channel.split(',')], dtype=np.float32)
+        return np.asarray([_number(value) for value in channel.split(",")], dtype=np.float32)
     values = []
-    for pair in _split_outside_parentheses(channel, ','):
+    for pair in _split_outside_parentheses(channel, ","):
         pair = pair.strip()
-        if not (pair.startswith('(') and pair.endswith(')')):
-            raise ValueError('Timestamped values must be (timestamp,value) pairs')
+        if not (pair.startswith("(") and pair.endswith(")")):
+            raise ValueError("Timestamped values must be (timestamp,value) pairs")
         body = pair[1:-1]
-        if '(' in body or ')' in body or ',' not in body:
-            raise ValueError('Malformed timestamped pair')
-        timestamp, value = body.rsplit(',', 1)
+        if "(" in body or ")" in body or "," not in body:
+            raise ValueError("Malformed timestamped pair")
+        timestamp, value = body.rsplit(",", 1)
         if not timestamp.strip():
-            raise ValueError('Timestamp must be nonempty')
+            raise ValueError("Timestamp must be nonempty")
         values.append(_number(value))
     return np.asarray(values, dtype=np.float32)
 
@@ -180,7 +192,7 @@ def read_ts(path: str | Path) -> tuple[list[list[np.ndarray]], list[str], dict]:
                 key = header[0].lower()
                 value = header[1].strip() if len(header) > 1 else ""
                 meta[key] = value
-                if key == 'timestamps' and value.lower() not in {'true', 'false'}:
+                if key == "timestamps" and value.lower() not in {"true", "false"}:
                     raise ValueError(f"Invalid @timestamps declaration at {path}:{line_number}")
                 if key == "data":
                     in_data = True
@@ -191,10 +203,10 @@ def read_ts(path: str | Path) -> tuple[list[list[np.ndarray]], list[str], dict]:
             if not class_setting or class_setting[0].lower() != "true":
                 raise ValueError(f"Expected classification labels in {path}")
             try:
-                timestamps = meta.get('timestamps', 'false').lower() == 'true'
-                parts = _split_outside_parentheses(line, ':') if timestamps else line.split(':')
+                timestamps = meta.get("timestamps", "false").lower() == "true"
+                parts = _split_outside_parentheses(line, ":") if timestamps else line.split(":")
                 if len(parts) < 2 or not parts[-1].strip():
-                    raise ValueError('Missing class label')
+                    raise ValueError("Missing class label")
                 channels = [_read_channel(channel, timestamps) for channel in parts[:-1]]
             except ValueError as exc:
                 raise ValueError(f"Invalid time series at {path}:{line_number}: {exc}") from exc
@@ -204,9 +216,11 @@ def read_ts(path: str | Path) -> tuple[list[list[np.ndarray]], list[str], dict]:
             labels.append(parts[-1].strip())
     if not cases:
         raise ValueError(f"No cases found in {path}")
-    meta['timestamp_policy'] = ('ignore coordinates; preserve per-channel observation order; no time resampling'
-                                if meta.get('timestamps', 'false').lower() == 'true'
-                                else 'not timestamped')
+    meta["timestamp_policy"] = (
+        "ignore coordinates; preserve per-channel observation order; no time resampling"
+        if meta.get("timestamps", "false").lower() == "true"
+        else "not timestamped"
+    )
     return cases, labels, meta
 
 
@@ -221,18 +235,24 @@ def _interpolate(series: np.ndarray) -> np.ndarray:
     return np.interp(positions, positions[valid], series[valid]).astype(np.float32)
 
 
-def _to_dense(cases: list[list[np.ndarray]], length: int, means: np.ndarray,
-              scales: np.ndarray) -> np.ndarray:
+def _to_dense(
+    cases: list[list[np.ndarray]], length: int, means: np.ndarray, scales: np.ndarray
+) -> np.ndarray:
     dense = np.zeros((len(cases), len(cases[0]), length), dtype=np.float32)
     for i, channels in enumerate(cases):
         for c, values in enumerate(channels):
             series = _interpolate(values[:length])
-            dense[i, c, :len(series)] = (series - means[c]) / scales[c]
+            dense[i, c, : len(series)] = (series - means[c]) / scales[c]
     return dense
 
 
-def load_dataset(name: str, archive: str = "auto", data_dir: str | Path = "data",
-                 download: bool = True, normalization: str = "train") -> DatasetSplit:
+def load_dataset(
+    name: str,
+    archive: str = "auto",
+    data_dir: str | Path = "data",
+    download: bool = True,
+    normalization: str = "train",
+) -> DatasetSplit:
     """Load one dataset without changing official partitions or using TEST statistics.
 
     normalization='train': channel-wise TRAIN mean/std; 'none': no scaling.
@@ -283,17 +303,27 @@ def load_dataset(name: str, archive: str = "auto", data_dir: str | Path = "data"
     elif normalization != "none":
         raise ValueError("normalization must be 'train' or 'none'")
     metadata = {
-        "name": name, "archive": archive, "classes": classes,
-        "channels": channels, "sequence_length": length,
-        "train_size": len(train), "test_size": len(test),
-        "normalization": normalization, "channel_mean": means.tolist(),
+        "name": name,
+        "archive": archive,
+        "classes": classes,
+        "channels": channels,
+        "sequence_length": length,
+        "train_size": len(train),
+        "test_size": len(test),
+        "normalization": normalization,
+        "channel_mean": means.tolist(),
         "channel_std": scales.tolist(),
         "missing_values": "within-series linear interpolation; all-missing -> zero",
         "variable_length": "right-pad with zero after normalization; right-truncate to train length",
         "test_series_truncated": sum(any(len(s) > length for s in case) for case in test),
-        "train_file": str(train_file.resolve()), "test_file": str(test_file.resolve()),
-        "train_header": train_meta, "test_header": test_meta,
-        "timestamp_policy": {"train": train_meta['timestamp_policy'], "test": test_meta['timestamp_policy']},
+        "train_file": str(train_file.resolve()),
+        "test_file": str(test_file.resolve()),
+        "train_header": train_meta,
+        "test_header": test_meta,
+        "timestamp_policy": {
+            "train": train_meta["timestamp_policy"],
+            "test": test_meta["timestamp_policy"],
+        },
     }
     source_path = folder / "source.json"
     if source_path.exists():
@@ -303,5 +333,7 @@ def load_dataset(name: str, archive: str = "auto", data_dir: str | Path = "data"
         y_train=np.array([class_to_int[v] for v in train_labels], dtype=np.int64),
         X_test=_to_dense(test, length, means, scales),
         y_test=np.array([class_to_int[v] for v in test_labels], dtype=np.int64),
-        name=name, archive=archive, metadata=metadata,
+        name=name,
+        archive=archive,
+        metadata=metadata,
     )

@@ -8,13 +8,13 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
-from ..layout import DATASETS, FIGURES, MODELS
+from ..layout import DATASETS, MODELS, RESULTS
 from ..reports import pair_row
 
 
 def plot(model):
-    output = FIGURES / f"{model.lower()}-fic-seed0"
-    selected = {code: pair_row(code, dataset, model) for code, dataset, _ in DATASETS}
+    output = RESULTS / "backbones" / model.lower()
+    selected = {code: pair_row(dataset, model) for code, dataset in DATASETS.items()}
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "svg.fonttype": "none"})
     ink, edge, grid = "#20282C", "#344044", "#E0E5E7"
     fig, ax = plt.subplots(figsize=(10.8, 5.45), facecolor="white")
@@ -31,7 +31,14 @@ def plot(model):
         values = [row[key] for row in selected.values()]
         values.append(fmean(values))
         ax.bar(
-            positions, values, width, label=label, color=color, edgecolor=edge, linewidth=0.65, zorder=3
+            positions,
+            values,
+            width,
+            label=label,
+            color=color,
+            edgecolor=edge,
+            linewidth=0.65,
+            zorder=3,
         )
         for x, score in zip(positions, values):
             ax.annotate(

@@ -1,16 +1,25 @@
 """Export a portable snapshot of the completed study without retraining."""
 
-import argparse
 import csv
 import hashlib
 import json
-from pathlib import Path
 from shutil import copyfile
 
 from . import reports
-from .layout import DATASETS, FIGURES, REPORTS, REPO, ROOT, RESULTS, checked_run, read_json
-
-ARCHIVE = REPO / "experiment-records"
+from .layout import (
+    ABLATION,
+    BACKBONES,
+    DATASETS,
+    MAIN,
+    PLOTS,
+    REPO,
+    RESULTS,
+    SAM,
+    SHARPNESS,
+    TIMINGS,
+    condition_root,
+    read_json,
+)
 
 
 def sha256(path):
@@ -31,7 +40,9 @@ def save_table(path, rows):
 
 
 def save_json(path, obj):
-    path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
+    path.write_text(
+        json.dumps(obj, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def copy_ensemble(src, dest, target, diagnostic):
@@ -97,7 +108,9 @@ def copy_pair(src, dest):
         log = (src / group / "run.log").read_text(encoding="utf-8")
         log = log.replace(str(REPO), ".").replace(REPO.as_posix(), ".")
         (folder / "run.log").write_text(
-            "\n".join(line.rstrip() for line in log.splitlines()) + "\n", encoding="utf-8", newline="\n"
+            "\n".join(line.rstrip() for line in log.splitlines()) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
         command = read_json(src / group / "command.json")
         command[0] = "python"
@@ -106,110 +119,68 @@ def copy_pair(src, dest):
     save_table(dest / "comparison.csv", comparison)
 
 
-def copy_diagnostics(target, paths):
-    folder = target / "analysis"
-    folder.mkdir()
-    for name in (
-        "fictsc-epsilon-ablation",
-        "timesnet-fic-seed0",
-        "patchtst-fic-seed0",
-        "fictsc-sharpness-reduction",
-        "fictsc-hw-loss-landscape",
-    ):
+def copy_diagnostics(target):
+    for plot in PLOTS:
         for ext in ("png", "svg"):
-            copyfile(FIGURES / f"{name}.{ext}", folder / f"{name}.{ext}")
-    sharp = read_json(FIGURES / "fictsc-sharpness-reduction.json")
-    landscape = read_json(FIGURES / "fictsc-hw-loss-landscape.json")
-    rows = []
-    for code, dataset, _ in DATASETS:
-        pair = sharp["datasets"][code]
-        for method in ("baseline", "fic"):
-            for member in pair[method]["members"]:
-                src = Path(member["checkpoint"])
-                checkpoint = Path(paths[src.parent.parent.as_posix()]) / src.parent.name / "final.pt"
-                member["checkpoint"] = checkpoint.as_posix()
+            name = f"{plot}.{ext}"
+            (target / name).parent.mkdir(parents=True, exist_ok=True)
+            copyfile(RESULTS / name, target / name)
+    sharp = read_json(RESULTS / "sharpness/sharpness.json")
+    landscape = read_json(RESULTS / "landscape/landscape.json")
+    for code, dataset in DATASETS.items():
+        for method, label in (("baseline", "baseline"), ("fic", "eps2")):
+            for member in sharp["datasets"][code][method]["members"]:
+                src = REPO / member["checkpoint"]
+                source = condition_root(dataset, None if method == "baseline" else 2)
+                if src != source / f"member_{member['member']}" / "best.pt":
+                    raise ValueError(f"Unexpected diagnostic checkpoint {src}")
+                path = target / "ablation/runs" / dataset / label / src.parent.name / "final.pt"
+                member["checkpoint"] = path.relative_to(target).as_posix()
                 if dataset == "Handwriting" and member["member"] == 0:
                     original = landscape[method]
-                    if original["checkpoint_sha256"] != sha256(REPO / src):
+                    if original["checkpoint_sha256"] != sha256(src):
                         raise ValueError("Handwriting landscape and source weights disagree")
-                    original.update(
-                        checkpoint=checkpoint.as_posix(), checkpoint_sha256=sha256(target / checkpoint)
-                    )
-        rows.append(
-            dict(
-                dataset=dataset,
-                baseline=pair["baseline"]["mean_sharpness_proxy"],
-                fic=pair["fic"]["mean_sharpness_proxy"],
-                relative_reduction=pair["reduction"],
-            )
-        )
-    save_table(target / "sharpness.csv", rows)
-    save_json(folder / "fictsc-sharpness-reduction.json", sharp)
-    save_json(folder / "fictsc-hw-loss-landscape.json", landscape)
+                    original.update(checkpoint=member["checkpoint"], checkpoint_sha256=sha256(path))
+    save_table(target / SHARPNESS, list(reports.sharpness_rows(sharp)))
+    save_json(target / "sharpness/sharpness.json", sharp)
+    save_json(target / "landscape/landscape.json", landscape)
 
 
 def export(target):
+    """Export each comparison with its own evidence, using shared training sources."""
+    if target.exists():
+        raise FileExistsError(f"Choose a new export directory: {target}")
     reports.build()
-    target.mkdir(parents=True, exist_ok=False)
-    paths = {}
-
-    def collect(src):
-        key = src.relative_to(REPO).as_posix()
-        if key not in paths:
-            cfg = read_json(src / "config.json")
-            eps = cfg["fic_epsilon"]
-            label = (
-                "sam"
-                if cfg.get("sam_rho") is not None
-                else ("baseline" if eps is None else f"eps{eps:g}")
-            )
-            dest = target / "runs" / "ensembles" / cfg["dataset"] / label
-            diagnostic = cfg["dataset"] in {d for _, d, _ in DATASETS} and label in ("baseline", "eps2")
-            paths[key] = copy_ensemble(src, dest, target, diagnostic)
-        return paths[key]
-
-    for filename in ("fic_24.csv", "ablation.csv", "model_pairs.csv", "timings.csv"):
-        rows = table(REPORTS / filename)
+    target.mkdir(parents=True)
+    for filename in (MAIN, ABLATION, BACKBONES, TIMINGS):
+        rows = table(RESULTS / filename)
         for row in rows:
             dataset = row["dataset"]
-            if filename == "fic_24.csv":
-                row["output_dir"] = collect(REPO / row["output_dir"])
-            elif filename == "ablation.csv":
-                epsilon = int(row["epsilon"]) if row["epsilon"] else None
-                src, _ = checked_run(REPO / row["source"], dataset, epsilon)
-                row["source"] = collect(src)
-            elif filename == "model_pairs.csv":
-                dest = target / "runs" / "backbones" / row["model"] / dataset
-                copy_pair(RESULTS / "tslib" / row["source"], dest)
-                row["source"] = dest.relative_to(target).as_posix()
-            else:
-                row["output_dir"] = collect(REPO / row["output_dir"])
-                timing = read_json(ROOT / row["timing_record"])
-                timing["output_dir"] = row["output_dir"]
-                dest = target / "runs" / "timing" / dataset
-                dest.mkdir(parents=True, exist_ok=True)
-                file = dest / (row["method"] + ".json")
+            if filename == BACKBONES:
+                copy_pair(RESULTS / row["source"], target / row["source"])
+                continue
+            key = "source" if filename == ABLATION else "output_dir"
+            dest = target / row[key]
+            sam = row.get("method") == "sam"
+            epsilon = None if sam else int(row.get("epsilon", "2") or 0) or None
+            src = condition_root(dataset, epsilon, sam=sam)
+            diagnostic = filename == ABLATION and epsilon in (None, 2)
+            row[key] = copy_ensemble(src, dest, target, diagnostic)
+            if filename == TIMINGS:
+                timing = read_json(RESULTS / row["timing_record"])
+                timing["output_dir"] = row[key]
+                file = dest / "timing.json"
                 save_json(file, timing)
                 row["timing_record"] = file.relative_to(target).as_posix()
         save_table(target / filename, rows)
-    copyfile(REPORTS / "sam_fic_eps2.csv", target / "sam_fic_eps2.csv")
-    copy_diagnostics(target, paths)
-    (target / ".gitignore").write_text(
-        "!runs/**/*.pt\n!runs/**/*.npz\n!runs/**/*.npy\n", encoding="utf-8"
-    )
-    (target / ".gitattributes").write_text(
-        "runs/** -text\nanalysis/** -text\n*.csv -text\n", encoding="utf-8"
-    )
+    copyfile(RESULTS / SAM, target / SAM)
+    copy_diagnostics(target)
+    (target / ".gitignore").write_text("!**/*.pt\n!**/*.npz\n!**/*.npy\n", encoding="utf-8")
+    (target / ".gitattributes").write_text("**/* -text\n*.md text eol=lf\n", encoding="utf-8")
     files = {
         f.relative_to(target).as_posix(): sha256(f)
         for f in sorted(target.rglob("*"))
         if f.is_file() and not f.name.startswith(".")
     }
     save_json(target / "sha256.json", files)
-    print(f"Exported {len(paths)} ensembles and {len(files)} study files to {target}")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path, help="A new, empty snapshot path")
-    export(parser.parse_args().destination.resolve())
+    print(f"Exported {len(files)} study files to {target}")

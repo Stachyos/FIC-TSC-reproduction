@@ -1,0 +1,59 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "main/runs/Plane",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "Plane",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      105,
+      1,
+      144
+    ],
+    "test_shape": [
+      105,
+      1,
+      144
+    ],
+    "classes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "zip_sha256": "7689cc0f02e99c9bf50af573bb67db2b516150906bc4ac430223f73763c58101",
+    "train_sha256": "2de5badc116cf8124c8da4f7da38696f35103b6fb8ade358ed9230c56656d2b0",
+    "test_sha256": "203fd8fb5eca0087bc66af0323e56bdc37872d5dda5092a842b8cc8ad702febb"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

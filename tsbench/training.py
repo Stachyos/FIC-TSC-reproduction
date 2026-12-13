@@ -1,6 +1,5 @@
 """InceptionTime training with validation checkpoint selection."""
 
-from pathlib import Path
 import csv
 import hashlib
 import json
@@ -9,13 +8,16 @@ import os
 import random
 import time
 from datetime import datetime, timezone
+from pathlib import Path
+
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, TensorDataset
 from sklearn.model_selection import train_test_split
-from .storage import replace_file
+from torch.utils.data import DataLoader, TensorDataset
+
 from .fic import apply_fisher_constraint
 from .sam import sam_second_backward
+from .storage import replace_file
 
 
 def seed_everything(seed):
@@ -42,7 +44,9 @@ def validation_indices(y, fraction, seed):
         members = indices[y == c].copy()
         rng.shuffle(members)
         if len(members) >= 2:
-            val.extend(members[: max(1, min(len(members) - 1, int(round(len(members) * fraction))))])
+            val.extend(
+                members[: max(1, min(len(members) - 1, int(round(len(members) * fraction))))]
+            )
     if not val:
         raise ValueError("Too few training samples for a leakage-free validation split")
     return np.setdiff1d(indices, val), np.asarray(val, dtype=int)
@@ -210,7 +214,10 @@ def _restore_rng(state, loader):
 
 
 def _check_saved(saved, fingerprint, path):
-    if saved.get("format_version") != _CHECKPOINT_VERSION or saved.get("fingerprint") != fingerprint:
+    if (
+        saved.get("format_version") != _CHECKPOINT_VERSION
+        or saved.get("fingerprint") != fingerprint
+    ):
         raise ValueError(
             f"Checkpoint fingerprint mismatch at {path}: model, data or training settings changed; use a separate output directory or overwrite explicitly"
         )
@@ -285,7 +292,9 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
     if optimizer_name not in {"adam", "adamw"}:
         raise ValueError("optimizer must be adam or adamw")
     optimizer_class = torch.optim.AdamW if optimizer_name == "adamw" else torch.optim.Adam
-    optimizer = optimizer_class(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
+    optimizer = optimizer_class(
+        model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"]
+    )
     scheduler_name = config.get("scheduler", "plateau").lower()
     if scheduler_name not in {"none", "plateau"}:
         raise ValueError("scheduler must be none or plateau")
@@ -302,7 +311,9 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         if not np.isfinite(fic_epsilon) or fic_epsilon <= 0:
             raise ValueError("FIC epsilon must be finite and positive")
     sam_rho = config.get("sam_rho")
-    if sam_rho is not None and (not math.isfinite(sam_rho) or sam_rho < 0 or fic_epsilon is not None):
+    if sam_rho is not None and (
+        not math.isfinite(sam_rho) or sam_rho < 0 or fic_epsilon is not None
+    ):
         raise ValueError("SAM requires nonnegative finite rho and FIC disabled")
     criterion = torch.nn.CrossEntropyLoss()
     resume_epoch = 0
@@ -421,7 +432,9 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         rows.append(row)
         log_every = max(1, int(config.get("log_every", 1)))
         if epoch % log_every == 0 or epoch == 1 or epoch == int(config["epochs"]):
-            fic_log = f" fic_clip={fic_clipped_steps}/{fic_steps}" if fic_epsilon is not None else ""
+            fic_log = (
+                f" fic_clip={fic_clipped_steps}/{fic_steps}" if fic_epsilon is not None else ""
+            )
             validation_log = (
                 f" val_loss={val_loss:.4f} val_acc={val_accuracy:.3f}" if has_validation else ""
             )
@@ -460,7 +473,8 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         skipped_completed=False,
     )
     _atomic_json(
-        dict(format_version=_CHECKPOINT_VERSION, fingerprint=fingerprint, result=result), complete_path
+        dict(format_version=_CHECKPOINT_VERSION, fingerprint=fingerprint, result=result),
+        complete_path,
     )
     _atomic_json(status("completed", len(rows)), status_path)
     return result

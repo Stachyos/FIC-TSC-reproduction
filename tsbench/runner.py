@@ -1,6 +1,5 @@
 """FIC-TSC/InceptionTime ensembles, evaluation and reproducible artifacts."""
 
-from pathlib import Path
 import csv
 import gc
 import hashlib
@@ -8,28 +7,33 @@ import importlib.metadata
 import json
 import platform
 import time
+from pathlib import Path
+
 import numpy as np
 import torch
-from .models import canonical_model, build_torch_model
+
+from .metrics import classification_metrics
+from .models import build_torch_model, canonical_model
+from .protocols import resolve_training_options
+from .storage import replace_file
 from .training import (
-    seed_everything,
-    validation_indices,
+    _load_local_checkpoint,
     fit_normalizer,
     fit_torch,
     predict_probabilities,
+    seed_everything,
     subset_indices,
+    validation_indices,
 )
-from .metrics import classification_metrics
-from .storage import replace_file
-from .training import _load_local_checkpoint
-from .protocols import resolve_training_options
 
 
 def save_json(path, obj):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(obj, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    temporary.write_text(
+        json.dumps(obj, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+    )
     replace_file(temporary, path)
 
 
@@ -122,6 +126,7 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     if seed != 0:
         raise ValueError("Use seed 0 for the single five-member experiment")
     cfg = resolve_training_options(model_name, dataset.archive, options)
+    single_run = cfg.pop("single_run", False)
     cfg.update(
         code_revision=code_revision(),
         model=model_name,
@@ -147,7 +152,9 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     )
     y = dataset.y_train[train_selection]
     X_test = (
-        dataset.X_test if len(test_selection) == len(dataset.y_test) else dataset.X_test[test_selection]
+        dataset.X_test
+        if len(test_selection) == len(dataset.y_test)
+        else dataset.X_test[test_selection]
     )
     y_test = dataset.y_test[test_selection]
     if cfg["val_fraction"] == 0:
@@ -208,9 +215,13 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
         )
     ignored = {"overwrite", "output_dir", "resume", "checkpoint_every", "log_every"}
     stable = {k: v for k, v in cfg.items() if k not in ignored}
-    signature = hashlib.sha256(json.dumps(stable, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    signature = hashlib.sha256(
+        json.dumps(stable, sort_keys=True, default=str).encode()
+    ).hexdigest()[:12]
     protocol = {
-        k: v for k, v in stable.items() if k not in {"seed", "dataset", "archive", "dataset_identity"}
+        k: v
+        for k, v in stable.items()
+        if k not in {"seed", "dataset", "archive", "dataset_identity"}
     }
     if cfg.get("auto_batch"):
         protocol.pop("batch_size", None)
@@ -218,10 +229,16 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
         # UEA=64/UCR=16 are one published policy, not separate experiment protocols.
         protocol.pop("batch_size", None)
         protocol.pop("requested_batch_size", None)
-    protocol_id = hashlib.sha256(json.dumps(protocol, sort_keys=True, default=str).encode()).hexdigest()[
-        :12
-    ]
-    out = Path(cfg["output_dir"]) / model_name / dataset.name / f"seed_{seed}" / signature
+    protocol_id = hashlib.sha256(
+        json.dumps(protocol, sort_keys=True, default=str).encode()
+    ).hexdigest()[:12]
+    out = Path(cfg["output_dir"])
+    if not single_run:
+        out = out / model_name / dataset.name / f"seed_{seed}" / signature
+    elif (out / "config.json").exists():
+        saved = json.loads((out / "config.json").read_text(encoding="utf-8"))
+        if any(saved.get(k) != v for k, v in stable.items()):
+            raise ValueError(f"Single-run settings or data changed in {out}")
     out.mkdir(parents=True, exist_ok=True)
     if on_start is not None:
         on_start(out.resolve())
@@ -341,7 +358,8 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     save_json(out / "training_result.json", result)
     if stage == "train":
         print(
-            f"TRAINED {model_name} / {dataset.name} seed={seed}: {members} members -> {out}", flush=True
+            f"TRAINED {model_name} / {dataset.name} seed={seed}: {members} members -> {out}",
+            flush=True,
         )
         return result
     return _write_evaluation(
@@ -369,7 +387,11 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
         if not path.is_relative_to(out) or _file_digest(path) != expected:
             raise ValueError(f"Saved training artifact changed: {filename}")
     model_name = canonical_model(cfg["model"])
-    if base["dataset"] != cfg["dataset"] or base["seed"] != cfg["seed"] or base["model"] != model_name:
+    if (
+        base["dataset"] != cfg["dataset"]
+        or base["seed"] != cfg["seed"]
+        or base["model"] != model_name
+    ):
         raise ValueError("Training record does not match the saved configuration")
     dataset = load_dataset(
         cfg["dataset"],
@@ -412,7 +434,9 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
         or (selection >= len(dataset.y_test)).any()
     ):
         raise ValueError("Saved test indices are invalid")
-    if cfg.get("max_test") is None and not np.array_equal(selection, np.arange(len(dataset.y_test))):
+    if cfg.get("max_test") is None and not np.array_equal(
+        selection, np.arange(len(dataset.y_test))
+    ):
         raise ValueError("Full-dataset testing requires all official TEST samples")
     X_test = np.ascontiguousarray((dataset.X_test[selection] - mean) / std)
     y_test = dataset.y_test[selection]

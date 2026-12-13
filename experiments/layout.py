@@ -5,18 +5,28 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "results"
-ROOT = RESULTS / "final_epoch"
-REPORTS = ROOT / "reports"
-FIGURES = REPORTS / "figures"
-CONFIGS = ("fic_uni8", "fic_extra16")
+ARCHIVE = REPO / "reports"
+MAIN = "main/summary.csv"
+ABLATION = "ablation/summary.csv"
+BACKBONES = "backbones/summary.csv"
+SAM = "sam/summary.csv"
+TIMINGS = "sam/timings.csv"
+SHARPNESS = "sharpness/summary.csv"
+PLOTS = (
+    "ablation/ablation",
+    "backbones/timesnet",
+    "backbones/patchtst",
+    "sharpness/sharpness",
+    "landscape/landscape",
+)
 EPSILONS = (2, 4, 10, 20)
 MODELS = ("TimesNet", "PatchTST")
-DATASETS = (
-    ("HW", "Handwriting", "handwriting_figure5"),
-    ("HB", "Heartbeat", "heartbeat_figure5"),
-    ("JV", "JapaneseVowels", "japanese_vowels_figure5"),
-    ("UW", "UWaveGestureLibrary", "uwave_figure5"),
-)
+DATASETS = {
+    "HW": "Handwriting",
+    "HB": "Heartbeat",
+    "JV": "JapaneseVowels",
+    "UW": "UWaveGestureLibrary",
+}
 
 
 def read_json(path):
@@ -24,55 +34,32 @@ def read_json(path):
 
 
 def main_runs():
-    for group in CONFIGS:
-        for name in read_json(REPO / "configs" / f"{group}.json")["datasets"]:
-            yield group, name
+    return read_json(REPO / "configs/study.json")["datasets"]
 
 
-def unique(candidates, label):
-    choices = list(candidates)
-    if len(choices) > 1:
-        raise ValueError(f"Multiple results for {label}. Separate the runs before reporting: {choices}")
-    return choices[0] if choices else None
+def condition_root(dataset, epsilon=None, *, sam=False):
+    """Resolve the unique training source, even when two reports share a run."""
+    if sam:
+        return RESULTS / "sam/runs" / dataset / "sam"
+    if epsilon == 2 and dataset in main_runs():
+        return RESULTS / "main/runs" / dataset
+    label = "baseline" if epsilon is None else f"eps{epsilon:g}"
+    return RESULTS / "ablation/runs" / dataset / label
 
 
-def condition_root(dataset, sweep, epsilon):
-    if epsilon == 2:
-        for group, name in main_runs():
-            if dataset == name:
-                return ROOT / group
-    return ROOT / sweep / ("baseline" if epsilon is None else f"eps{epsilon}")
+def pair_root(dataset, model):
+    return RESULTS / "backbones/runs" / model / dataset
 
 
-def sam_root(code):
-    return ROOT / "sam" / code.lower()
-
-
-def pair_root(code, model):
-    return unique(
-        (
-            f.parent
-            for f in (RESULTS / "tslib").glob(
-                f"{code.lower()}_{model.lower()}_e2_s0_final-epoch_*/comparison.csv"
-            )
-        ),
-        f"{code}/{model}",
-    )
-
-
-def timing_root(code, method):
-    kind = "ours" if method == "fic" else "sam_vs"
-    return unique(
-        (f.parent for f in ROOT.glob(f"{code.lower()}_{kind}_eps2_local_*/result.json")),
-        f"{code}/{method}",
-    )
+def timing_root(dataset, method):
+    return RESULTS / "sam/runs" / dataset / method / "timing"
 
 
 def checked_run(root, dataset, epsilon, *, sam=False):
     plan = read_json(root / "run_plan.json")
     entry = plan["runs"][f"{dataset}/seed_0"]
     folder = (REPO / entry["output_dir"]).resolve()
-    if entry["state"] != "complete" or not folder.is_relative_to(root.resolve()):
+    if entry["state"] != "complete" or folder != root.resolve():
         raise ValueError(f"Expected a complete local run for {dataset} in {root}")
     cfg = read_json(folder / "config.json")
     expected = dict(

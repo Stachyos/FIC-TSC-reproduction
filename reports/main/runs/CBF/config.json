@@ -1,0 +1,55 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "main/runs/CBF",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "CBF",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      30,
+      1,
+      128
+    ],
+    "test_shape": [
+      900,
+      1,
+      128
+    ],
+    "classes": [
+      "1",
+      "2",
+      "3"
+    ],
+    "zip_sha256": "63d74cc72c50b75ea82ba1b5cd7445e105679686490c95c339b09458d4317d70",
+    "train_sha256": "0b9b5d37bb80a6cd020c67e9ef085853d970ea02ce9abd07afd4ca059de3c0b3",
+    "test_sha256": "9ab23a83c6b6188878185186255104d6538a0adb9086a9dbb5953c006f8bf5a0"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

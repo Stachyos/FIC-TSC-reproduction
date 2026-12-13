@@ -1,9 +1,0 @@
-dataset,method,comparison_epsilon,fic_epsilon,sam_rho,accuracy,mean_iteration_seconds,gpu,output_dir,timing_record
-Handwriting,fic,2,2,,0.7423529411764705,0.013250291400239802,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/Handwriting/eps2,runs/timing/Handwriting/fic.json
-Handwriting,sam,2,,0.05,0.7329411764705882,0.026963478199962993,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/Handwriting/sam,runs/timing/Handwriting/sam.json
-Heartbeat,fic,2,2,,0.7219512195121951,0.016541161799788824,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/Heartbeat/eps2,runs/timing/Heartbeat/fic.json
-Heartbeat,sam,2,,0.05,0.7024390243902439,0.03629571119991306,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/Heartbeat/sam,runs/timing/Heartbeat/sam.json
-JapaneseVowels,fic,2,2,,0.9972972972972973,0.013616942400331027,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/JapaneseVowels/eps2,runs/timing/JapaneseVowels/fic.json
-JapaneseVowels,sam,2,,0.05,0.9945945945945946,0.02506240519986022,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/JapaneseVowels/sam,runs/timing/JapaneseVowels/sam.json
-UWaveGestureLibrary,fic,2,2,,0.88125,0.013983505600015633,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/UWaveGestureLibrary/eps2,runs/timing/UWaveGestureLibrary/fic.json
-UWaveGestureLibrary,sam,2,,0.05,0.89375,0.029385001800037572,NVIDIA GeForce RTX 5080 Laptop GPU,runs/ensembles/UWaveGestureLibrary/sam,runs/timing/UWaveGestureLibrary/sam.json

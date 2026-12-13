@@ -3,13 +3,13 @@
 import argparse
 import json
 import math
-from pathlib import Path
 import sys
 import traceback
+from pathlib import Path
 
 from .catalog import SUITES, get_datasets, resolve_dataset
 
-DEFAULT_OUTPUT = "results/final_epoch/fic_uni8"
+DEFAULT_OUTPUT = "results/custom"
 
 
 def parser():
@@ -18,8 +18,13 @@ def parser():
     sub.add_parser("list")
     sub.add_parser("doctor")
     study = sub.add_parser("study", help="Plan, run or report the complete 24-dataset study")
-    study.add_argument("action", choices=["plan", "status", "run", "report", "figures", "verify"])
-    study.add_argument("--tslib-python", help="Python executable for the optional backbone environment")
+    study.add_argument(
+        "action", choices=["plan", "status", "run", "report", "figures", "verify", "export"]
+    )
+    study.add_argument("--destination", type=Path, help="New directory for study export")
+    study.add_argument(
+        "--tslib-python", help="Python executable for the optional backbone environment"
+    )
     d = sub.add_parser("download")
     d.add_argument("--datasets", nargs="+")
     d.add_argument("--suite", choices=list(SUITES))
@@ -52,7 +57,9 @@ def parser():
             action=argparse.BooleanOptionalAction,
             default=None,
         )
-        r.add_argument("--fic-epsilon", type=float, help="Fisher squared-gradient bound; Uni. default 2")
+        r.add_argument(
+            "--fic-epsilon", type=float, help="Fisher squared-gradient bound; Uni. default 2"
+        )
         r.add_argument("--sam-rho", type=float, help="Standard L2 SAM radius; requires --no-fic")
         r.add_argument("--patience", type=int, default=0, help="Must be 0 for final-epoch training")
         r.add_argument(
@@ -64,8 +71,11 @@ def parser():
         r.add_argument("--device", default="auto")
         r.add_argument("--threads", type=int, default=4)
         r.add_argument("--data-dir", default="data")
+        r.add_argument("--output-dir", default="results/smoke" if command == "smoke" else None)
         r.add_argument(
-            "--output-dir", default="results/final_epoch/smoke" if command == "smoke" else None
+            "--single-run",
+            action="store_true",
+            help="Store a single dataset directly in its own output directory",
         )
         r.add_argument("--ensemble-size", type=int, default=5, help="Fixed member seeds 0 to 4")
         r.add_argument("--max-train", type=int, default=24 if command == "smoke" else None)
@@ -89,7 +99,9 @@ def parser():
     t.add_argument("--data-dir", help="Override saved dataset cache directory")
     t.add_argument("--device", default="auto")
     t.add_argument(
-        "--batch-size", type=int, help="Inference batch size; saved training batch is used by default"
+        "--batch-size",
+        type=int,
+        help="Inference batch size; saved training batch is used by default",
     )
     t.add_argument("--threads", type=int, default=4)
     t.add_argument("--fail-fast", action="store_true")
@@ -151,7 +163,7 @@ def _resolve_args(args):
     for key, value in options.items():
         setattr(args, key, value)
     if args.output_dir is None:
-        args.output_dir = DEFAULT_OUTPUT if args.model == "fic_tsc" else "results/final_epoch/selected40"
+        args.output_dir = DEFAULT_OUTPUT if args.model == "fic_tsc" else "results/itime"
     return args
 
 
@@ -185,8 +197,8 @@ def _test_saved_plan(args):
     import torch
 
     torch.set_num_threads(args.threads)
-    from .runner import test_experiment, save_json
-    from .progress import update_plan
+    from .progress import planned_folder, update_plan
+    from .runner import save_json, test_experiment
 
     failures = []
     complete = 0
@@ -194,25 +206,31 @@ def _test_saved_plan(args):
         for name in names:
             for seed in seeds:
                 previous = plan["runs"][f"{name}/seed_{seed}"]
-                details = {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
+                details = (
+                    {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
+                )
                 try:
                     if not details:
                         raise ValueError(
                             f"No recorded trained ensemble for {name} seed={seed}; run train first"
                         )
-                    folder = Path(details["output_dir"]).resolve()
-                    relative = folder.relative_to(root)
-                    if len(relative.parts) != 4 or relative.parts[:3] != (model, name, f"seed_{seed}"):
+                    folder = planned_folder(root, details["output_dir"], model, name, seed, plan)
+                    if folder is None:
                         raise ValueError(
                             "Saved run directory does not match this dataset/seed in the experiment plan"
                         )
                     update_plan(root, plan, name, seed, "testing", **details)
                     print(f"TEST {label} / {name} seed={seed}", flush=True)
                     result = test_experiment(
-                        folder, data_dir=args.data_dir, device=args.device, batch_size=args.batch_size
+                        folder,
+                        data_dir=args.data_dir,
+                        device=args.device,
+                        batch_size=args.batch_size,
                     )
                     if result.get("dataset") != name or result.get("seed") != seed:
-                        raise ValueError("Saved model result does not match the planned dataset/seed")
+                        raise ValueError(
+                            "Saved model result does not match the planned dataset/seed"
+                        )
                     if result.get("model", model) != model:
                         raise ValueError(
                             "Saved model result does not match the model in the experiment plan"
@@ -227,7 +245,12 @@ def _test_saved_plan(args):
                 except Exception as exc:
                     traceback.print_exc()
                     failures.append(
-                        dict(dataset=name, seed=seed, error=str(exc), traceback=traceback.format_exc())
+                        dict(
+                            dataset=name,
+                            seed=seed,
+                            error=str(exc),
+                            traceback=traceback.format_exc(),
+                        )
                     )
                     update_plan(root, plan, name, seed, "failed", error=str(exc), **details)
                     save_json(root / "test_failures.json", failures)
@@ -242,9 +265,11 @@ def _test_saved_plan(args):
     save_json(root / "test_failures.json", failures)
     from .report import make_report
 
-    make_report(args.output_dir, plan.get("training", {}).get("profile", "benchmark"))
+    if not plan.get("single_run"):
+        make_report(args.output_dir, plan.get("training", {}).get("profile", "benchmark"))
     print(
-        f"Tested {complete}/{len(names) * len(seeds)} experiments; failures: {len(failures)}", flush=True
+        f"Tested {complete}/{len(names) * len(seeds)} experiments; failures: {len(failures)}",
+        flush=True,
     )
     return 1 if failures else 0
 
@@ -254,7 +279,7 @@ def main(argv=None):
     if args.command == "study":
         from experiments.study import execute
 
-        return execute(args.action, args.tslib_python)
+        return execute(args.action, args.tslib_python, args.destination)
     if args.command == "list":
         for name, datasets in SUITES.items():
             print(f"{name}: {len(datasets)} datasets")
@@ -314,8 +339,12 @@ def main(argv=None):
     ):
         raise ValueError("Invalid training parameters")
     if not 0 <= args.val_fraction < 1 or min(args.checkpoint_every, args.log_every) < 1:
-        raise ValueError("val-fraction must be in [0, 1); checkpoint/log intervals must be positive")
-    if args.fic_epsilon is not None and (not math.isfinite(args.fic_epsilon) or args.fic_epsilon <= 0):
+        raise ValueError(
+            "val-fraction must be in [0, 1); checkpoint/log intervals must be positive"
+        )
+    if args.fic_epsilon is not None and (
+        not math.isfinite(args.fic_epsilon) or args.fic_epsilon <= 0
+    ):
         raise ValueError("fic-epsilon must be finite and positive")
     if args.sam_rho is not None and (
         not math.isfinite(args.sam_rho) or args.sam_rho < 0 or args.fic_enabled
@@ -330,12 +359,23 @@ def main(argv=None):
     import torch
 
     torch.set_num_threads(args.threads)
-    from .runner import run_experiment, save_json
     from .progress import prepare_plan, update_plan
+    from .runner import run_experiment, save_json
 
     cfg = vars(args).copy()
-    for key in ["command", "config", "models", "datasets", "suite", "seeds", "fail_fast", "threads"]:
+    for key in [
+        "command",
+        "config",
+        "models",
+        "datasets",
+        "suite",
+        "seeds",
+        "fail_fast",
+        "threads",
+    ]:
         cfg.pop(key, None)
+    if not cfg["single_run"]:
+        cfg.pop("single_run")
     cfg["profile"] = (
         "smoke" if args.command == "smoke" or args.max_train or args.max_test else "benchmark"
     )
@@ -353,13 +393,17 @@ def main(argv=None):
             try:
                 ds = load_dataset(name, data_dir=args.data_dir, normalization="none")
             except Exception as exc:
-                failures.append(dict(dataset=name, error=str(exc), traceback=traceback.format_exc()))
+                failures.append(
+                    dict(dataset=name, error=str(exc), traceback=traceback.format_exc())
+                )
                 for seed in args.seeds:
                     previous = plan["runs"][f"{name}/seed_{seed}"]
                     details = (
                         {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
                     )
-                    update_plan(args.output_dir, plan, name, seed, "failed", error=str(exc), **details)
+                    update_plan(
+                        args.output_dir, plan, name, seed, "failed", error=str(exc), **details
+                    )
                 save_json(Path(args.output_dir) / "failures.json", failures)
                 if args.fail_fast:
                     raise
@@ -367,14 +411,18 @@ def main(argv=None):
                 continue
             for seed in args.seeds:
                 previous = plan["runs"][f"{name}/seed_{seed}"]
-                details = {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
+                details = (
+                    {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
+                )
                 update_plan(args.output_dir, plan, name, seed, "running", **details)
                 label = "FIC-TSC" if args.model == "fic_tsc" else "InceptionTime"
                 print(f"START {label} / {name} seed={seed}", flush=True)
                 try:
 
                     def on_start(out):
-                        update_plan(args.output_dir, plan, name, seed, "running", output_dir=str(out))
+                        update_plan(
+                            args.output_dir, plan, name, seed, "running", output_dir=str(out)
+                        )
 
                     if args.command == "train":
                         result = run_experiment(
@@ -389,17 +437,28 @@ def main(argv=None):
                     complete += 1
                 except KeyboardInterrupt:
                     previous = plan["runs"][f"{name}/seed_{seed}"]
-                    details = {"output_dir": previous["output_dir"]} if "output_dir" in previous else {}
+                    details = (
+                        {"output_dir": previous["output_dir"]} if "output_dir" in previous else {}
+                    )
                     update_plan(args.output_dir, plan, name, seed, "interrupted", **details)
                     raise
                 except Exception as exc:
                     traceback.print_exc()
                     failures.append(
-                        dict(dataset=name, seed=seed, error=str(exc), traceback=traceback.format_exc())
+                        dict(
+                            dataset=name,
+                            seed=seed,
+                            error=str(exc),
+                            traceback=traceback.format_exc(),
+                        )
                     )
                     previous = plan["runs"][f"{name}/seed_{seed}"]
-                    details = {"output_dir": previous["output_dir"]} if "output_dir" in previous else {}
-                    update_plan(args.output_dir, plan, name, seed, "failed", error=str(exc), **details)
+                    details = (
+                        {"output_dir": previous["output_dir"]} if "output_dir" in previous else {}
+                    )
+                    update_plan(
+                        args.output_dir, plan, name, seed, "failed", error=str(exc), **details
+                    )
                     save_json(Path(args.output_dir) / "failures.json", failures)
                     if args.fail_fast:
                         raise
@@ -407,12 +466,13 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Interrupted. Re-run the same command to resume from saved checkpoints.", flush=True)
         return 130
-    save_json(Path(args.output_dir) / "failures.json", failures)
+    if failures or not args.single_run or (Path(args.output_dir) / "failures.json").exists():
+        save_json(Path(args.output_dir) / "failures.json", failures)
     if args.command == "train":
         from .progress import show_status
 
         show_status(args.output_dir)
-    else:
+    elif not args.single_run:
         from .report import make_report
 
         make_report(args.output_dir, cfg["profile"])

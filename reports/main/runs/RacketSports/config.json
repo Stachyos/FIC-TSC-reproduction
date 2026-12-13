@@ -1,0 +1,56 @@
+{
+  "epochs": 1500,
+  "batch_size": 64,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "main/runs/RacketSports",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 64,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "RacketSports",
+  "archive": "UEA",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      151,
+      6,
+      30
+    ],
+    "test_shape": [
+      152,
+      6,
+      30
+    ],
+    "classes": [
+      "Badminton_Clear",
+      "Badminton_Smash",
+      "Squash_BackhandBoast",
+      "Squash_ForehandBoast"
+    ],
+    "zip_sha256": "230c10f30f6800297313eb9aa77a9c2c8ba0714ce1364d3356cb3c342f69a90a",
+    "train_sha256": "79d03d325d43e1d2677acf48c29a6cd7439e6bdb0947d0474f245ee3c707b524",
+    "test_sha256": "15799d00c07030e7f53c9ca9a4998c500d0f2177d585d383343969bd46bcf87c"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

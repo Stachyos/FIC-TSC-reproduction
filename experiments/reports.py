@@ -1,29 +1,34 @@
 """Build tables from verified predictions and measurements, without retraining."""
 
 import csv
-from math import isclose, isfinite
 import re
+from math import isclose, isfinite
+from shutil import copyfile
 from statistics import fmean
 
 from .layout import (
+    ABLATION,
+    BACKBONES,
     DATASETS,
     EPSILONS,
+    MAIN,
     MODELS,
     REPO,
-    REPORTS,
-    ROOT,
+    RESULTS,
+    SAM,
+    SHARPNESS,
+    TIMINGS,
     checked_run,
     condition_root,
     main_runs,
     pair_root,
     read_json,
-    sam_root,
     timing_root,
 )
 
 
 def write_csv(name, rows):
-    path = REPORTS / name
+    path = RESULTS / name
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(".tmp")
     with temp.open("w", newline="", encoding="utf-8") as stream:
@@ -61,17 +66,17 @@ def score(root, dataset, epsilon, *, sam=False):
         f1_macro=metrics["f1_macro"],
         final_epoch=1500,
         member_seeds="0 1 2 3 4",
-        output_dir=folder.relative_to(REPO).as_posix(),
+        output_dir=folder.relative_to(RESULTS).as_posix(),
     )
 
 
 def ablation_rows():
     rows = []
-    for _, dataset, sweep in DATASETS:
+    for dataset in DATASETS.values():
         for eps in (None, *EPSILONS):
-            root = condition_root(dataset, sweep, eps)
+            root = condition_root(dataset, eps)
             row = score(root, dataset, eps)
-            identity = read_json(REPO / row["output_dir"] / "config.json")["dataset_identity"]
+            identity = read_json(RESULTS / row["output_dir"] / "config.json")["dataset_identity"]
             if eps is None:
                 base, reference = row["accuracy"], identity
             if identity != reference:
@@ -84,7 +89,7 @@ def ablation_rows():
                     n=row["n_test"],
                     accuracy=row["accuracy"],
                     gain_pp=100 * (row["accuracy"] - base),
-                    source=root.relative_to(REPO).as_posix(),
+                    source=root.relative_to(RESULTS).as_posix(),
                 )
             )
     return rows
@@ -106,11 +111,11 @@ def read_predictions(root, group):
     return actual, correct
 
 
-def pair_row(code, dataset, model):
+def pair_row(dataset, model):
     import numpy as np
 
-    root = pair_root(code, model)
-    if not root:
+    root = pair_root(dataset, model)
+    if not (root / "comparison.csv").is_file():
         raise FileNotFoundError(f"Missing {model} pair for {dataset}")
     cfg = read_json(root / "protocol.json")
     if (cfg["model"], cfg["dataset"], cfg["seed"], cfg["fic_epsilon"], cfg["model_selection"]) != (
@@ -141,18 +146,18 @@ def pair_row(code, dataset, model):
         baseline=baseline / n,
         fic=fic / n,
         gain_pp=100 * (fic - baseline) / n,
-        source=root.name,
+        source=root.relative_to(RESULTS).as_posix(),
     )
 
 
-def timing_row(code, dataset, sweep, method):
-    path = timing_root(code, method)
-    if not path:
+def timing_row(dataset, method):
+    path = timing_root(dataset, method)
+    if not (path / "result.json").is_file():
         raise FileNotFoundError(f"Missing timing for {dataset}/{method}")
     record = read_json(path / "result.json")
     sam = method == "sam"
     eps = None if sam else 2
-    training = sam_root(code) if sam else condition_root(dataset, sweep, 2)
+    training = condition_root(dataset, sam=True) if sam else condition_root(dataset, 2)
     metric = score(training, dataset, eps, sam=sam)
     samples = [x for m in record["members"] for x in m["measured_seconds"]]
     if (
@@ -170,7 +175,7 @@ def timing_row(code, dataset, sweep, method):
         or not all(isfinite(x) and x > 0 for x in samples)
         or not isclose(fmean(samples), record["mean_iteration_seconds"])
         or not isclose(metric["accuracy"], record["accuracy"])
-        or (REPO / record["output_dir"]).resolve() != (REPO / metric["output_dir"]).resolve()
+        or (REPO / record["output_dir"]).resolve() != (RESULTS / metric["output_dir"]).resolve()
     ):
         raise ValueError(f"Invalid benchmark in {path}")
     return dict(
@@ -183,19 +188,40 @@ def timing_row(code, dataset, sweep, method):
         mean_iteration_seconds=fmean(samples),
         gpu=record["gpu"],
         output_dir=metric["output_dir"],
-        timing_record=(path / "result.json").relative_to(ROOT).as_posix(),
+        timing_record=(path / "result.json").relative_to(RESULTS).as_posix(),
     )
 
 
+def share_predictions(source, dest):
+    """Keep each experiment readable on its own without cloning optimizer state."""
+    if (dest / "run_plan.json").exists():
+        raise ValueError(f"Refusing to overwrite an independent training run: {dest}")
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in ("test_predictions.csv", "probabilities.npy", "metrics.json", "config.json"):
+        copyfile(source / name, dest / name)
+    return dest.relative_to(RESULTS).as_posix()
+
+
+def sharpness_rows(sharp):
+    for code, dataset in DATASETS.items():
+        pair = sharp["datasets"][code]
+        yield dict(
+            dataset=dataset,
+            baseline=pair["baseline"]["mean_sharpness_proxy"],
+            fic=pair["fic"]["mean_sharpness_proxy"],
+            relative_reduction=pair["reduction"],
+        )
+
+
 def build():
-    main = [score(ROOT / group, d, 2) for group, d in main_runs()]
+    main = [score(condition_root(d, 2), d, 2) for d in main_runs()]
     if len({r["dataset"] for r in main}) != 24:
         raise ValueError("Expected 24 distinct main datasets")
     ablation = ablation_rows()
-    models = [pair_row(k, d, m) for m in MODELS for k, d, _ in DATASETS]
+    models = [pair_row(d, m) for m in MODELS for d in DATASETS.values()]
     times, paired = [], []
-    for k, d, s in DATASETS:
-        fic, sam = (timing_row(k, d, s, m) for m in ("fic", "sam"))
+    for d in DATASETS.values():
+        fic, sam = (timing_row(d, m) for m in ("fic", "sam"))
         if fic["gpu"] != sam["gpu"]:
             raise ValueError(f"Different devices for {d}")
         times.extend([fic, sam])
@@ -212,10 +238,23 @@ def build():
             )
         )
     paired.append(
-        dict(dataset="Mean", **{k: fmean(r[k] for r in paired) for k in paired[0] if k != "dataset"})
+        dict(
+            dataset="Mean", **{k: fmean(r[k] for r in paired) for k in paired[0] if k != "dataset"}
+        )
     )
-    write_csv("fic_24.csv", sorted(main, key=lambda r: r["dataset"]))
-    write_csv("ablation.csv", ablation)
-    write_csv("model_pairs.csv", models)
-    write_csv("timings.csv", times)
-    write_csv("sam_fic_eps2.csv", paired)
+    for row in ablation:
+        if row["epsilon"] == 2 and row["dataset"] in main_runs():
+            dest = RESULTS / "ablation/runs" / row["dataset"] / "eps2"
+            row["source"] = share_predictions(RESULTS / row["source"], dest)
+    for row in times:
+        if row["method"] == "fic":
+            dest = RESULTS / "sam/runs" / row["dataset"] / "fic"
+            row["output_dir"] = share_predictions(RESULTS / row["output_dir"], dest)
+    write_csv(MAIN, sorted(main, key=lambda r: r["dataset"]))
+    write_csv(ABLATION, ablation)
+    write_csv(BACKBONES, models)
+    write_csv(TIMINGS, times)
+    write_csv(SAM, paired)
+    sharp = RESULTS / "sharpness/sharpness.json"
+    if sharp.exists():
+        write_csv(SHARPNESS, list(sharpness_rows(read_json(sharp))))

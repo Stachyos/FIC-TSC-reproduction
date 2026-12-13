@@ -5,6 +5,7 @@ batch changes BatchNorm statistics and the optimization trajectory: it is a
 recorded resource adaptation, not an equivalent logical batch with accumulation.
 No probes are run on import. CPU planning performs no forward/backward pass.
 """
+
 from __future__ import annotations
 
 import gc
@@ -85,8 +86,16 @@ def _measure_cuda_batch(channels, length, classes, batch, device):
         torch.cuda.empty_cache()
 
 
-def plan_batch_size(n_channels, seq_len, n_classes, requested_batch, device,
-                    max_samples=None, *, headroom_fraction=0.20):
+def plan_batch_size(
+    n_channels,
+    seq_len,
+    n_classes,
+    requested_batch,
+    device,
+    max_samples=None,
+    *,
+    headroom_fraction=0.20,
+):
     """Return ``(physical_batch_size, JSON-serialisable_metadata)``.
 
     CUDA policy: leave ``headroom_fraction`` of currently available memory free,
@@ -107,7 +116,9 @@ def plan_batch_size(n_channels, seq_len, n_classes, requested_batch, device,
     if max_samples is not None and (not isinstance(max_samples, int) or max_samples < 2):
         raise ValueError("At least two training samples are needed")
     device = torch.device(device)
-    effective_requested = min(requested_batch, max_samples) if max_samples is not None else requested_batch
+    effective_requested = (
+        min(requested_batch, max_samples) if max_samples is not None else requested_batch
+    )
     metadata = {
         "policy": "shape_bound_then_cuda_training_probe_v1",
         "requested_batch_size": requested_batch,
@@ -120,8 +131,12 @@ def plan_batch_size(n_channels, seq_len, n_classes, requested_batch, device,
         "attempts": [],
     }
     if device.type == "cpu":
-        metadata.update(policy="cpu_no_probe", physical_batch_size=effective_requested,
-                        resource_reduction=False, sample_count_cap=effective_requested < requested_batch)
+        metadata.update(
+            policy="cpu_no_probe",
+            physical_batch_size=effective_requested,
+            resource_reduction=False,
+            sample_count_cap=effective_requested < requested_batch,
+        )
         return effective_requested, metadata
     if device.type != "cuda":
         raise ValueError("Automatic batch planning currently supports cpu and cuda devices")
@@ -129,8 +144,9 @@ def plan_batch_size(n_channels, seq_len, n_classes, requested_batch, device,
         raise BatchPlanningError("CUDA was selected but is unavailable; select --device cpu")
     free, total = _cuda_memory(device)
     budget = math.floor(free * (1 - headroom_fraction))
-    metadata.update(free_memory_bytes=free, total_memory_bytes=total,
-                    allocation_budget_bytes=budget)
+    metadata.update(
+        free_memory_bytes=free, total_memory_bytes=total, allocation_budget_bytes=budget
+    )
     candidate = effective_requested
     while candidate > 2 and _estimated_training_bytes(candidate, n_channels, seq_len) > budget:
         candidate = max(2, candidate // 2)
@@ -148,9 +164,11 @@ def plan_batch_size(n_channels, seq_len, n_classes, requested_batch, device,
             if measured["peak_increment_bytes"] <= budget:
                 attempt["status"] = "fits_with_headroom"
                 metadata["attempts"].append(attempt)
-                metadata.update(physical_batch_size=candidate,
-                                resource_reduction=candidate < effective_requested,
-                                sample_count_cap=effective_requested < requested_batch)
+                metadata.update(
+                    physical_batch_size=candidate,
+                    resource_reduction=candidate < effective_requested,
+                    sample_count_cap=effective_requested < requested_batch,
+                )
                 return candidate, metadata
             attempt["status"] = "insufficient_headroom"
         metadata["attempts"].append(attempt)

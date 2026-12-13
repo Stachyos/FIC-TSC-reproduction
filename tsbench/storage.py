@@ -1,6 +1,7 @@
 """Atomic replacement with a bounded retry for transient Windows file locks."""
-from pathlib import Path
+
 import time
+from pathlib import Path
 
 
 def replace_file(temporary, target):
@@ -12,4 +13,4 @@ def replace_file(temporary, target):
         except PermissionError:
             if attempt == 7:
                 raise
-            time.sleep(.01 * 2 ** attempt)
+            time.sleep(0.01 * 2**attempt)

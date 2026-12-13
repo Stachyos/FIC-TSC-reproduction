@@ -5,8 +5,21 @@ from statistics import fmean
 
 import numpy as np
 
-from .layout import DATASETS, EPSILONS, MODELS, main_runs, read_json
-from .records import ARCHIVE, sha256, table
+from .layout import (
+    ABLATION,
+    ARCHIVE,
+    BACKBONES,
+    DATASETS,
+    EPSILONS,
+    MAIN,
+    MODELS,
+    SAM,
+    SHARPNESS,
+    TIMINGS,
+    main_runs,
+    read_json,
+)
+from .records import sha256, table
 
 
 def require(condition, location):
@@ -19,7 +32,8 @@ def check_manifest(root):
     actual = {
         p.relative_to(root).as_posix()
         for p in root.rglob("*")
-        if p.is_file() and p.name not in {".gitignore", ".gitattributes", "README.md", "sha256.json"}
+        if p.is_file()
+        and p.name not in {".gitignore", ".gitattributes", "README.md", "sha256.json"}
     }
     require(actual == set(manifest), actual.symmetric_difference(manifest))
     for name, expected in manifest.items():
@@ -49,10 +63,12 @@ def ensemble(root, source, dataset, epsilon, sam=False):
             folder,
         )
     require(
-        cfg["epochs"] == 1500 and metric["n_val"] == 0 and metric["n_train"] == metric["n_fit"], folder
+        cfg["epochs"] == 1500 and metric["n_val"] == 0 and metric["n_train"] == metric["n_fit"],
+        folder,
     )
     require(
-        [(m["seed"], m["final_epoch"]) for m in metric["training"]] == [(i, 1500) for i in range(5)],
+        [(m["seed"], m["final_epoch"]) for m in metric["training"]]
+        == [(i, 1500) for i in range(5)],
         folder,
     )
     predictions = table(folder / "test_predictions.csv")
@@ -67,14 +83,19 @@ def ensemble(root, source, dataset, epsilon, sam=False):
 
 def verify(root=ARCHIVE):
     files = check_manifest(root)
-    datasets = {d for _, d, _ in DATASETS}
-    main = index(root, "fic_24.csv", ["dataset"], {(d,) for _, d in main_runs()})
+    datasets = set(DATASETS.values())
+    main = index(root, MAIN, ["dataset"], {(d,) for d in main_runs()})
     sweep = index(
         root,
-        "ablation.csv",
+        ABLATION,
         ["dataset", "epsilon"],
         {(d, e) for d in datasets for e in ("", *map(str, EPSILONS))},
     )
+    for (dataset,), row in main.items():
+        require(row["output_dir"] == f"main/runs/{dataset}", dataset)
+    for (dataset, epsilon), row in sweep.items():
+        label = f"eps{epsilon}" if epsilon else "baseline"
+        require(row["source"] == f"ablation/runs/{dataset}/{label}", dataset)
     for rows, key in ((main, "output_dir"), (sweep, "source")):
         for row in rows.values():
             n, total = ensemble(
@@ -89,13 +110,13 @@ def verify(root=ARCHIVE):
             if key == "source":
                 base = float(sweep[row["dataset"], ""]["accuracy"])
                 require(
-                    isclose(100 * (n / total - base), float(row["gain_pp"]), abs_tol=1e-10), row[key]
+                    isclose(100 * (n / total - base), float(row["gain_pp"]), abs_tol=1e-10),
+                    row[key],
                 )
 
-    pairs = index(
-        root, "model_pairs.csv", ["model", "dataset"], {(m, d) for m in MODELS for d in datasets}
-    )
+    pairs = index(root, BACKBONES, ["model", "dataset"], {(m, d) for m in MODELS for d in datasets})
     for (model, d), row in pairs.items():
+        require(row["source"] == f"backbones/runs/{model}/{d}", d)
         path = root / row["source"]
         cfg = read_json(path / "protocol.json")
         require(
@@ -113,15 +134,19 @@ def verify(root=ARCHIVE):
             truth = actual
         require(
             isclose(
-                float(row["gain_pp"]), 100 * (float(row["fic"]) - float(row["baseline"])), abs_tol=1e-10
+                float(row["gain_pp"]),
+                100 * (float(row["fic"]) - float(row["baseline"])),
+                abs_tol=1e-10,
             ),
             path,
         )
 
     times = index(
-        root, "timings.csv", ["dataset", "method"], {(d, m) for d in datasets for m in ("fic", "sam")}
+        root, TIMINGS, ["dataset", "method"], {(d, m) for d in datasets for m in ("fic", "sam")}
     )
     for (d, m), row in times.items():
+        require(row["output_dir"] == f"sam/runs/{d}/{m}", d)
+        require(row["timing_record"] == f"sam/runs/{d}/{m}/timing.json", d)
         v = read_json(root / row["timing_record"])
         correct, total = ensemble(root, row["output_dir"], d, 2 if m == "fic" else None, m == "sam")
         require(
@@ -157,7 +182,13 @@ def verify(root=ARCHIVE):
             and isclose(correct / total, v["accuracy"]),
             row,
         )
-    summary = index(root, "sam_fic_eps2.csv", ["dataset"], {(d,) for d in datasets | {"Mean"}})
+    for dataset in datasets:
+        sources = [sweep[dataset, "2"]["source"], times[dataset, "fic"]["output_dir"]]
+        if (dataset,) in main:
+            sources.append(main[dataset,]["output_dir"])
+        for filename in ("test_predictions.csv", "probabilities.npy"):
+            require(len({sha256(root / path / filename) for path in sources}) == 1, dataset)
+    summary = index(root, SAM, ["dataset"], {(d,) for d in datasets | {"Mean"}})
     for (d,), row in summary.items():
         require(float(row["fic_epsilon"]) == 2 and float(row["sam_rho"]) == 0.05, d)
         group = sorted(datasets) if d == "Mean" else [d]
@@ -176,12 +207,12 @@ def verify(root=ARCHIVE):
             d,
         )
 
-    sharp = read_json(root / "analysis/fictsc-sharpness-reduction.json")
-    landscape = read_json(root / "analysis/fictsc-hw-loss-landscape.json")
-    estimates = index(root, "sharpness.csv", ["dataset"], {(d,) for d in datasets})
+    sharp = read_json(root / "sharpness/sharpness.json")
+    landscape = read_json(root / "landscape/landscape.json")
+    estimates = index(root, SHARPNESS, ["dataset"], {(d,) for d in datasets})
     require(landscape["fic_epsilon"] == sharp["evaluation"]["fic_epsilon"] == 2, "FIC threshold")
     require(landscape["dataset"] == "Handwriting" and landscape["member"] == 0, "Loss grid")
-    for code, d, _ in DATASETS:
+    for code, d in DATASETS.items():
         pair = sharp["datasets"][code]
         require(isclose(float(estimates[d,]["relative_reduction"]), pair["reduction"]), d)
         for name in ("baseline", "fic"):
@@ -190,7 +221,8 @@ def verify(root=ARCHIVE):
             require(
                 len(members) == 5
                 and all(
-                    m["checkpoint_epoch"] == 1500 and (root / m["checkpoint"]).is_file() for m in members
+                    m["checkpoint_epoch"] == 1500 and (root / m["checkpoint"]).is_file()
+                    for m in members
                 ),
                 d,
             )

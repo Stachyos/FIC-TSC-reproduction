@@ -1,23 +1,19 @@
 """Plan missing work without changing existing weights or choosing by TEST score."""
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import subprocess
 import sys
+from dataclasses import dataclass
 
 from . import reports
 from .layout import (
-    CONFIGS,
     DATASETS,
     EPSILONS,
     MODELS,
     REPO,
-    ROOT,
     condition_root,
     main_runs,
     pair_root,
     read_json,
-    sam_root,
     timing_root,
 )
 
@@ -31,7 +27,7 @@ class Job:
     command: tuple = ()
 
 
-def ensemble(stage, dataset, root, epsilon, config="fic_uni8", *, sam=False):
+def ensemble(stage, dataset, root, epsilon, *, sam=False):
     label = "SAM" if sam else ("baseline" if epsilon is None else f"eps{epsilon}")
     plan_file = root / "run_plan.json"
     if plan_file.exists():
@@ -67,7 +63,8 @@ def ensemble(stage, dataset, root, epsilon, config="fic_uni8", *, sam=False):
             "main.py",
             "run",
             "--config",
-            f"configs/{config}.json",
+            "configs/study.json",
+            "--single-run",
             "--datasets",
             dataset,
             *flags,
@@ -79,24 +76,24 @@ def ensemble(stage, dataset, root, epsilon, config="fic_uni8", *, sam=False):
 
 
 def jobs(tslib_python=None):
-    for group, dataset in main_runs():
-        yield ensemble("main", dataset, ROOT / group, 2, group)
-    for code, dataset, sweep in DATASETS:
+    main = main_runs()
+    for dataset in main:
+        yield ensemble("main", dataset, condition_root(dataset, 2), 2)
+    for dataset in DATASETS.values():
         for epsilon in (None, *EPSILONS):
-            folder = condition_root(dataset, sweep, epsilon)
-            if folder.parent == ROOT and folder.name in CONFIGS:
-                continue  # The main study already covers this condition.
-            yield ensemble("ablation", dataset, folder, epsilon)
-        yield ensemble("sam", dataset, sam_root(code), None, sam=True)
+            if epsilon == 2 and dataset in main:
+                continue
+            yield ensemble("ablation", dataset, condition_root(dataset, epsilon), epsilon)
+        yield ensemble("sam", dataset, condition_root(dataset, sam=True), None, sam=True)
 
     if not tslib_python:
         venv = REPO / ".local" / "tslib-env"
         binary = venv / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
         tslib_python = str(binary) if binary.is_file() else sys.executable
     for model in MODELS:
-        for code, dataset, _ in DATASETS:
-            if pair_root(code, model):
-                reports.pair_row(code, dataset, model)
+        for dataset in DATASETS.values():
+            if (pair_root(dataset, model) / "comparison.csv").is_file():
+                reports.pair_row(dataset, model)
                 yield Job("backbones", dataset, model)
             else:
                 yield Job(
@@ -105,7 +102,8 @@ def jobs(tslib_python=None):
                     model,
                     (
                         tslib_python,
-                        "timesnet-patchtst/run_pair.py",
+                        "-m",
+                        "experiments.backbones.run_pair",
                         "--model",
                         model,
                         "--dataset",
@@ -117,29 +115,29 @@ def jobs(tslib_python=None):
                     ),
                 )
 
-    today = datetime.now(timezone.utc).strftime("%Y%m%d")
-    for code, dataset, sweep in DATASETS:
-        fic = timing_root(code, "fic")
-        date = fic.name.rsplit("_", 1)[1] if fic else today
+    for dataset in DATASETS.values():
         for method in ("fic", "sam"):
-            if timing_root(code, method):
-                reports.timing_row(code, dataset, sweep, method)
+            if (timing_root(dataset, method) / "result.json").is_file():
+                reports.timing_row(dataset, method)
                 yield Job("timing", dataset, method)
             else:
-                source = sam_root(code) if method == "sam" else condition_root(dataset, sweep, 2)
+                source = (
+                    condition_root(dataset, 2)
+                    if method == "fic"
+                    else condition_root(dataset, sam=True)
+                )
                 yield Job(
                     "timing",
                     dataset,
                     method,
                     (
                         sys.executable,
-                        "benchmark_sam_fic.py",
+                        "-m",
+                        "experiments.timing",
                         "--method",
                         method,
                         "--dataset",
                         dataset,
-                        "--run-date",
-                        date,
                         "--reuse-training",
                         str(source),
                     ),
@@ -153,7 +151,17 @@ def figures():
         plot.main()
 
 
-def execute(action, tslib_python=None):
+def execute(action, tslib_python=None, destination=None):
+    if action == "export":
+        from .records import export
+        from .verify import verify
+
+        if destination is None:
+            raise ValueError("Use --destination with a new directory for study export")
+        export(destination.resolve())
+        return verify(destination.resolve())
+    if destination is not None:
+        raise ValueError("--destination is only valid for study export")
     if action == "verify":
         from .verify import verify
 

@@ -7,19 +7,20 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
-
-from ..layout import DATASETS, EPSILONS, FIGURES
+from ..layout import DATASETS, EPSILONS, RESULTS
 from ..reports import ablation_rows
 
-OUTPUT = FIGURES / "fictsc-epsilon-ablation"
+OUTPUT = RESULTS / "ablation/ablation"
 COLORS = ("#253C64", "#4879A4", "#459A91", "#A3C8B1")
 
 
 def main():
     rows = ablation_rows()
     gains = {
-        short: [row["gain_pp"] for row in rows if row["dataset"] == name and row["epsilon"] is not None]
-        for short, name, _ in DATASETS
+        short: [
+            row["gain_pp"] for row in rows if row["dataset"] == name and row["epsilon"] is not None
+        ]
+        for short, name in DATASETS.items()
     }
     print(json.dumps(gains, indent=2))
     plt.rcParams.update(

@@ -1,7 +1,7 @@
 """Exercise the project plan without training or requiring saved results."""
 
-from collections import Counter
 import json
+from collections import Counter
 
 import pytest
 
@@ -11,10 +11,9 @@ from tsbench import cli
 
 @pytest.fixture
 def empty_study(tmp_path, monkeypatch):
-    for module in (layout, study, reports):
-        monkeypatch.setattr(module, "ROOT", tmp_path / "final_epoch")
     monkeypatch.setattr(layout, "RESULTS", tmp_path)
-    return tmp_path / "final_epoch"
+    monkeypatch.setattr(reports, "RESULTS", tmp_path)
+    return tmp_path
 
 
 def test_empty_plan_is_deduplicated_and_fixed(empty_study):
@@ -44,7 +43,7 @@ def test_empty_plan_is_deduplicated_and_fixed(empty_study):
             key = job.dataset, cfg.fic_epsilon, cfg.sam_rho
             assert key not in seen
             seen.add(key)
-    for _, name, _ in layout.DATASETS:
+    for name in layout.DATASETS.values():
         assert all((name, eps, None) in seen for eps in (None, 2, 4, 10, 20))
 
 
@@ -52,11 +51,10 @@ def test_plan_and_status_cannot_launch_jobs(empty_study, monkeypatch):
     monkeypatch.setattr(study.subprocess, "run", lambda *a, **kw: pytest.fail("started training"))
     for action in ("plan", "status"):
         assert cli.main(["study", action]) == 0
-    assert not empty_study.exists()
+    assert not list(empty_study.iterdir())
 
 
 def test_trained_plan_gets_evaluation_only(empty_study):
-    empty_study.mkdir()
     (empty_study / "run_plan.json").write_text(
         json.dumps({"runs": {"Heartbeat/seed_0": {"state": "trained"}}})
     )
@@ -64,37 +62,39 @@ def test_trained_plan_gets_evaluation_only(empty_study):
     assert job.command[2] == "test"
 
 
-def test_ambiguous_pair_is_never_selected_by_score(empty_study):
+def test_runs_have_stable_paths_by_experiment(empty_study):
+    assert (
+        layout.pair_root("Heartbeat", "TimesNet")
+        == empty_study / "backbones/runs/TimesNet/Heartbeat"
+    )
+    assert layout.timing_root("Heartbeat", "fic") == empty_study / "sam/runs/Heartbeat/fic/timing"
+    assert layout.condition_root("Heartbeat", sam=True) == empty_study / "sam/runs/Heartbeat/sam"
+    assert layout.condition_root("Heartbeat", 4) == empty_study / "ablation/runs/Heartbeat/eps4"
+    assert layout.condition_root("Heartbeat", 2) == empty_study / "main/runs/Heartbeat"
+    assert layout.condition_root("Handwriting", 2) == empty_study / "ablation/runs/Handwriting/eps2"
+
+
+def test_unrelated_pairs_are_never_selected_by_score(empty_study):
     for name in ("one", "two"):
-        pair = empty_study.parent / "tslib" / f"hb_timesnet_e2_s0_final-epoch_{name}"
+        pair = layout.pair_root("Heartbeat", "TimesNet") / name
         pair.mkdir(parents=True)
         (pair / "comparison.csv").touch()
-    with pytest.raises(ValueError, match="Multiple results"):
-        layout.pair_root("HB", "TimesNet")
-
-
-def test_archived_and_other_threshold_timings_are_excluded(empty_study):
-    for eps in (4, 10):
-        run = empty_study / f"hb_ours_eps{eps}_local_20261213"
-        run.mkdir(parents=True)
-        (run / "result.json").touch()
-    assert layout.timing_root("HB", "fic") is None
+    job = next(j for j in study.jobs() if j.stage == "backbones" and j.dataset == "Heartbeat")
+    assert job.command
 
 
 def test_timing_subdirectories_never_supply_training_runs(empty_study):
-    for method in ("ours", "sam_vs"):
-        folder = empty_study / f"hb_{method}_eps4_local_20261213" / "training"
-        folder.mkdir(parents=True)
-        (folder / "run_plan.json").touch()
-    assert layout.sam_root("HB") == empty_study / "sam" / "hb"
-    assert layout.condition_root("Heartbeat", "heartbeat_figure5", 4) == (
-        empty_study / "heartbeat_figure5" / "eps4"
-    )
+    folder = layout.timing_root("Heartbeat", "sam") / "training"
+    folder.mkdir(parents=True)
+    (folder / "run_plan.json").touch()
+    root = layout.condition_root("Heartbeat", sam=True)
+    job = study.ensemble("sam", "Heartbeat", root, None, sam=True)
+    assert job.command[2] == "run"
+    assert str(root) in job.command and str(folder) not in job.command
 
 
 def test_wrong_checkpoint_rule_is_rejected(empty_study):
-    folder = empty_study / "old"
-    folder.mkdir(parents=True)
+    folder = empty_study
     (empty_study / "run_plan.json").write_text(
         json.dumps({"runs": {"Heartbeat/seed_0": {"state": "complete", "output_dir": str(folder)}}})
     )
@@ -113,3 +113,21 @@ def test_wrong_checkpoint_rule_is_rejected(empty_study):
     )
     with pytest.raises(ValueError, match="checkpoint_metric"):
         layout.checked_run(empty_study, "Heartbeat", 2)
+
+
+def test_single_run_plan_cannot_be_reused_for_another_dataset(tmp_path):
+    from tsbench.progress import prepare_plan, planned_folder
+
+    settings = dict(epochs=1500, ensemble_size=5, single_run=True)
+    with pytest.raises(ValueError, match="exactly one dataset"):
+        prepare_plan(tmp_path, ["CBF", "Heartbeat"], [0], settings)
+    plan = prepare_plan(tmp_path, ["CBF"], [0], settings)
+    assert planned_folder(tmp_path, tmp_path, "fic_tsc", "CBF", 0, plan) == tmp_path
+    assert planned_folder(tmp_path, tmp_path.parent, "fic_tsc", "CBF", 0, plan) is None
+    with pytest.raises(ValueError, match="different experiment plan"):
+        prepare_plan(tmp_path, ["Heartbeat"], [0], settings)
+
+
+def test_export_requires_new_destination(tmp_path):
+    with pytest.raises(FileExistsError, match="new export directory"):
+        cli.main(["study", "export", "--destination", str(tmp_path)])

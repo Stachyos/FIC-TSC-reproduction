@@ -39,7 +39,9 @@ def resolve_training_options(model, archive, options):
     if not isinstance(cfg["fic_enabled"], bool):
         raise ValueError("fic_enabled must be true or false")
     cfg["fic_epsilon"] = (
-        (2.0 if cfg.get("fic_epsilon") is None else cfg["fic_epsilon"]) if cfg["fic_enabled"] else None
+        (2.0 if cfg.get("fic_epsilon") is None else cfg["fic_epsilon"])
+        if cfg["fic_enabled"]
+        else None
     )
     if cfg["fic_epsilon"] is not None and cfg["fic_epsilon"] <= 0:
         raise ValueError("fic-epsilon must be positive")

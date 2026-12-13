@@ -1,0 +1,60 @@
+{
+  "epochs": 1500,
+  "batch_size": 64,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "ablation/runs/UWaveGestureLibrary/eps2",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 64,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "UWaveGestureLibrary",
+  "archive": "UEA",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      120,
+      3,
+      315
+    ],
+    "test_shape": [
+      320,
+      3,
+      315
+    ],
+    "classes": [
+      "1.0",
+      "2.0",
+      "3.0",
+      "4.0",
+      "5.0",
+      "6.0",
+      "7.0",
+      "8.0"
+    ],
+    "zip_sha256": "c6a771794bb14a815e204307b7d7e85d7a8291ddb16626cb9460aa5a75b6e042",
+    "train_sha256": "9b82b0c371b88855d6954d74525a94ba8be7501f56b8be8878f6d9ca01723fb0",
+    "test_sha256": "bd4f8d7d4bd04bc8914195d217b9728c65a50f638029c7e2f5c3aacf04c2a981"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

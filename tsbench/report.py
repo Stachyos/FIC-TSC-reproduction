@@ -1,9 +1,11 @@
 """Aggregate repeats first, then average complete datasets equally."""
-from pathlib import Path
+
 import json
+from pathlib import Path
 
 import pandas as pd
-from .progress import _plan_model
+
+from .progress import _plan_model, planned_folder
 
 METRICS = ["accuracy", "balanced_accuracy", "f1_macro", "precision_macro", "recall_macro"]
 KEYS = ["model", "archive", "profile", "protocol_id", "dataset"]
@@ -40,14 +42,16 @@ def _planned_records(root, plan, profile):
                     raise ValueError("run identity does not match its plan entry")
                 if not run.get("output_dir"):
                     raise ValueError("completed run has no output_dir")
-                directory = Path(run["output_dir"]).resolve()
-                relative = directory.relative_to(root.resolve())
-                if (len(relative.parts) != 4 or relative.parts[:3] !=
-                        (model, dataset, f"seed_{seed}")):
+                directory = planned_folder(root, run["output_dir"], model, dataset, seed, plan)
+                if directory is None:
                     raise ValueError("output_dir is not this planned dataset/repeat")
                 path = directory / "metrics.json"
                 row = json.loads(path.read_text(encoding="utf-8"))
-                if row.get("dataset") != dataset or row.get("seed") != seed or row.get("model") != model:
+                if (
+                    row.get("dataset") != dataset
+                    or row.get("seed") != seed
+                    or row.get("model") != model
+                ):
                     raise ValueError("metrics do not match the planned dataset/repeat/model")
                 if row.get("archive") != _dataset_archive(dataset):
                     raise ValueError("metrics archive does not match the planned dataset")
@@ -84,20 +88,36 @@ def _planned_records(root, plan, profile):
         elif "interrupted" in states:
             status = "interrupted"
         elif "trained" in states:
-            status = "trained" if all(state in {"trained", "complete"} for state in states) else "partially_trained"
+            status = (
+                "trained"
+                if all(state in {"trained", "complete"} for state in states)
+                else "partially_trained"
+            )
         elif "profile_mismatch" in states:
             status = "profile_mismatch"
         else:
             status = "pending"
-        row = dict(model=model, dataset=dataset, archive=_dataset_archive(dataset), profile=plan_profile,
-                   expected_runs=len(expected_seeds), completed_runs=len(valid),
-                   complete=complete, status=status,
-                   protocol_id=next(iter(protocols)) if len(protocols) == 1 else None,
-                   missing_seeds=" ".join(str(seed) for seed in expected_seeds
-                                          if seed not in {record["seed"] for record in valid}),
-                   error="; ".join(errors))
+        row = dict(
+            model=model,
+            dataset=dataset,
+            archive=_dataset_archive(dataset),
+            profile=plan_profile,
+            expected_runs=len(expected_seeds),
+            completed_runs=len(valid),
+            complete=complete,
+            status=status,
+            protocol_id=next(iter(protocols)) if len(protocols) == 1 else None,
+            missing_seeds=" ".join(
+                str(seed)
+                for seed in expected_seeds
+                if seed not in {record["seed"] for record in valid}
+            ),
+            error="; ".join(errors),
+        )
         for metric in METRICS:
-            row[f"{metric}_mean"] = sum(record[metric] for record in valid) / len(valid) if valid else None
+            row[f"{metric}_mean"] = (
+                sum(record[metric] for record in valid) / len(valid) if valid else None
+            )
         coverage.append(row)
     return records, pd.DataFrame(coverage)
 
@@ -121,10 +141,16 @@ def _plan_summary(grouped, coverage, plan):
         for archive, expected in archive_counts.items():
             selected = complete[(complete.archive == archive) & (complete.protocol_id == protocol)]
             count = len(selected)
-            row = dict(model=model, archive=archive,
-                       profile=plan.get("training", {}).get("profile", "benchmark"),
-                       protocol_id=protocol, n_datasets=count, expected_datasets=int(expected),
-                       complete=count == expected, status="complete" if count == expected else "partial")
+            row = dict(
+                model=model,
+                archive=archive,
+                profile=plan.get("training", {}).get("profile", "benchmark"),
+                protocol_id=protocol,
+                n_datasets=count,
+                expected_datasets=int(expected),
+                complete=count == expected,
+                status="complete" if count == expected else "partial",
+            )
             row.update({column: selected[column].mean() for column in columns})
             records.append(row)
     return pd.DataFrame(records)
@@ -151,19 +177,27 @@ def make_report(root, profile="benchmark"):
         frame, grouped = _aggregate(records)
     else:
         frame = pd.DataFrame(columns=KEYS + ["seed"] + METRICS)
-        grouped = pd.DataFrame(columns=KEYS + [f"{metric}_{stat}" for metric in METRICS
-                                               for stat in ("mean", "std", "count")])
+        grouped = pd.DataFrame(
+            columns=KEYS
+            + [f"{metric}_{stat}" for metric in METRICS for stat in ("mean", "std", "count")]
+        )
     frame.to_csv(root / f"runs_{profile}.csv", index=False)
     if plan is not None:
-        availability = coverage[["model", "dataset", "protocol_id", "expected_runs", "completed_runs", "complete"]]
+        availability = coverage[
+            ["model", "dataset", "protocol_id", "expected_runs", "completed_runs", "complete"]
+        ]
         grouped = grouped.merge(availability, on=["model", "dataset", "protocol_id"], how="left")
         grouped["complete"] = grouped["complete"].eq(True)
         summary = _plan_summary(grouped, coverage, plan)
         summary.to_csv(root / f"summary_{profile}.csv", index=False)
-        print(f"Planned datasets complete: {int(coverage['complete'].sum())}/{len(coverage)}; "
-              f"completed dataset/repeat runs: {int(coverage['completed_runs'].sum())}/{int(coverage['expected_runs'].sum())}")
+        print(
+            f"Planned datasets complete: {int(coverage['complete'].sum())}/{len(coverage)}; "
+            f"completed dataset/repeat runs: {int(coverage['completed_runs'].sum())}/{int(coverage['expected_runs'].sum())}"
+        )
         print(summary.to_string(index=False))
-        print("Partial archive averages include only datasets with all requested repeats complete. See coverage CSV for pending/failed datasets.")
+        print(
+            "Partial archive averages include only datasets with all requested repeats complete. See coverage CSV for pending/failed datasets."
+        )
     else:
         columns = [metric + "_mean" for metric in METRICS]
         summary = grouped.groupby(KEYS[:-1], dropna=False)[columns].mean()

@@ -1,8 +1,8 @@
-"""Project entry point. See README.md for setup and experiment commands."""
+"""Command-line entry point for the FIC-TSC study."""
+
+import sys
+
 from tsbench.cli import main
 
-if __name__ == '__main__':
-    import sys
-    if len(sys.argv)==1:
-        raise SystemExit(main(['--help']))
-    raise SystemExit(main())
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:] or ["--help"]))

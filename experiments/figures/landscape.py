@@ -6,14 +6,14 @@ import numpy as np
 import torch
 from torch import nn
 
-from .sharpness import PREPROCESSING, load_training_data, open_run
-from ..layout import DATASETS, FIGURES, REPO, condition_root
 from tsbench.models import build_torch_model
 from tsbench.runner import environment, save_json
 from tsbench.training import _load_local_checkpoint
 
+from ..layout import DATASETS, REPO, RESULTS, condition_root
+from .sharpness import PREPROCESSING, load_training_data, open_run
 
-OUTPUT = FIGURES / "fictsc-hw-loss-landscape"
+OUTPUT = RESULTS / "landscape/landscape"
 GRID = np.linspace(-0.5, 0.5, 21)
 BATCH_SIZE = 50
 DIRECTION_SEED = 2026
@@ -31,9 +31,13 @@ def filter_directions(model):
         directions = []
         for _ in range(2):
             # Resetting the generator per model shares the unscaled draws for corresponding filters.
-            noise = torch.randn(center.shape, generator=generator, dtype=center.dtype).to(center.device)
+            noise = torch.randn(center.shape, generator=generator, dtype=center.dtype).to(
+                center.device
+            )
             noise = noise.flatten(1)
-            directions.append((noise * (norms / noise.norm(dim=1, keepdim=True))).reshape_as(center))
+            directions.append(
+                (noise * (norms / noise.norm(dim=1, keepdim=True))).reshape_as(center)
+            )
         perturbations.append((layer.weight, center, *directions))
     return perturbations
 
@@ -71,7 +75,8 @@ def loss_surface(label, run, batches, sample_count, device):
         if (row + 1) % 5 == 0 or row + 1 == len(GRID):
             torch.cuda.synchronize(device)
             print(
-                f"{label}: {row + 1}/{len(GRID)} rows ({time.perf_counter() - started:.1f}s)", flush=True
+                f"{label}: {row + 1}/{len(GRID)} rows ({time.perf_counter() - started:.1f}s)",
+                flush=True,
             )
 
     surface = losses.cpu().numpy()
@@ -140,18 +145,21 @@ def main():
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.conv.fp32_precision = "ieee"
     torch.backends.cuda.matmul.fp32_precision = "ieee"
-    _, dataset, sweep = DATASETS[0]
-    baseline_run = open_run(condition_root(dataset, sweep, None), dataset, None)
-    fic_run = open_run(condition_root(dataset, sweep, 2), dataset, 2)
+    dataset = DATASETS["HW"]
+    baseline_run = open_run(condition_root(dataset, None), dataset, None)
+    fic_run = open_run(condition_root(dataset, 2), dataset, 2)
     baseline_folder, baseline_record, baseline_config = baseline_run
     for key in ("checkpoint_metric", "epochs", "seed", "ensemble_size"):
         if baseline_config[key] != fic_run[2][key]:
             raise ValueError(f"Baseline and FIC differ in {key}")
     if any(
-        baseline_record["file_sha256"][name] != fic_run[1]["file_sha256"][name] for name in PREPROCESSING
+        baseline_record["file_sha256"][name] != fic_run[1]["file_sha256"][name]
+        for name in PREPROCESSING
     ):
         raise ValueError("Baseline and FIC must use the same data splits and normalizer")
-    features, labels = load_training_data(dataset, baseline_folder, baseline_record, baseline_config)
+    features, labels = load_training_data(
+        dataset, baseline_folder, baseline_record, baseline_config
+    )
     batches = list(zip(features.to(device).split(BATCH_SIZE), labels.to(device).split(BATCH_SIZE)))
     baseline_result = loss_surface("Baseline", baseline_run, batches, len(labels), device)
     fic_result = loss_surface("FIC", fic_run, batches, len(labels), device)

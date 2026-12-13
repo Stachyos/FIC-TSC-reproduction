@@ -5,6 +5,7 @@ loss. Its L1 norm is the global squared L2 gradient norm. After one backward
 pass, scale the entire gradient by sqrt(epsilon / squared_norm) when the bound
 is reached. This is neither a per-example Fisher estimate nor an extra loss.
 """
+
 import math
 
 import torch
@@ -15,7 +16,7 @@ def _squared_norm(gradients):
     # merely while computing its squared norm. All standard models use one device.
     parts = [gradient.detach().to(torch.float64).square().sum() for gradient in gradients]
     if any(part.device != parts[0].device for part in parts):
-        raise ValueError('FIC requires all gradients on the same device')
+        raise ValueError("FIC requires all gradients on the same device")
     return float(torch.stack(parts).sum().item())
 
 
@@ -29,20 +30,28 @@ def apply_fisher_constraint(parameters, epsilon=2.0):
     """
     epsilon = float(epsilon)
     if not math.isfinite(epsilon) or epsilon <= 0:
-        raise ValueError('FIC epsilon must be finite and positive')
-    gradients = [parameter.grad for parameter in parameters
-                 if parameter.requires_grad and parameter.grad is not None]
+        raise ValueError("FIC epsilon must be finite and positive")
+    gradients = [
+        parameter.grad
+        for parameter in parameters
+        if parameter.requires_grad and parameter.grad is not None
+    ]
     if any(gradient.is_sparse or gradient.is_complex() for gradient in gradients):
-        raise ValueError('FIC requires dense real-valued gradients')
+        raise ValueError("FIC requires dense real-valued gradients")
     before = _squared_norm(gradients) if gradients else 0.0
     if not math.isfinite(before):
-        raise FloatingPointError('Non-finite global gradient norm in FIC')
+        raise FloatingPointError("Non-finite global gradient norm in FIC")
     clipped = before >= epsilon
     scale = math.sqrt(epsilon / before) if clipped else 1.0
     if clipped:
         for gradient in gradients:
             gradient.mul_(scale)
     after = _squared_norm(gradients) if clipped else before
-    return dict(squared_norm_before=before, squared_norm_after=after,
-                norm_before=math.sqrt(before), norm_after=math.sqrt(after),
-                scale=scale, clipped=clipped)
+    return dict(
+        squared_norm_before=before,
+        squared_norm_after=after,
+        norm_before=math.sqrt(before),
+        norm_after=math.sqrt(after),
+        scale=scale,
+        clipped=clipped,
+    )

@@ -1,0 +1,119 @@
+{
+  "accuracy": 1.0,
+  "balanced_accuracy": 1.0,
+  "f1_macro": 1.0,
+  "precision_macro": 1.0,
+  "recall_macro": 1.0,
+  "confusion_matrix": [
+    [
+      24,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      29,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      28,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      19
+    ]
+  ],
+  "model": "fic_tsc",
+  "dataset": "Trace",
+  "archive": "UCR",
+  "seed": 0,
+  "profile": "benchmark",
+  "signature": "final-1902348d5b56",
+  "protocol_id": "final-b28f00ef8e45",
+  "protocol_variant": "uni",
+  "n_train": 100,
+  "n_fit": 100,
+  "n_val": 0,
+  "n_test": 100,
+  "n_channels": 1,
+  "seq_len": 275,
+  "n_classes": 4,
+  "ensemble_size": 5,
+  "physical_batch_size": 16,
+  "requested_batch_size": 16,
+  "batch_size_policy": "fic_uni_by_archive",
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "fic_epsilon": 2.0,
+  "checkpoint_metric": "final_epoch",
+  "scheduler": "none",
+  "auto_batch": false,
+  "training_wall_seconds": 579.1860761000025,
+  "training": [
+    {
+      "seed": 0,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 5.316728311299812e-07,
+      "final_val_loss": null,
+      "training_seconds": 115.59987170000022,
+      "source_sha256": "3827398b3b12084f8fca906803da9b8e0fc348958276420573d2475a52783538"
+    },
+    {
+      "seed": 1,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 4.768371226759882e-09,
+      "final_val_loss": null,
+      "training_seconds": 116.33802490000016,
+      "source_sha256": "f52e3da4ffa05cf173bd86193d86a86936dc5984493127564fb48f4e9e5e0148"
+    },
+    {
+      "seed": 2,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.005200867850653594,
+      "final_val_loss": null,
+      "training_seconds": 115.71394839999994,
+      "source_sha256": "9b3aa1bd5084f34169f7fc29ecf38a67e39d0777722896e94114051e096063c2"
+    },
+    {
+      "seed": 3,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.0,
+      "final_val_loss": null,
+      "training_seconds": 115.64975250000134,
+      "source_sha256": "05cbcd4cfcd3ffadd9ac410ca3982af23fed721451eff24569a3ed384e846aea"
+    },
+    {
+      "seed": 4,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 5.781640749091821e-07,
+      "final_val_loss": null,
+      "training_seconds": 115.88447860000088,
+      "source_sha256": "40ad67eb572f852657a05cb5177a0d9567facbe6109210c72f2c5693ea09e5e5"
+    }
+  ],
+  "output_dir": "main/runs/Trace",
+  "prediction_seconds": 0.2967743999979575,
+  "evaluation_device": "cuda",
+  "evaluation_batch_size": 16,
+  "evaluation_code_revision": "4fbf556956a7667b",
+  "test_source": "saved_final_checkpoints",
+  "source_training_sha256": "936633b4c88aad3d92aa74613a651f65580a1875e27ade3d1e4209ad32004de7"
+}
