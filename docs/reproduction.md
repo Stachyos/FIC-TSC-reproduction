@@ -4,6 +4,14 @@
 
 ## Full study
 
+The repository includes the complete [training outputs](../results/README.md) and [portable snapshot](../reports/README.md). Run `python main.py study verify` and `python main.py study status` to inspect them offline. For a fresh run, use a separate checkout and move its existing `results/` folder outside the checkout first. The runner reuses completed tasks and checks saved protocols. Individual experiments can use a separate `--output-dir`.
+
+Training downloads the requested datasets automatically. To reevaluate a saved run or compute diagnostics without training, download the required datasets first.
+
+```bash
+python main.py download --datasets Handwriting Heartbeat JapaneseVowels UWaveGestureLibrary
+```
+
 Use Python 3.11 or later. Install the [CUDA build of PyTorch](https://pytorch.org/get-started/locally/) that matches your machine for timing and gradient diagnostics. Install the optional [backbone dependencies](backbones.md) before starting a full run. The study uses the interpreter in `.local/tslib-env` if present. Override it with `study run --tslib-python PATH`.
 
 Run the following from the project root. The plan and status commands only inspect local files.

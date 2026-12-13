@@ -27,7 +27,7 @@ python main.py study verify
 python main.py study status
 ```
 
-`verify` checks the published results offline. `status` inspects locally trained models, so a fresh clone shows pending work even when the published results pass verification.
+`verify` checks the published snapshot offline. `status` inspects the included training records. A full clone should show 62 completed tasks. Neither command needs downloaded datasets, CUDA or the optional backbone checkouts.
 
 For a small training run, use `python main.py smoke --datasets CBF`. See the [full workflow](docs/reproduction.md) before launching the complete study.
 
@@ -39,8 +39,9 @@ For a small training run, use `python main.py smoke --datasets CBF`. See the [fu
 | [tsbench](tsbench/) | Models, data loading, FIC, SAM, training and evaluation |
 | [experiments](experiments/) | Study plan, paired comparisons, diagnostics and reporting |
 | [reports](reports/) | Portable measurements, plots and predictions by experiment |
+| [results](results/) | Full training records, weights, optimizer snapshots, predictions and logs |
 | [tests](tests/) | Offline tests, run with `python -m pytest -q` |
 
-Local data, training files and optional dependencies stay in `data/`, `results/` and `.local/` respectively.
+Datasets are downloaded to `data/` on demand. Only fresh TimesNet and PatchTST training requires the [optional setup](docs/backbones.md) in `.local/`. To train independently, follow the [reproduction guide](docs/reproduction.md).
 
 [GPL-3.0](LICENSE) · [Source attribution](licenses/SOURCE.json) · [InceptionTime](https://github.com/hfawaz/InceptionTime)

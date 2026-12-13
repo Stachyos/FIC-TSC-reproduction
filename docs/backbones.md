@@ -13,14 +13,11 @@ machine.
 
 ```sh
 python -m pip install -r experiments/backbones/requirements.txt
-git clone --no-checkout https://github.com/thuml/Time-Series-Library.git .local/timesnet-patchtst-tslib
-git -C .local/timesnet-patchtst-tslib checkout --detach 4c2fae5cf876be2da36f1ae3288877ad169662c2
-git -C .local/timesnet-patchtst-tslib apply ../../experiments/backbones/tslib-fic.patch
-git clone --no-checkout https://github.com/thuml/Time-Series-Library.git .local/patchtst-tslib
-git -C .local/patchtst-tslib checkout --detach 4e938a1767106324dd753b2a44832bf870a0252e
-git -C .local/patchtst-tslib apply ../../experiments/backbones/patchtst-fic.patch
+python -m experiments.backbones.setup
 python main.py download --datasets Handwriting Heartbeat JapaneseVowels UWaveGestureLibrary
 ```
+
+The setup command uses Git to fetch the [pinned revisions](../experiments/backbones/run_pair.py) and apply the matching patches. It checks existing installations before reusing them. Use the same Python environment for installation and training.
 
 The [Time-Series-Library](https://github.com/thuml/Time-Series-Library) checkout
 supplies the models, UEA loader and classification loop under its MIT license.
