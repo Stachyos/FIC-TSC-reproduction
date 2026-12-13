@@ -1,0 +1,115 @@
+"""SAM Algorithm 1: global perturbation, second gradient and restored weights."""
+from copy import deepcopy
+
+import numpy as np
+import pytest
+import torch
+from torch import nn
+
+from tsbench import cli, training
+from tsbench.sam import sam_second_backward
+
+
+class Quadratic(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.a = nn.Parameter(torch.tensor(3.))
+        self.b = nn.Parameter(torch.tensor(4.))
+        self.inputs = []
+
+    def forward(self, x):
+        self.inputs.append(x)
+        return torch.stack([self.a.expand(len(x)), self.b.expand(len(x))], dim=1)
+
+
+def quadratic_loss(prediction, target):
+    return .5 * (prediction - target).square().sum(1).mean()
+
+
+@pytest.mark.parametrize('rho', [0., 1.])
+def test_algorithm_one_global_norm_second_gradient_and_one_base_update(rho):
+    model = Quadratic()
+    optimizer = torch.optim.SGD(model.parameters(), lr=.1, weight_decay=.2)
+    X, y = torch.zeros(2, 1), torch.zeros(2, 2)
+    quadratic_loss(model(X), y).backward()
+    sam_second_backward(model, optimizer, X, y, quadratic_loss, rho)
+    # ||(3,4)||=5. Both parameter tensors share this one perturbation radius.
+    gradients = [3. + rho * 3. / 5., 4. + rho * 4. / 5.]
+    assert model.a.item() == 3. and model.b.item() == 4.
+    assert [model.a.grad.item(), model.b.grad.item()] == pytest.approx(gradients)
+    assert len(model.inputs) == 2 and all(value is X for value in model.inputs)
+    optimizer.step()
+    assert model.a.item() == pytest.approx(3. - .1 * (gradients[0] + .2 * 3.))
+    assert model.b.item() == pytest.approx(4. - .1 * (gradients[1] + .2 * 4.))
+
+
+def test_bn_keeps_exactly_first_pass_state_like_official_implementation():
+    torch.manual_seed(0)
+    model = nn.Sequential(nn.Linear(2, 3), nn.BatchNorm1d(3), nn.Linear(3, 2))
+    X, y = torch.tensor([[1., 2.], [3., 1.], [-2., 4.], [2., -1.]]), torch.tensor([0, 1, 0, 1])
+    optimizer = torch.optim.SGD(model.parameters(), lr=.1)
+    criterion = nn.CrossEntropyLoss()
+    criterion(model(X), y).backward()
+    first_buffers = {name: value.clone() for name, value in model.named_buffers()}
+    sam_second_backward(model, optimizer, X, y, criterion, .1)
+    assert all(torch.equal(first_buffers[name], value) for name, value in model.named_buffers())
+    assert model[1].num_batches_tracked.item() == 1 and model[1].training
+
+
+def test_failed_second_pass_restores_weights_and_bn_buffers():
+    model = nn.Sequential(nn.BatchNorm1d(2), nn.Linear(2, 2))
+    X, y = torch.tensor([[1., 3.], [2., 5.]]), torch.tensor([0, 1])
+    optimizer = torch.optim.SGD(model.parameters(), lr=.1)
+    nn.CrossEntropyLoss()(model(X), y).backward()
+    before = deepcopy(model.state_dict())
+
+    def broken(prediction, target):
+        raise RuntimeError('second loss failed')
+
+    with pytest.raises(RuntimeError, match='second loss failed'):
+        sam_second_backward(model, optimizer, X, y, broken, .1)
+    assert all(torch.equal(before[name], value) for name, value in model.state_dict().items())
+
+
+def test_training_passes_only_second_gradient_to_adamw(tmp_path, monkeypatch):
+    X = np.array([[[1., 2.]], [[-1., 3.]]], np.float32)
+    y = np.array([0, 1], np.int64)
+    torch.manual_seed(0)
+    model = nn.Sequential(nn.Flatten(), nn.Linear(2, 2))
+    reference = deepcopy(model)
+    parameters = list(reference.parameters())
+    first = torch.autograd.grad(nn.CrossEntropyLoss()(reference(torch.from_numpy(X)), torch.from_numpy(y)), parameters)
+    norm = torch.cat([gradient.flatten() for gradient in first]).norm()
+    with torch.no_grad():
+        for p, gradient in zip(parameters, first):
+            p.add_(.1 * gradient / norm)
+    expected = torch.autograd.grad(nn.CrossEntropyLoss()(reference(torch.from_numpy(X)), torch.from_numpy(y)), parameters)
+    observed = []
+    original = torch.optim.AdamW
+
+    class InspectAdamW(original):
+        def step(self, *args, **kwargs):
+            observed.append([p.grad.clone() for group in self.param_groups for p in group['params']])
+            return super().step(*args, **kwargs)
+
+    monkeypatch.setattr(torch.optim, 'AdamW', InspectAdamW)
+    config = dict(seed=0, epochs=1, batch_size=2, lr=.005, weight_decay=.0001,
+                  patience=0, optimizer='adamw', scheduler='none', fic_epsilon=None, sam_rho=.1)
+    training.fit_torch(model, X, y, X[:0], y[:0], tmp_path, config, 'cpu')
+    assert len(observed) == 1
+    assert all(torch.allclose(actual, wanted, atol=1e-7) for actual, wanted in zip(observed[0], expected))
+
+
+def test_cli_requires_explicit_sam_radius_and_disables_fic(tmp_path, monkeypatch):
+    assert cli.parse_args(['run']).sam_rho is None
+    calls = []
+    from tsbench import data
+    monkeypatch.setattr(data, 'load_dataset', lambda *args, **kwargs: calls.append(args))
+    for flags in (['--sam-rho', '.05'], ['--no-fic', '--sam-rho', '-1'],
+                  ['--no-fic', '--sam-rho', 'nan']):
+        with pytest.raises(ValueError, match='sam-rho'):
+            cli.main(['run', '--output-dir', str(tmp_path), *flags])
+    assert calls == []
+    parsed = cli.parse_args(['run', '--no-fic', '--sam-rho', '.05', '--seeds', '0', '--ensemble-size', '5'])
+    assert parsed.fic_epsilon is None and parsed.sam_rho == .05
+    assert parsed.seeds == [0] and parsed.ensemble_size == 5

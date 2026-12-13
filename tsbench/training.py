@@ -3,6 +3,7 @@ from pathlib import Path
 import csv
 import hashlib
 import json
+import math
 import os
 import random
 import time
@@ -13,6 +14,7 @@ from torch.utils.data import DataLoader,TensorDataset
 from sklearn.model_selection import train_test_split
 from .storage import replace_file
 from .fic import apply_fisher_constraint
+from .sam import sam_second_backward
 
 def seed_everything(seed):
     random.seed(seed)
@@ -224,6 +226,9 @@ def fit_torch(model,X,y,X_val,y_val,out_dir,config,device):
         fic_epsilon=float(fic_epsilon)
         if not np.isfinite(fic_epsilon) or fic_epsilon<=0:
             raise ValueError('FIC epsilon must be finite and positive')
+    sam_rho=config.get('sam_rho')
+    if sam_rho is not None and (not math.isfinite(sam_rho) or sam_rho<0 or fic_epsilon is not None):
+        raise ValueError('SAM requires nonnegative finite rho and FIC disabled')
     criterion=torch.nn.CrossEntropyLoss()
     best=float('inf')
     best_epoch=bad=resume_epoch=0
@@ -279,6 +284,8 @@ def fit_torch(model,X,y,X_val,y_val,out_dir,config,device):
             loss=criterion(logits,yb)
             if not torch.isfinite(loss): raise FloatingPointError('Non-finite training loss')
             loss.backward()
+            if sam_rho is not None:
+                sam_second_backward(model,optimizer,xb,yb,criterion,sam_rho)
             if fic_epsilon is not None:
                 diagnostic=apply_fisher_constraint(model.parameters(),fic_epsilon)
                 fic_steps+=1

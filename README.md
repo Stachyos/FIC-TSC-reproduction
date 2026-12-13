@@ -45,6 +45,30 @@ python main.py run --suite selected8
 
 With unchanged training settings and source code, a later command can add datasets to the same experiment plan. Completed members/runs are reused. `test` only evaluates saved weights; it does not train or refit preprocessing. Its dataset selection must belong to the saved plan.
 
+## SAM and FIC iteration timing
+
+Run FIC first and SAM second from the repository root with CUDA-enabled PyTorch.
+Use the same dataset and run date for both commands.
+
+```bash
+python benchmark_sam_fic.py --dataset Heartbeat --method fic
+python benchmark_sam_fic.py --dataset Heartbeat --method sam
+```
+
+The same commands work for `Handwriting`, `JapaneseVowels`, and
+`UWaveGestureLibrary`. The default FIC bound is 4 for Heartbeat and 10 for the
+other three datasets. SAM uses radius 0.05. Both runs use the official training
+split, TRAIN channel standardization, and five members (seeds 0–4, 1,500 epochs
+each). Use the same explicit `--run-date YYYYMMDD` for both commands if running
+them on different days. Each run requires a fresh output directory.
+
+For each member, the script loads its best checkpoint and times the full AdamW
+update in FP32 on the first 64 training samples already on the GPU. CUDA
+synchronization brackets each update. After 20 warm-up iterations, it measures
+100 iterations and records individual samples and mean seconds per iteration in
+`results/*_local_YYYYMMDD/result.json`. The training wall time is recorded
+separately.
+
 ## Default datasets
 
 | Archive | Dataset |
@@ -91,6 +115,12 @@ optimizer.step()
 Thus `epsilon=2` bounds the global gradient L2 norm by `sqrt(2)`. It is not an L2 clipping threshold of 2, a per-example Fisher estimate, a full Fisher matrix, or an additional regularization loss. Epoch histories include FIC norms and clipping frequency.
 
 ## Reproduction choices
+
+Use `--no-fic --sam-rho RHO` to train with standard L2 SAM
+([Foret et al., Algorithm 1](https://arxiv.org/abs/2010.01412)).
+Each update computes two gradients on the same batch. The first sets the weight
+perturbation. The second updates the restored weights with the base optimizer.
+BatchNorm retains the running statistics from the first pass.
 
 The paper does not fully specify the epoch budget, scheduler, checkpoint selection, preprocessing, seeds or FIC ensemble size. This repository explicitly uses:
 

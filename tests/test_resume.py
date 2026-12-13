@@ -59,11 +59,12 @@ def assert_equal_state(a,b):
         assert torch.equal(a[key],b[key]),key
 
 
-def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path,monkeypatch):
+@pytest.mark.parametrize('sam_rho', [None, .05])
+def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path,monkeypatch,sam_rho):
     reference_dir=tmp_path/'reference'
     resumed_dir=tmp_path/'resumed'
     original_save=training._atomic_torch_save
-    training.fit_torch(fresh_model(),*samples(),reference_dir,config(),'cpu')
+    training.fit_torch(fresh_model(),*samples(),reference_dir,config(sam_rho=sam_rho),'cpu')
 
     class SimulatedInterruption(Exception):
         pass
@@ -75,7 +76,7 @@ def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path,mon
 
     monkeypatch.setattr(training,'_atomic_torch_save',interrupt_after_commit)
     with pytest.raises(SimulatedInterruption):
-        training.fit_torch(fresh_model(),*samples(),resumed_dir,config(),'cpu')
+        training.fit_torch(fresh_model(),*samples(),resumed_dir,config(sam_rho=sam_rho),'cpu')
     partial=read_checkpoint(resumed_dir/'latest.pt')
     assert partial['epoch']==3 and partial['next_epoch']==4
     assert not (resumed_dir/'training_complete.json').exists()
@@ -87,7 +88,7 @@ def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path,mon
     bad_best['model']={key:torch.zeros_like(value) for key,value in bad_best['model'].items()}
     original_save(bad_best,resumed_dir/'best.pt')
     monkeypatch.setattr(training,'_atomic_torch_save',original_save)
-    result=training.fit_torch(fresh_model(seed=999),*samples(),resumed_dir,config(checkpoint_every=2),'cpu')
+    result=training.fit_torch(fresh_model(seed=999),*samples(),resumed_dir,config(checkpoint_every=2,sam_rho=sam_rho),'cpu')
     assert result['resume_from_epoch']==3
     assert result['epochs_trained']==8
     assert result['skipped_completed'] is False

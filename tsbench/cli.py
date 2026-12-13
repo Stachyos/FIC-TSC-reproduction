@@ -37,6 +37,7 @@ def parser():
         r.add_argument('--fic', '--fic-enabled', dest='fic_enabled',
                        action=argparse.BooleanOptionalAction, default=None)
         r.add_argument('--fic-epsilon', type=float, help='Fisher squared-gradient bound; Uni. default 2')
+        r.add_argument('--sam-rho', type=float, help='Standard L2 SAM radius; requires --no-fic')
         r.add_argument('--patience', type=int, default=0, help='Validation early stopping; 0 disables')
         r.add_argument('--val-fraction', type=float,
                        help='0 uses all official TRAIN samples; positive values hold out validation data')
@@ -240,6 +241,8 @@ def main(argv=None):
         raise ValueError('val-fraction must be in [0, 1); checkpoint/log intervals must be positive')
     if args.fic_epsilon is not None and (not math.isfinite(args.fic_epsilon) or args.fic_epsilon <= 0):
         raise ValueError('fic-epsilon must be finite and positive')
+    if args.sam_rho is not None and (not math.isfinite(args.sam_rho) or args.sam_rho<0 or args.fic_enabled):
+        raise ValueError('sam-rho must be nonnegative and finite, with --no-fic')
     if args.model == 'fic_tsc' and args.auto_batch:
         raise ValueError('FIC-TSC uses its configured physical batches; --auto-batch is supported only for the itime baseline')
     if any(value is not None and value < 1 for value in (args.max_train, args.max_test)):

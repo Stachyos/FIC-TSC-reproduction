@@ -170,6 +170,7 @@ def run_experiment(dataset,model_name,seed,options,on_start=None,stage='run'):
         gc.collect()
         if torch.cuda.is_available(): torch.cuda.empty_cache()
     result=dict(model=model_name,dataset=dataset.name,archive=dataset.archive,seed=seed,profile=cfg['profile'],signature=signature,protocol_id=protocol_id,protocol_variant=cfg['protocol_variant'],n_train=len(y),n_fit=len(train_idx),n_val=len(val_idx),n_test=len(y_test),n_channels=X.shape[1],seq_len=X.shape[2],n_classes=dataset.n_classes,ensemble_size=members,physical_batch_size=min(cfg['batch_size'],len(train_idx)),requested_batch_size=cfg['requested_batch_size'],batch_size_policy=cfg['batch_size_policy'],optimizer=cfg['optimizer'],lr=cfg['lr'],weight_decay=cfg['weight_decay'],fic_epsilon=cfg.get('fic_epsilon'),checkpoint_metric=cfg['checkpoint_metric'],scheduler=cfg['scheduler'],auto_batch=cfg.get('auto_batch',False),training_wall_seconds=train_seconds,training=train_details,output_dir=str(out.resolve()),training_only=True,data_dir=str(Path(cfg.get('data_dir','data')).resolve()))
+    if cfg.get('sam_rho') is not None: result['sam_rho']=cfg['sam_rho']
     artifacts=['config.json','dataset.json','normalizer.npz','subset_indices.npz','split_indices.npz']
     artifacts.extend(f'member_{member}/{filename}' for member in range(members) for filename in ['best.pt','training_complete.json'])
     result['file_sha256']={filename:_file_digest(out/filename) for filename in artifacts}
