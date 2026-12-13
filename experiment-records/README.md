@@ -8,9 +8,16 @@ come from saved training and evaluation artifacts.
 | --- | --- |
 | 20 · FIC threshold ablation | [FIC-TSC index](fic-tsc-test-runs.csv). Four data sets × five conditions used in the figure, plus a later five-condition Handwriting rerun. Each group has its test predictions, metrics with the confusion matrix, configuration and training metadata. |
 | 21 · TimesNet | [Pair index](model-pairs.csv). All 42 candidate ε = 2 pairs and the 10 later HW ε = 10 pairs. The original chart selection is marked in `used_in_timesnet_slide`. Each pair has the experiment protocol, tested label arrays, comparison CSV, training logs and arguments. |
-| 21 · PatchTST | The [local HB run](runs/heartbeat_patchtst_figure7_upstream/comparison.csv) is saved for reference. Seed 2021, FIC ε = 2, 71.22% → 71.71%. The presentation chart shows 68.78% → 70.73% for HB, and its source was a group-provided image. The original commands, seeds, ε and paired predictions for the chart's HW, HB, JV and UW bars are pending. |
+| 21 · PatchTST | [Pair index](model-pairs.csv). The slide uses [HW seed 42](runs/hw_patchtst_slide21_seed_42/), [HB seed 3](runs/hb_patchtst_slide21_seed_3/), [JV seed 42](runs/jv_patchtst_slide21_seed_42/), and [UW seed 42](runs/uw_patchtst_slide21_seed_42/), all with FIC ε = 2. Each pair includes training logs, the protocol, and per-sample predictions exported from the saved checkpoints. The [separate HB reference](runs/heartbeat_patchtst_figure7_upstream/comparison.csv) uses seed 2021. |
 | 22–23 · Sharpness and HW loss landscape | [Sharpness calculation](analysis/fictsc-sharpness-reduction.json), [HW grid](analysis/fictsc-hw-loss-landscape.json), and all 40 `best.pt` files for the four data sets, two conditions and five members. The archived runs include the original artifact digests, preprocessing arrays, and per-member training history. The landscape uses member 0 of the HW baseline and ε = 2 pair. |
-| 24 · SAM comparison | The table came from a group-provided comparison. The eight original `result.json` files covering four data sets × two methods were unavailable. [The benchmark code](../benchmark_sam_fic.py) is available separately. |
+| 24 · SAM comparison | [Timing index](sam-fic-timing.csv). Eight `result.json` records cover four data sets × two methods. Each contains the test score and 500 measured GPU iteration times across seeds 0–4. [Benchmark code](../benchmark_sam_fic.py) |
+
+
+The slide 21 PatchTST arrays use the official TEST loader order, with the same
+labels in each pair. The exported arrays reproduce the accuracy in each original
+log. The run protocols list the original checkpoint SHA-256 digests. The timing
+records retain their original data fields and values, with output paths made
+relative to the workspace.
 
 ## Reproduce the plots with these records
 

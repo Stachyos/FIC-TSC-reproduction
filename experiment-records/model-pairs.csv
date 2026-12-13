@@ -52,3 +52,7 @@ TimesNet,UWaveGestureLibrary,6440108,2.0,0.859375,0.85625,-0.3125,uw_timesnet_se
 TimesNet,UWaveGestureLibrary,7441988,2.0,0.875,0.871875,-0.3125,uw_timesnet_seed_7441988,
 TimesNet,UWaveGestureLibrary,9278203,2.0,0.86875,0.86875,0.0,uw_timesnet_seed_9278203,
 TimesNet,UWaveGestureLibrary,9969190,2.0,0.85,0.85625,0.625,uw_timesnet_seed_9969190,
+PatchTST,Handwriting,42,2.0,0.2752941176470588,0.2847058823529412,0.94117647,hw_patchtst_slide21_seed_42,
+PatchTST,Heartbeat,3,2.0,0.6878048780487804,0.7073170731707317,1.95121951,hb_patchtst_slide21_seed_3,
+PatchTST,JapaneseVowels,42,2.0,0.9513513513513514,0.9540540540540541,0.27027027,jv_patchtst_slide21_seed_42,
+PatchTST,UWaveGestureLibrary,42,2.0,0.85,0.85625,0.625,uw_patchtst_slide21_seed_42,

@@ -1,0 +1,43 @@
+{
+  "model": "PatchTST",
+  "dataset": "Heartbeat",
+  "data": "UEA Heartbeat",
+  "seed": 3,
+  "fic_epsilon": 2.0,
+  "upstream_revision": "4e938a1767106324dd753b2a44832bf870a0252e",
+  "used_in_patchtst_slide": true,
+  "optimizer": "RAdam",
+  "baseline_grad_clip_l2": 4.0,
+  "learning_rate": 0.001,
+  "train_epochs": 100,
+  "patience": 10,
+  "batch_size": 16,
+  "d_model": 128,
+  "n_heads": 8,
+  "e_layers": 3,
+  "d_ff": 256,
+  "patch_len": 16,
+  "stride": 8,
+  "sequence_length": 405,
+  "input_channels": 61,
+  "test_samples": 205,
+  "class_labels": [
+    "abnormal",
+    "normal"
+  ],
+  "normalization": "upstream UEAloader, separate per-split channel standardization",
+  "model_selection": "upstream early stopping on official TEST accuracy",
+  "prediction_provenance": "Inference from the original saved checkpoints on official TEST in loader order",
+  "training_runs": {
+    "baseline": {
+      "epsilon": null,
+      "source_log": "results/fig7_patchtst_4_seeds1-5_20261125/logs/seed3_Heartbeat_baseline.log",
+      "checkpoint_sha256": "55395b32ea2b8e045bf31e39970aacdc1c97991c5d540f8eb90ff1e52eba63ff"
+    },
+    "fic_eps2": {
+      "epsilon": 2.0,
+      "source_log": "results/fig7_patchtst_4_seeds1-5_20261125/logs/seed3_Heartbeat_fic_eps2.log",
+      "checkpoint_sha256": "85edc6d39b297395c53dbbef30398f727a61cb1805ed5a069b6675b84d120969"
+    }
+  }
+}
