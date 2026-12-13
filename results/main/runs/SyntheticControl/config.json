@@ -1,0 +1,58 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "results/main/runs/SyntheticControl",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "SyntheticControl",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      300,
+      1,
+      60
+    ],
+    "test_shape": [
+      300,
+      1,
+      60
+    ],
+    "classes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "zip_sha256": "cebfae7548078e1de26292fd3b12222a3f63812e03a88cdf48ff5e7cca3511e5",
+    "train_sha256": "4e9c0438021cda26444ac3bc0019038d329a9f67ddeae4f2aaf118623806841d",
+    "test_sha256": "e4e44ff1a3b02baf7c13a6aca05b6282ac06f31ea31de2449ae6a3fbcaa19719"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

@@ -1,0 +1,58 @@
+2026-12-14 00:27:52.371132 ['<python>\\python.exe', '-u', '.local/final_analysis.py', 'sharpness']
+Handwriting None .\results\final_epoch\handwriting_figure5\baseline\fic_tsc\Handwriting\seed_0\680d0349a958 4fbf556956a7667b
+Handwriting 2 .\results\final_epoch\handwriting_figure5\eps2\fic_tsc\Handwriting\seed_0\76c18e81fedc 4fbf556956a7667b
+<python>\Lib\site-packages\torch\nn\modules\conv.py:370: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1025.)
+  return F.conv1d(
+Handwriting baseline 1/5 S=7.7475604e-06
+Handwriting baseline 2/5 S=8.8026148e-11
+Handwriting baseline 3/5 S=7.5459478e-05
+Handwriting baseline 4/5 S=3.4791726e-10
+Handwriting baseline 5/5 S=2.4702514e-09
+Handwriting fic 1/5 S=1.3104358
+Handwriting fic 2/5 S=1.4148804e-11
+Handwriting fic 3/5 S=2.3291054e-12
+Handwriting fic 4/5 S=5.2998317e-10
+Handwriting fic 5/5 S=9.952199
+Heartbeat None .\results\final_epoch\heartbeat_figure5\baseline\fic_tsc\Heartbeat\seed_0\430294edb36f 4fbf556956a7667b
+Heartbeat 2 .\results\final_epoch\fic_uni8\fic_tsc\Heartbeat\seed_0\final-7c8a0e61f573 fb9d07968594a9ef
+Heartbeat baseline 1/5 S=13.120681
+Heartbeat baseline 2/5 S=132.66485
+Heartbeat baseline 3/5 S=47.387481
+Heartbeat baseline 4/5 S=98.40338
+Heartbeat baseline 5/5 S=0.023267504
+Heartbeat fic 1/5 S=0.38121203
+Heartbeat fic 2/5 S=102.95866
+Heartbeat fic 3/5 S=0.00033974738
+Heartbeat fic 4/5 S=24.63627
+Heartbeat fic 5/5 S=7.9991645
+JapaneseVowels None .\results\final_epoch\japanese_vowels_figure5\baseline\fic_tsc\JapaneseVowels\seed_0\ff2cc49ee734 4fbf556956a7667b
+JapaneseVowels 2 .\results\final_epoch\japanese_vowels_figure5\eps2\fic_tsc\JapaneseVowels\seed_0\85ee8cca8716 4fbf556956a7667b
+JapaneseVowels baseline 1/5 S=0.048345336
+JapaneseVowels baseline 2/5 S=5.5321756e-09
+JapaneseVowels baseline 3/5 S=7.6896886e-09
+JapaneseVowels baseline 4/5 S=0.015296196
+JapaneseVowels baseline 5/5 S=3.1242788e-09
+JapaneseVowels fic 1/5 S=5.902441e-09
+JapaneseVowels fic 2/5 S=5.640391e-11
+JapaneseVowels fic 3/5 S=2.7892337e-11
+JapaneseVowels fic 4/5 S=0.0097736694
+JapaneseVowels fic 5/5 S=1.9511401e-09
+UWaveGestureLibrary None .\results\final_epoch\uwave_figure5\baseline\fic_tsc\UWaveGestureLibrary\seed_0\9ed1b0ae0eb4 4fbf556956a7667b
+UWaveGestureLibrary 2 .\results\final_epoch\fic_uni8\fic_tsc\UWaveGestureLibrary\seed_0\final-eda8f5a28009 fb9d07968594a9ef
+UWaveGestureLibrary baseline 1/5 S=9.0416439e-11
+UWaveGestureLibrary baseline 2/5 S=3.5982702e-11
+UWaveGestureLibrary baseline 3/5 S=1.2477197e-11
+UWaveGestureLibrary baseline 4/5 S=1.1420246e-10
+UWaveGestureLibrary baseline 5/5 S=6.2813308e-11
+UWaveGestureLibrary fic 1/5 S=6.8828448e-12
+UWaveGestureLibrary fic 2/5 S=1.2778039e-11
+UWaveGestureLibrary fic 3/5 S=2.0163247e-11
+UWaveGestureLibrary fic 4/5 S=4.8114207e-11
+UWaveGestureLibrary fic 5/5 S=5.9387248e-11
+{
+  "HW": -135351.02913450083,
+  "HB": 0.5336906387034602,
+  "JV": 0.8464261548356274,
+  "UW": 0.5336205544256933,
+  "Avg.": -33837.27884928822
+}

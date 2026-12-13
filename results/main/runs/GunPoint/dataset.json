@@ -1,0 +1,59 @@
+{
+  "name": "GunPoint",
+  "archive": "UCR",
+  "classes": [
+    "1",
+    "2"
+  ],
+  "channels": 1,
+  "sequence_length": 150,
+  "train_size": 50,
+  "test_size": 150,
+  "normalization": "none",
+  "channel_mean": [
+    0.0
+  ],
+  "channel_std": [
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UCR/GunPoint/GunPoint_TRAIN.ts",
+  "test_file": "data/UCR/GunPoint/GunPoint_TEST.ts",
+  "train_header": {
+    "problemname": "GunPoint",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "150",
+    "classlabel": "true 1 2",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "GunPoint",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "150",
+    "classlabel": "true 1 2",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/GunPoint.zip",
+    "zip_sha256": "d7513cfe222418fabfdb5a6434ffb21ac3de4923e637971e9388ebc857816803",
+    "dataset": "GunPoint",
+    "archive": "UCR",
+    "zip_bytes": 435433,
+    "etag": "\"6a4e9-58fb0d6f5c3c0\"",
+    "last_modified": "Fri, 09 Aug 2019 15:29:27 GMT"
+  }
+}

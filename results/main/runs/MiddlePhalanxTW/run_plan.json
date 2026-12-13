@@ -1,0 +1,49 @@
+{
+  "plan_id": "94aabd55e3368160",
+  "datasets": [
+    "MiddlePhalanxTW"
+  ],
+  "seeds": [
+    0
+  ],
+  "epochs": 1500,
+  "ensemble_size": 5,
+  "code_revision": "fb9d07968594a9ef",
+  "training": {
+    "epochs": 1500,
+    "batch_size": null,
+    "optimizer": "adamw",
+    "lr": 0.005,
+    "weight_decay": 0.0001,
+    "scheduler": "none",
+    "fic_enabled": true,
+    "fic_epsilon": 2.0,
+    "patience": 0,
+    "val_fraction": 0.0,
+    "normalization": "train",
+    "device": "auto",
+    "data_dir": "data",
+    "ensemble_size": 5,
+    "max_train": null,
+    "max_test": null,
+    "auto_batch": false,
+    "model": "fic_tsc",
+    "batch_size_policy": "fic_uni_by_archive",
+    "requested_batch_size": null,
+    "profile": "benchmark",
+    "model_config": {},
+    "checkpoint_metric": "final_epoch"
+  },
+  "created_at": "2026-11-23T12:10:34.675251+00:00",
+  "runs": {
+    "MiddlePhalanxTW/seed_0": {
+      "dataset": "MiddlePhalanxTW",
+      "seed": 0,
+      "state": "complete",
+      "updated_at": "2026-12-13T14:38:24.981475+00:00",
+      "output_dir": "results/main/runs/MiddlePhalanxTW"
+    }
+  },
+  "source_plan_sha256": "f7841aa7e5f211c4856ebc3ab97e2e7e5d46c5c67310c2d79642c6c31189ff40",
+  "single_run": true
+}

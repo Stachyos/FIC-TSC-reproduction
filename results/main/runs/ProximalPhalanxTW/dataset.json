@@ -1,0 +1,63 @@
+{
+  "name": "ProximalPhalanxTW",
+  "archive": "UCR",
+  "classes": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+  ],
+  "channels": 1,
+  "sequence_length": 80,
+  "train_size": 400,
+  "test_size": 205,
+  "normalization": "none",
+  "channel_mean": [
+    0.0
+  ],
+  "channel_std": [
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UCR/ProximalPhalanxTW/ProximalPhalanxTW_TRAIN.ts",
+  "test_file": "data/UCR/ProximalPhalanxTW/ProximalPhalanxTW_TEST.ts",
+  "train_header": {
+    "problemname": "ProximalPhalanxTW",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "80",
+    "classlabel": "true 3 4 5 6 7 8",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "ProximalPhalanxTW",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "80",
+    "classlabel": "true 3 4 5 6 7 8",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ProximalPhalanxTW.zip",
+    "zip_sha256": "f6cf40a65f1208c798fcce8f0546069096b190d62f0e4e3faa8cf1ad03ef0ac9",
+    "dataset": "ProximalPhalanxTW",
+    "archive": "UCR",
+    "zip_bytes": 625665,
+    "etag": "\"98c01-58fb0df9a4a00\"",
+    "last_modified": "Fri, 09 Aug 2019 15:31:52 GMT"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "accuracy": 0.487012987012987,
+  "balanced_accuracy": 0.38463998159650337,
+  "f1_macro": 0.38435236788501387,
+  "precision_macro": 0.3956485587583149,
+  "recall_macro": 0.38463998159650337,
+  "confusion_matrix": [
+    [
+      11,
+      10,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      16,
+      14,
+      10,
+      3,
+      1,
+      0
+    ],
+    [
+      6,
+      6,
+      7,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      8,
+      1,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      2,
+      2,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      40
+    ]
+  ],
+  "model": "fic_tsc",
+  "dataset": "MiddlePhalanxTW",
+  "archive": "UCR",
+  "seed": 0,
+  "profile": "benchmark",
+  "signature": "final-0d4ea26ec725",
+  "protocol_id": "final-b28f00ef8e45",
+  "protocol_variant": "uni",
+  "n_train": 399,
+  "n_fit": 399,
+  "n_val": 0,
+  "n_test": 154,
+  "n_channels": 1,
+  "seq_len": 80,
+  "n_classes": 6,
+  "ensemble_size": 5,
+  "physical_batch_size": 16,
+  "requested_batch_size": 16,
+  "batch_size_policy": "fic_uni_by_archive",
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "fic_epsilon": 2.0,
+  "checkpoint_metric": "final_epoch",
+  "scheduler": "none",
+  "auto_batch": false,
+  "training_wall_seconds": 2464.4544103,
+  "training": [
+    {
+      "seed": 0,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 7.609760596774881e-05,
+      "final_val_loss": null,
+      "training_seconds": 558.1264381999999,
+      "source_sha256": "bb663ea094e587754bd5b5af6f10b40b9b6f4bcbcb9bf50fa5b6b5c3f38d0db0"
+    },
+    {
+      "seed": 1,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 2.4460407926050804e-05,
+      "final_val_loss": null,
+      "training_seconds": 492.22247250000146,
+      "source_sha256": "c959fdd33eb0f3ddbc52683320a4999667f485a3cdd932c98ce11cc8ad5276f5"
+    },
+    {
+      "seed": 2,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 1.5054300309289137e-05,
+      "final_val_loss": null,
+      "training_seconds": 457.17723469999873,
+      "source_sha256": "26c30ad9c582d148500ff044ae40cf1cf32be27d7f9ceb3a05b8e9b750fdb999"
+    },
+    {
+      "seed": 3,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.00042486532937319844,
+      "final_val_loss": null,
+      "training_seconds": 448.8901189999997,
+      "source_sha256": "14d822b72f3f6eacd75dba1298e3770208e5405cc868ae684d429f2a1d6860ef"
+    },
+    {
+      "seed": 4,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.1870188531442487,
+      "final_val_loss": null,
+      "training_seconds": 508.0381459,
+      "source_sha256": "e53b012cbd62a9b4581e86f17794013642d9cee89af2333dd4b2f4150ac77bd1"
+    }
+  ],
+  "output_dir": "results/main/runs/MiddlePhalanxTW",
+  "prediction_seconds": 0.3243851999977778,
+  "evaluation_device": "cuda",
+  "evaluation_batch_size": 16,
+  "evaluation_code_revision": "4fbf556956a7667b",
+  "test_source": "saved_final_checkpoints",
+  "source_training_sha256": "aa8069918105fb0c5bc49b95fddd77b981af1f3e79c4d2c6e74403abccd8126a"
+}

@@ -1,0 +1,31 @@
+2026-12-14 03:23:16.959839 ['<python>\\python.exe', '-u', 'benchmark_sam_fic.py', '--method', 'sam', '--dataset', 'UWaveGestureLibrary', '--epsilon', '2', '--run-date', '20261214', '--reuse-training', '.\\results\\final_epoch\\sam\\uw']
+<python>\Lib\site-packages\torch\nn\modules\conv.py:370: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1025.)
+  return F.conv1d(
+{
+  "validated": true,
+  "dataset": "UWaveGestureLibrary",
+  "method": "sam",
+  "comparison_epsilon": 2.0,
+  "fic_epsilon": null,
+  "sam_rho": 0.05,
+  "accuracy": 0.89375,
+  "correct": 286,
+  "test_samples": 320,
+  "mean_iteration_seconds": 0.02938500180003757,
+  "training_wall_seconds": 453.9235592000041,
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "torch_version": "2.11.0+cu130",
+  "member_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "timing_protocol": "FP32, GPU-resident batch64, full sam/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
+  "evaluation": "mean probabilities of five final-epoch models",
+  "reused_training": true,
+  "training_revision": "4fbf556956a7667b",
+  "sam_repeated": true,
+  "output_dir": ".\\results\\final_epoch\\sam\\uw\\fic_tsc\\UWaveGestureLibrary\\seed_0\\d537a495613c"
+}

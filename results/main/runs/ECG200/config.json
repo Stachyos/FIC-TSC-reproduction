@@ -1,0 +1,54 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "results/main/runs/ECG200",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "ECG200",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      100,
+      1,
+      96
+    ],
+    "test_shape": [
+      100,
+      1,
+      96
+    ],
+    "classes": [
+      "-1",
+      "1"
+    ],
+    "zip_sha256": "755937ea37849346ea20033666b19d17345bb039971e8fa33458b16b62c09380",
+    "train_sha256": "d09c226917a8d965695586c63930aba4f572c39277042cbe97ace3d323ff663d",
+    "test_sha256": "150f8bc1692aa7957ce6809f3296a8dd51bbb65446b5463556caf0d9d3758b8e"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

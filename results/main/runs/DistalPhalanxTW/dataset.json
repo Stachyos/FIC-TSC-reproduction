@@ -1,0 +1,63 @@
+{
+  "name": "DistalPhalanxTW",
+  "archive": "UCR",
+  "classes": [
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+  ],
+  "channels": 1,
+  "sequence_length": 80,
+  "train_size": 400,
+  "test_size": 139,
+  "normalization": "none",
+  "channel_mean": [
+    0.0
+  ],
+  "channel_std": [
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UCR/DistalPhalanxTW/DistalPhalanxTW_TRAIN.ts",
+  "test_file": "data/UCR/DistalPhalanxTW/DistalPhalanxTW_TEST.ts",
+  "train_header": {
+    "problemname": "DistalPhalanxTW",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "80",
+    "classlabel": "true 3 4 5 6 7 8",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "DistalPhalanxTW",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "true",
+    "equallength": "true",
+    "serieslength": "80",
+    "classlabel": "true 3 4 5 6 7 8",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/DistalPhalanxTW.zip",
+    "zip_sha256": "e94cfddd034b2f3e049ff2554a925ccd727f29efb3573d5e5d40018a6efbfd56",
+    "dataset": "DistalPhalanxTW",
+    "archive": "UCR",
+    "zip_bytes": 551796,
+    "etag": "\"86b74-58fb0d3dc4ec0\"",
+    "last_modified": "Fri, 09 Aug 2019 15:28:35 GMT"
+  }
+}

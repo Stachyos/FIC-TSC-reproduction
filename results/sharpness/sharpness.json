@@ -1,0 +1,410 @@
+{
+  "evaluation": {
+    "model": "InceptionTime with two-layer MLP",
+    "fic_epsilon": 2,
+    "split": "official TRAIN",
+    "batch_size": 16,
+    "device": "cuda",
+    "model_mode": "eval",
+    "precision": "FP32",
+    "proxy": "squared norm of mean cross-entropy gradient / (1 + mean cross-entropy)",
+    "aggregation": "ratio of member-average proxies; unweighted mean of dataset reductions"
+  },
+  "environment": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.4.4",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.7.2",
+      "pandas": "2.3.3",
+      "requests": "2.32.5"
+    },
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU"
+  },
+  "datasets": {
+    "HW": {
+      "dataset": "Handwriting",
+      "train_samples": 150,
+      "baseline": {
+        "mean_sharpness_proxy": 1.664198885642874e-05,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 3.393138362601652e-05,
+            "gradient_norm_squared": 7.747823329162697e-06,
+            "sharpness_proxy": 7.747560443717116e-06,
+            "checkpoint": "results/ablation/runs/Handwriting/baseline/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 8.201580749300774e-07,
+            "gradient_norm_squared": 8.802621997677372e-11,
+            "sharpness_proxy": 8.80261477814178e-11,
+            "checkpoint": "results/ablation/runs/Handwriting/baseline/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.00028025721626666686,
+            "gradient_norm_squared": 7.548062570671832e-05,
+            "sharpness_proxy": 7.5459477643573e-05,
+            "checkpoint": "results/ablation/runs/Handwriting/baseline/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 9.854624416523923e-07,
+            "gradient_norm_squared": 3.4791760379062907e-10,
+            "sharpness_proxy": 3.479172609312356e-10,
+            "checkpoint": "results/ablation/runs/Handwriting/baseline/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 3.0334446637425573e-06,
+            "gradient_norm_squared": 2.470258938236171e-09,
+            "sharpness_proxy": 2.4702514448651075e-09,
+            "checkpoint": "results/ablation/runs/Handwriting/baseline/member_4/best.pt"
+          }
+        ]
+      },
+      "fic": {
+        "mean_sharpness_proxy": 2.2525269605513807,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.02983316359447296,
+            "gradient_norm_squared": 1.3495302148938706,
+            "sharpness_proxy": 1.3104357701819824,
+            "checkpoint": "results/ablation/runs/Handwriting/eps2/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 2.1298708200371644e-07,
+            "gradient_norm_squared": 1.414880699001292e-11,
+            "sharpness_proxy": 1.4148803976500449e-11,
+            "checkpoint": "results/ablation/runs/Handwriting/eps2/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 9.059902367880567e-08,
+            "gradient_norm_squared": 2.3291055826496833e-12,
+            "sharpness_proxy": 2.329105371635011e-12,
+            "checkpoint": "results/ablation/runs/Handwriting/eps2/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 1.0291641567998037e-06,
+            "gradient_norm_squared": 5.299837142306706e-10,
+            "sharpness_proxy": 5.299831687909896e-10,
+            "checkpoint": "results/ablation/runs/Handwriting/eps2/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.30171496788660684,
+            "gradient_norm_squared": 12.954926443378048,
+            "sharpness_proxy": 9.95219903202846,
+            "checkpoint": "results/ablation/runs/Handwriting/eps2/member_4/best.pt"
+          }
+        ]
+      },
+      "reduction": -135351.02913450083
+    },
+    "HB": {
+      "dataset": "Heartbeat",
+      "train_samples": 204,
+      "baseline": {
+        "mean_sharpness_proxy": 58.319931349030114,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.1469614784714484,
+            "gradient_norm_squared": 15.048915191568948,
+            "sharpness_proxy": 13.120680575623679,
+            "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 1.1723717816187085,
+            "gradient_norm_squared": 288.1973709635574,
+            "sharpness_proxy": 132.6648474271801,
+            "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.8371551116867397,
+            "gradient_norm_squared": 87.05815282656928,
+            "sharpness_proxy": 47.38748093329961,
+            "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 5.100254877061268,
+            "gradient_norm_squared": 600.2857006255106,
+            "sharpness_proxy": 98.40338030510158,
+            "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.00559414311325835,
+            "gradient_norm_squared": 0.023397665692560046,
+            "sharpness_proxy": 0.02326750394560005,
+            "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_4/best.pt"
+          }
+        ]
+      },
+      "fic": {
+        "mean_sharpness_proxy": 27.195129938224277,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.02290737296575304,
+            "gradient_norm_squared": 0.38994459181487306,
+            "sharpness_proxy": 0.38121202576171914,
+            "checkpoint": "results/main/runs/Heartbeat/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 1.6901191104810822,
+            "gradient_norm_squared": 276.9710681644665,
+            "sharpness_proxy": 102.95866346042013,
+            "checkpoint": "results/main/runs/Heartbeat/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.00012408755728355412,
+            "gradient_norm_squared": 0.0003397895426901115,
+            "sharpness_proxy": 0.0003397473842671043,
+            "checkpoint": "results/main/runs/Heartbeat/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.3981827900149487,
+            "gradient_norm_squared": 34.446008595516254,
+            "sharpness_proxy": 24.63626990799105,
+            "checkpoint": "results/main/runs/Heartbeat/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.07987379847450185,
+            "gradient_norm_squared": 8.63808820676049,
+            "sharpness_proxy": 7.999164549564217,
+            "checkpoint": "results/main/runs/Heartbeat/member_4/best.pt"
+          }
+        ]
+      },
+      "reduction": 0.5336906387034602
+    },
+    "JV": {
+      "dataset": "JapaneseVowels",
+      "train_samples": 270,
+      "baseline": {
+        "mean_sharpness_proxy": 0.012728309793275498,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.00982080025032701,
+            "gradient_norm_squared": 0.04882012611911545,
+            "sharpness_proxy": 0.04834533622897578,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 6.3338233158245e-06,
+            "gradient_norm_squared": 5.532210671897555e-09,
+            "sharpness_proxy": 5.5321756320745495e-09,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 7.929720767505286e-06,
+            "gradient_norm_squared": 7.689749570075976e-09,
+            "sharpness_proxy": 7.689688592992645e-09,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.0033106415961751904,
+            "gradient_norm_squared": 0.015346836615294828,
+            "sharpness_proxy": 0.015296196391258662,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 4.620175460516933e-06,
+            "gradient_norm_squared": 3.124293246137696e-09,
+            "sharpness_proxy": 3.1242788114214e-09,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_4/best.pt"
+          }
+        ]
+      },
+      "fic": {
+        "mean_sharpness_proxy": 0.0019547354773966573,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 4.262862520589663e-06,
+            "gradient_norm_squared": 5.902466173428408e-09,
+            "sharpness_proxy": 5.902441012133838e-09,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 5.011027109570999e-07,
+            "gradient_norm_squared": 5.640393796182721e-11,
+            "sharpness_proxy": 5.6403909697675156e-11,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 4.3135389112783875e-07,
+            "gradient_norm_squared": 2.7892349459882137e-11,
+            "sharpness_proxy": 2.7892337428413856e-11,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 0.002960076550793276,
+            "gradient_norm_squared": 0.00980260025885745,
+            "sharpness_proxy": 0.009773669449105946,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 3.2880233672945755e-06,
+            "gradient_norm_squared": 1.9511464984901505e-09,
+            "sharpness_proxy": 1.9511400830959645e-09,
+            "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_4/best.pt"
+          }
+        ]
+      },
+      "reduction": 0.8464261548356274
+    },
+    "UW": {
+      "dataset": "UWaveGestureLibrary",
+      "train_samples": 120,
+      "baseline": {
+        "mean_sharpness_proxy": 6.317842143582542e-11,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 3.25838645191349e-07,
+            "gradient_norm_squared": 9.041646869489184e-11,
+            "sharpness_proxy": 9.041643923372178e-11,
+            "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 1.7980730907159644e-07,
+            "gradient_norm_squared": 3.5982708062295826e-11,
+            "sharpness_proxy": 3.5982701592343083e-11,
+            "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 9.834764712242835e-08,
+            "gradient_norm_squared": 1.2477197963237164e-11,
+            "sharpness_proxy": 1.2477196736134223e-11,
+            "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 4.5696878222164134e-07,
+            "gradient_norm_squared": 1.142025142136928e-10,
+            "sharpness_proxy": 1.1420246202673281e-10,
+            "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 2.423921718749019e-07,
+            "gradient_norm_squared": 6.281332281564924e-11,
+            "sharpness_proxy": 6.281330759019519e-11,
+            "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_4/best.pt"
+          }
+        ]
+      },
+      "fic": {
+        "mean_sharpness_proxy": 2.946511716150015e-11,
+        "members": [
+          {
+            "member": 0,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 5.3644172541093364e-08,
+            "gradient_norm_squared": 6.882845132791667e-12,
+            "sharpness_proxy": 6.882844763567156e-12,
+            "checkpoint": "results/main/runs/UWaveGestureLibrary/member_0/best.pt"
+          },
+          {
+            "member": 1,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 1.3212360734371486e-07,
+            "gradient_norm_squared": 1.2778040498754923e-11,
+            "sharpness_proxy": 1.277803881047434e-11,
+            "checkpoint": "results/main/runs/UWaveGestureLibrary/member_1/best.pt"
+          },
+          {
+            "member": 2,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 1.7484025060336232e-07,
+            "gradient_norm_squared": 2.016325066397661e-11,
+            "sharpness_proxy": 2.016324713862943e-11,
+            "checkpoint": "results/main/runs/UWaveGestureLibrary/member_2/best.pt"
+          },
+          {
+            "member": 3,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 2.9504292342608096e-07,
+            "gradient_norm_squared": 4.811422087328371e-11,
+            "sharpness_proxy": 4.811420667752751e-11,
+            "checkpoint": "results/main/runs/UWaveGestureLibrary/member_3/best.pt"
+          },
+          {
+            "member": 4,
+            "checkpoint_epoch": 1500,
+            "cross_entropy": 2.9206267981862766e-07,
+            "gradient_norm_squared": 5.938726576210125e-11,
+            "sharpness_proxy": 5.938724841730233e-11,
+            "checkpoint": "results/main/runs/UWaveGestureLibrary/member_4/best.pt"
+          }
+        ]
+      },
+      "reduction": 0.5336205544256933
+    }
+  },
+  "average_reduction": -33837.27884928822
+}

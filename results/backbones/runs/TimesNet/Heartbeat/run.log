@@ -1,0 +1,5 @@
+2026-12-14 00:30:05.782410 ['.\\.local\\tslib-env\\Scripts\\python.exe', '-u', 'timesnet-patchtst/run_pair.py', '--model', 'TimesNet', '--dataset', 'Heartbeat', '--epsilon', '2', '--seed', '0']
+warning: in the working copy of 'data_provider/data_loader.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'exp/exp_classification.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.py', LF will be replaced by CRLF the next time Git touches it
+Baseline 68.29%, +FIC 70.73%

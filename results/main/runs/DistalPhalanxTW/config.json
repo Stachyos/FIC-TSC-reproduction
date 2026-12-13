@@ -1,0 +1,58 @@
+{
+  "epochs": 1500,
+  "batch_size": 16,
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "scheduler": "none",
+  "fic_enabled": true,
+  "fic_epsilon": 2.0,
+  "patience": 0,
+  "val_fraction": 0.0,
+  "normalization": "train",
+  "device": "auto",
+  "data_dir": "data",
+  "output_dir": "results/main/runs/DistalPhalanxTW",
+  "ensemble_size": 5,
+  "max_train": null,
+  "max_test": null,
+  "resume": true,
+  "checkpoint_every": 50,
+  "log_every": 50,
+  "auto_batch": false,
+  "overwrite": false,
+  "model": "fic_tsc",
+  "batch_size_policy": "fic_uni_by_archive",
+  "requested_batch_size": 16,
+  "profile": "benchmark",
+  "model_config": {},
+  "code_revision": "fb9d07968594a9ef",
+  "dataset": "DistalPhalanxTW",
+  "archive": "UCR",
+  "seed": 0,
+  "dataset_identity": {
+    "train_shape": [
+      400,
+      1,
+      80
+    ],
+    "test_shape": [
+      139,
+      1,
+      80
+    ],
+    "classes": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "zip_sha256": "e94cfddd034b2f3e049ff2554a925ccd727f29efb3573d5e5d40018a6efbfd56",
+    "train_sha256": "22a3abab12e6d3ec04bd4fce789267adda1a083189efb94f3b86ee64198490df",
+    "test_sha256": "171fd4656bd2c9877477daaf37424c7d45b492ecd78e6b689f66798ceeade1e7"
+  },
+  "checkpoint_metric": "final_epoch",
+  "protocol_variant": "uni"
+}

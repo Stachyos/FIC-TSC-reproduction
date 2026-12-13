@@ -1,0 +1,165 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1                   
+  Model ID:           JapaneseVowels      Model:              TimesNet            
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\JapaneseVowels
+  Data Path:          ETTh1.csv           Features:           M                   
+  Target:             OT                  Freq:               h                   
+  Checkpoints:        ./checkpoints/      
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6                   
+  Enc In:             7                   Dec In:             7                   
+  C Out:              7                   d model:            16                  
+  n heads:            8                   e layers:           2                   
+  d layers:           1                   d FF:               32                  
+  Moving Avg:         25                  Factor:             1                   
+  Distil:             1                   Dropout:            0.1                 
+  Embed:              timeF               Activation:         gelu                
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1                   
+  Train Epochs:       60                  Batch Size:         16                  
+  Patience:           3                   Learning Rate:      0.001               
+  Des:                Exp                 Loss:               MSE                 
+  Lradj:              type1               Use Amp:            0                   
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0                   
+  Use Multi GPU:      0                   Devices:            0,1,2,3             
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2                   
+
+Use GPU: cuda:0
+270
+>>>>>>>start training : classification_JapaneseVowels_TimesNet_UEA_ftM_sl26_ll48_pl0_dm16_nh8_el2_dl1_df32_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+270
+Epoch: 1 cost time: 16.910884380340576
+Epoch: 1, Steps: 17 | Train Loss: 2.199
+Epoch: 2 cost time: 0.5519719123840332
+Epoch: 2, Steps: 17 | Train Loss: 2.137
+Epoch: 3 cost time: 0.5592434406280518
+Epoch: 3, Steps: 17 | Train Loss: 2.020
+Epoch: 4 cost time: 0.556300163269043
+Epoch: 4, Steps: 17 | Train Loss: 1.915
+Epoch: 5 cost time: 0.5124199390411377
+Epoch: 5, Steps: 17 | Train Loss: 1.779
+Epoch: 6 cost time: 0.5352382659912109
+Epoch: 6, Steps: 17 | Train Loss: 1.626
+Epoch: 7 cost time: 0.5218768119812012
+Epoch: 7, Steps: 17 | Train Loss: 1.440
+Epoch: 8 cost time: 0.5632517337799072
+Epoch: 8, Steps: 17 | Train Loss: 1.274
+Epoch: 9 cost time: 0.5841927528381348
+Epoch: 9, Steps: 17 | Train Loss: 1.114
+Epoch: 10 cost time: 0.5228462219238281
+Epoch: 10, Steps: 17 | Train Loss: 0.951
+Epoch: 11 cost time: 0.559014081954956
+Epoch: 11, Steps: 17 | Train Loss: 0.804
+Epoch: 12 cost time: 0.5352258682250977
+Epoch: 12, Steps: 17 | Train Loss: 0.656
+Epoch: 13 cost time: 0.5446853637695312
+Epoch: 13, Steps: 17 | Train Loss: 0.550
+Epoch: 14 cost time: 0.5551605224609375
+Epoch: 14, Steps: 17 | Train Loss: 0.458
+Epoch: 15 cost time: 0.5184733867645264
+Epoch: 15, Steps: 17 | Train Loss: 0.373
+Epoch: 16 cost time: 0.49333834648132324
+Epoch: 16, Steps: 17 | Train Loss: 0.303
+Epoch: 17 cost time: 0.5388145446777344
+Epoch: 17, Steps: 17 | Train Loss: 0.248
+Epoch: 18 cost time: 0.5271604061126709
+Epoch: 18, Steps: 17 | Train Loss: 0.200
+Epoch: 19 cost time: 0.5146517753601074
+Epoch: 19, Steps: 17 | Train Loss: 0.185
+Epoch: 20 cost time: 0.48093080520629883
+Epoch: 20, Steps: 17 | Train Loss: 0.152
+Epoch: 21 cost time: 0.48132824897766113
+Epoch: 21, Steps: 17 | Train Loss: 0.116
+Epoch: 22 cost time: 0.5209488868713379
+Epoch: 22, Steps: 17 | Train Loss: 0.112
+Epoch: 23 cost time: 0.5115580558776855
+Epoch: 23, Steps: 17 | Train Loss: 0.098
+Epoch: 24 cost time: 0.5197863578796387
+Epoch: 24, Steps: 17 | Train Loss: 0.075
+Epoch: 25 cost time: 0.5138792991638184
+Epoch: 25, Steps: 17 | Train Loss: 0.064
+Epoch: 26 cost time: 0.5151777267456055
+Epoch: 26, Steps: 17 | Train Loss: 0.055
+Epoch: 27 cost time: 0.4855337142944336
+Epoch: 27, Steps: 17 | Train Loss: 0.052
+Epoch: 28 cost time: 0.5145859718322754
+Epoch: 28, Steps: 17 | Train Loss: 0.045
+Epoch: 29 cost time: 0.5439589023590088
+Epoch: 29, Steps: 17 | Train Loss: 0.041
+Epoch: 30 cost time: 0.5195229053497314
+Epoch: 30, Steps: 17 | Train Loss: 0.034
+Epoch: 31 cost time: 0.5159053802490234
+Epoch: 31, Steps: 17 | Train Loss: 0.034
+Epoch: 32 cost time: 0.535048246383667
+Epoch: 32, Steps: 17 | Train Loss: 0.036
+Epoch: 33 cost time: 0.48520469665527344
+Epoch: 33, Steps: 17 | Train Loss: 0.029
+Epoch: 34 cost time: 0.49036455154418945
+Epoch: 34, Steps: 17 | Train Loss: 0.026
+Epoch: 35 cost time: 0.5033085346221924
+Epoch: 35, Steps: 17 | Train Loss: 0.021
+Epoch: 36 cost time: 0.4821312427520752
+Epoch: 36, Steps: 17 | Train Loss: 0.017
+Epoch: 37 cost time: 0.5557940006256104
+Epoch: 37, Steps: 17 | Train Loss: 0.022
+Epoch: 38 cost time: 0.5684003829956055
+Epoch: 38, Steps: 17 | Train Loss: 0.021
+Epoch: 39 cost time: 0.6271193027496338
+Epoch: 39, Steps: 17 | Train Loss: 0.026
+Epoch: 40 cost time: 0.5370597839355469
+Epoch: 40, Steps: 17 | Train Loss: 0.026
+Epoch: 41 cost time: 0.5646476745605469
+Epoch: 41, Steps: 17 | Train Loss: 0.018
+Epoch: 42 cost time: 0.5113668441772461
+Epoch: 42, Steps: 17 | Train Loss: 0.016
+Epoch: 43 cost time: 0.47845458984375
+Epoch: 43, Steps: 17 | Train Loss: 0.013
+Epoch: 44 cost time: 0.5460028648376465
+Epoch: 44, Steps: 17 | Train Loss: 0.011
+Epoch: 45 cost time: 0.5170905590057373
+Epoch: 45, Steps: 17 | Train Loss: 0.009
+Epoch: 46 cost time: 0.5337247848510742
+Epoch: 46, Steps: 17 | Train Loss: 0.022
+Epoch: 47 cost time: 0.5429801940917969
+Epoch: 47, Steps: 17 | Train Loss: 0.019
+Epoch: 48 cost time: 0.518977165222168
+Epoch: 48, Steps: 17 | Train Loss: 0.014
+Epoch: 49 cost time: 0.5542287826538086
+Epoch: 49, Steps: 17 | Train Loss: 0.008
+Epoch: 50 cost time: 0.5438849925994873
+Epoch: 50, Steps: 17 | Train Loss: 0.007
+Epoch: 51 cost time: 0.5460841655731201
+Epoch: 51, Steps: 17 | Train Loss: 0.008
+Epoch: 52 cost time: 0.5187697410583496
+Epoch: 52, Steps: 17 | Train Loss: 0.007
+Epoch: 53 cost time: 0.5195119380950928
+Epoch: 53, Steps: 17 | Train Loss: 0.006
+Epoch: 54 cost time: 0.534214973449707
+Epoch: 54, Steps: 17 | Train Loss: 0.006
+Epoch: 55 cost time: 0.5589909553527832
+Epoch: 55, Steps: 17 | Train Loss: 0.005
+Epoch: 56 cost time: 0.5234575271606445
+Epoch: 56, Steps: 17 | Train Loss: 0.007
+Epoch: 57 cost time: 0.5337996482849121
+Epoch: 57, Steps: 17 | Train Loss: 0.005
+Epoch: 58 cost time: 0.5103404521942139
+Epoch: 58, Steps: 17 | Train Loss: 0.005
+Epoch: 59 cost time: 0.5354111194610596
+Epoch: 59, Steps: 17 | Train Loss: 0.005
+Epoch: 60 cost time: 0.5195331573486328
+Epoch: 60, Steps: 17 | Train Loss: 0.004
+>>>>>>>testing : classification_JapaneseVowels_TimesNet_UEA_ftM_sl26_ll48_pl0_dm16_nh8_el2_dl1_df32_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+370
+test shape: torch.Size([370, 9]) torch.Size([370, 1])
+accuracy:0.9702702702702702

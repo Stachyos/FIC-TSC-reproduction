@@ -1,0 +1,71 @@
+{
+  "name": "UWaveGestureLibrary",
+  "archive": "UEA",
+  "classes": [
+    "1.0",
+    "2.0",
+    "3.0",
+    "4.0",
+    "5.0",
+    "6.0",
+    "7.0",
+    "8.0"
+  ],
+  "channels": 3,
+  "sequence_length": 315,
+  "train_size": 120,
+  "test_size": 320,
+  "normalization": "none",
+  "channel_mean": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "channel_std": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "missing_values": "within-series linear interpolation; all-missing -> zero",
+  "variable_length": "right-pad with zero after normalization; right-truncate to train length",
+  "test_series_truncated": 0,
+  "train_file": "data/UEA/UWaveGestureLibrary/UWaveGestureLibrary_TRAIN.ts",
+  "test_file": "data/UEA/UWaveGestureLibrary/UWaveGestureLibrary_TEST.ts",
+  "train_header": {
+    "problemname": "UWaveGestureLibrary",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "3",
+    "equallength": "true",
+    "serieslength": "315",
+    "classlabel": "true 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "test_header": {
+    "problemname": "UWaveGestureLibrary",
+    "timestamps": "false",
+    "missing": "false",
+    "univariate": "false",
+    "dimensions": "3",
+    "equallength": "true",
+    "serieslength": "315",
+    "classlabel": "true 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0",
+    "data": "",
+    "timestamp_policy": "not timestamped"
+  },
+  "timestamp_policy": {
+    "train": "not timestamped",
+    "test": "not timestamped"
+  },
+  "source": {
+    "url": "https://timeseriesclassification.com/aeon-toolkit/UWaveGestureLibrary.zip",
+    "zip_sha256": "c6a771794bb14a815e204307b7d7e85d7a8291ddb16626cb9460aa5a75b6e042",
+    "dataset": "UWaveGestureLibrary",
+    "archive": "UEA",
+    "zip_bytes": 2972926,
+    "etag": "\"2d5cfe-58ffd4c0d6f40\"",
+    "last_modified": "Tue, 13 Aug 2019 10:42:29 GMT"
+  }
+}

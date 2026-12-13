@@ -1,0 +1,105 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1                   
+  Model ID:           Handwriting         Model:              TimesNet            
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\Handwriting
+  Data Path:          ETTh1.csv           Features:           M                   
+  Target:             OT                  Freq:               h                   
+  Checkpoints:        ./checkpoints/      
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6                   
+  Enc In:             7                   Dec In:             7                   
+  C Out:              7                   d model:            32                  
+  n heads:            8                   e layers:           2                   
+  d layers:           1                   d FF:               64                  
+  Moving Avg:         25                  Factor:             1                   
+  Distil:             1                   Dropout:            0.1                 
+  Embed:              timeF               Activation:         gelu                
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1                   
+  Train Epochs:       30                  Batch Size:         16                  
+  Patience:           3                   Learning Rate:      0.001               
+  Des:                Exp                 Loss:               MSE                 
+  Lradj:              type1               Use Amp:            0                   
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0                   
+  Use Multi GPU:      0                   Devices:            0,1,2,3             
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2                   
+
+Use GPU: cuda:0
+150
+>>>>>>>start training : classification_Handwriting_TimesNet_UEA_ftM_sl152_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+150
+Epoch: 1 cost time: 17.49751043319702
+Epoch: 1, Steps: 10 | Train Loss: 3.258
+Epoch: 2 cost time: 0.44187498092651367
+Epoch: 2, Steps: 10 | Train Loss: 3.121
+Epoch: 3 cost time: 0.46527695655822754
+Epoch: 3, Steps: 10 | Train Loss: 2.920
+Epoch: 4 cost time: 0.4789903163909912
+Epoch: 4, Steps: 10 | Train Loss: 2.645
+Epoch: 5 cost time: 0.4679141044616699
+Epoch: 5, Steps: 10 | Train Loss: 2.307
+Epoch: 6 cost time: 0.4700014591217041
+Epoch: 6, Steps: 10 | Train Loss: 1.868
+Epoch: 7 cost time: 0.46543097496032715
+Epoch: 7, Steps: 10 | Train Loss: 1.497
+Epoch: 8 cost time: 0.4818110466003418
+Epoch: 8, Steps: 10 | Train Loss: 1.127
+Epoch: 9 cost time: 0.4732789993286133
+Epoch: 9, Steps: 10 | Train Loss: 0.901
+Epoch: 10 cost time: 0.4941120147705078
+Epoch: 10, Steps: 10 | Train Loss: 0.612
+Epoch: 11 cost time: 0.4962763786315918
+Epoch: 11, Steps: 10 | Train Loss: 0.366
+Epoch: 12 cost time: 0.47220706939697266
+Epoch: 12, Steps: 10 | Train Loss: 0.261
+Epoch: 13 cost time: 0.49936962127685547
+Epoch: 13, Steps: 10 | Train Loss: 0.183
+Epoch: 14 cost time: 0.5117053985595703
+Epoch: 14, Steps: 10 | Train Loss: 0.159
+Epoch: 15 cost time: 0.5094261169433594
+Epoch: 15, Steps: 10 | Train Loss: 0.135
+Epoch: 16 cost time: 0.5110039710998535
+Epoch: 16, Steps: 10 | Train Loss: 0.083
+Epoch: 17 cost time: 0.5150418281555176
+Epoch: 17, Steps: 10 | Train Loss: 0.053
+Epoch: 18 cost time: 0.5178449153900146
+Epoch: 18, Steps: 10 | Train Loss: 0.037
+Epoch: 19 cost time: 0.5105233192443848
+Epoch: 19, Steps: 10 | Train Loss: 0.039
+Epoch: 20 cost time: 0.4872138500213623
+Epoch: 20, Steps: 10 | Train Loss: 0.043
+Epoch: 21 cost time: 0.48204636573791504
+Epoch: 21, Steps: 10 | Train Loss: 0.024
+Epoch: 22 cost time: 0.46946096420288086
+Epoch: 22, Steps: 10 | Train Loss: 0.017
+Epoch: 23 cost time: 0.47574496269226074
+Epoch: 23, Steps: 10 | Train Loss: 0.020
+Epoch: 24 cost time: 0.46872758865356445
+Epoch: 24, Steps: 10 | Train Loss: 0.023
+Epoch: 25 cost time: 0.4554920196533203
+Epoch: 25, Steps: 10 | Train Loss: 0.015
+Epoch: 26 cost time: 0.458423376083374
+Epoch: 26, Steps: 10 | Train Loss: 0.011
+Epoch: 27 cost time: 0.4532134532928467
+Epoch: 27, Steps: 10 | Train Loss: 0.009
+Epoch: 28 cost time: 0.4634668827056885
+Epoch: 28, Steps: 10 | Train Loss: 0.010
+Epoch: 29 cost time: 0.46904754638671875
+Epoch: 29, Steps: 10 | Train Loss: 0.015
+Epoch: 30 cost time: 0.45049071311950684
+Epoch: 30, Steps: 10 | Train Loss: 0.015
+>>>>>>>testing : classification_Handwriting_TimesNet_UEA_ftM_sl152_ll48_pl0_dm32_nh8_el2_dl1_df64_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+850
+test shape: torch.Size([850, 26]) torch.Size([850, 1])
+accuracy:0.32941176470588235

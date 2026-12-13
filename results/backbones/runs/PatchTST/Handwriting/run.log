@@ -1,0 +1,8 @@
+2026-12-14 00:33:49.625024 ['.\\.local\\tslib-env\\Scripts\\python.exe', '-u', 'timesnet-patchtst/run_pair.py', '--model', 'PatchTST', '--dataset', 'Handwriting', '--epsilon', '2', '--seed', '0']
+warning: in the working copy of 'data_provider/data_loader.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'exp/exp_basic.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'exp/exp_classification.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.py', LF will be replaced by CRLF the next time Git touches it
+Training baseline. Log: .\results\tslib\run-38373fzs\baseline\run.log
+Training fic. Log: .\results\tslib\run-38373fzs\fic\run.log
+Baseline 27.53%, +FIC 27.65%

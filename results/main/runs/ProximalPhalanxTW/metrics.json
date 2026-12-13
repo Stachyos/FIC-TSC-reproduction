@@ -1,0 +1,143 @@
+{
+  "accuracy": 0.7853658536585366,
+  "balanced_accuracy": 0.516133617626155,
+  "f1_macro": 0.4944627754389957,
+  "precision_macro": 0.5252973423705131,
+  "recall_macro": 0.516133617626155,
+  "confusion_matrix": [
+    [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      62,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      20,
+      9,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      6,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      1,
+      10
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      72
+    ]
+  ],
+  "model": "fic_tsc",
+  "dataset": "ProximalPhalanxTW",
+  "archive": "UCR",
+  "seed": 0,
+  "profile": "benchmark",
+  "signature": "final-8f5059a5746b",
+  "protocol_id": "final-b28f00ef8e45",
+  "protocol_variant": "uni",
+  "n_train": 400,
+  "n_fit": 400,
+  "n_val": 0,
+  "n_test": 205,
+  "n_channels": 1,
+  "seq_len": 80,
+  "n_classes": 6,
+  "ensemble_size": 5,
+  "physical_batch_size": 16,
+  "requested_batch_size": 16,
+  "batch_size_policy": "fic_uni_by_archive",
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "fic_epsilon": 2.0,
+  "checkpoint_metric": "final_epoch",
+  "scheduler": "none",
+  "auto_batch": false,
+  "training_wall_seconds": 2300.573177099999,
+  "training": [
+    {
+      "seed": 0,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 3.1797285112133977e-06,
+      "final_val_loss": null,
+      "training_seconds": 482.6717377999994,
+      "source_sha256": "3d763c8b039fa4e56e4a5c5338d5f709a4a9d299b8f66d1c43a73d0b9d58ab92"
+    },
+    {
+      "seed": 1,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.00020831081500546133,
+      "final_val_loss": null,
+      "training_seconds": 443.6498389999997,
+      "source_sha256": "f50f50bb8cc73e62d2c67e8dec6d07bbdbf28cc2fa9b87a4e0c66e3560f8abf8"
+    },
+    {
+      "seed": 2,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 2.4064156118583924e-05,
+      "final_val_loss": null,
+      "training_seconds": 456.1760205999999,
+      "source_sha256": "1b2c6ab3471b9c5c0dc038871e309a6503db57ebc28d13d90b7bdf745fa34de3"
+    },
+    {
+      "seed": 3,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 4.4040617708560604e-05,
+      "final_val_loss": null,
+      "training_seconds": 472.41033340000104,
+      "source_sha256": "7abae7a8ddf78ef2128b207469ace5403f8f7bc466f4a0423d2e8508da3da639"
+    },
+    {
+      "seed": 4,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 9.024731734825764e-05,
+      "final_val_loss": null,
+      "training_seconds": 445.6652462999991,
+      "source_sha256": "ada691ed16990b6a0bdaa96fc545e4427f8b61a3317c6718a65d5710361c0203"
+    }
+  ],
+  "output_dir": "results/main/runs/ProximalPhalanxTW",
+  "prediction_seconds": 0.48889479999706964,
+  "evaluation_device": "cuda",
+  "evaluation_batch_size": 16,
+  "evaluation_code_revision": "4fbf556956a7667b",
+  "test_source": "saved_final_checkpoints",
+  "source_training_sha256": "37ea0aaaa85ddc52d8a7bd24be3afa4500ca870da7ea5a5e3133b3e9cda6c85e"
+}

@@ -1,0 +1,110 @@
+{
+  "accuracy": 0.564935064935065,
+  "balanced_accuracy": 0.4642922703267531,
+  "f1_macro": 0.47406045751633985,
+  "precision_macro": 0.49922184493491795,
+  "recall_macro": 0.4642922703267531,
+  "confusion_matrix": [
+    [
+      14,
+      21,
+      2
+    ],
+    [
+      14,
+      65,
+      9
+    ],
+    [
+      3,
+      18,
+      8
+    ]
+  ],
+  "model": "fic_tsc",
+  "dataset": "MiddlePhalanxOutlineAgeGroup",
+  "archive": "UCR",
+  "seed": 0,
+  "profile": "benchmark",
+  "signature": "final-9e4d9c55812a",
+  "protocol_id": "final-b28f00ef8e45",
+  "protocol_variant": "uni",
+  "n_train": 400,
+  "n_fit": 400,
+  "n_val": 0,
+  "n_test": 154,
+  "n_channels": 1,
+  "seq_len": 80,
+  "n_classes": 3,
+  "ensemble_size": 5,
+  "physical_batch_size": 16,
+  "requested_batch_size": 16,
+  "batch_size_policy": "fic_uni_by_archive",
+  "optimizer": "adamw",
+  "lr": 0.005,
+  "weight_decay": 0.0001,
+  "fic_epsilon": 2.0,
+  "checkpoint_metric": "final_epoch",
+  "scheduler": "none",
+  "auto_batch": false,
+  "training_wall_seconds": 2154.2899997000013,
+  "training": [
+    {
+      "seed": 0,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 0.03802864869590849,
+      "final_val_loss": null,
+      "training_seconds": 418.55105840000033,
+      "source_sha256": "9c7bcd7e64f0eeb240e03b2916fc4048c15d95e8e7e6b818003c23e5b576a1f4"
+    },
+    {
+      "seed": 1,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 3.845026149065234e-05,
+      "final_val_loss": null,
+      "training_seconds": 373.4385738000001,
+      "source_sha256": "e884334ce64f11c167711d7181bac1b09c73ccf3b68a936633ddddbb5189f755"
+    },
+    {
+      "seed": 2,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 1.1958229827371269e-05,
+      "final_val_loss": null,
+      "training_seconds": 425.2766982000003,
+      "source_sha256": "46b3efacf1751d4d0210ccec8bf25521b0278b3fc6669f555b9dfa3423d0d3dc"
+    },
+    {
+      "seed": 3,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 1.461831430788152e-05,
+      "final_val_loss": null,
+      "training_seconds": 435.3711600000006,
+      "source_sha256": "007ec54bfb45fd1c66121de98b4738a4dc825ea12f23e4d5c652a06a3a639b2e"
+    },
+    {
+      "seed": 4,
+      "epochs_trained": 1500,
+      "selection_metric": "final_epoch",
+      "final_epoch": 1500,
+      "final_train_loss": 3.7605685895414352e-06,
+      "final_val_loss": null,
+      "training_seconds": 501.6525093,
+      "source_sha256": "9e9979a710d10fdfa333470cce9ddb16a100c84f1b82525a26a9b64aa9e10b8c"
+    }
+  ],
+  "output_dir": "results/main/runs/MiddlePhalanxOutlineAgeGroup",
+  "prediction_seconds": 0.4310617999981332,
+  "evaluation_device": "cuda",
+  "evaluation_batch_size": 16,
+  "evaluation_code_revision": "4fbf556956a7667b",
+  "test_source": "saved_final_checkpoints",
+  "source_training_sha256": "a2a9d2a1a7411c49c0830d92ce669ce10cd5a381af5b261799d501763ae136d2"
+}

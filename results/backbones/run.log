@@ -1,0 +1,43 @@
+2026-12-14 00:44:02.161694 ['<python>\\python.exe', '-u', '.local/final_analysis.py', 'pairs']
+{
+  "HW": [
+    {
+      "seed": 0,
+      "baseline": 0.32941176470588235,
+      "fic": 0.33176470588235296,
+      "gain": 0.002352941176470588,
+      "source": "hw_timesnet_e2_s0_final-epoch_91ffcdec0c849c9b"
+    },
+    1
+  ],
+  "HB": [
+    {
+      "seed": 0,
+      "baseline": 0.6829268292682927,
+      "fic": 0.7073170731707317,
+      "gain": 0.024390243902439025,
+      "source": "hb_timesnet_e2_s0_final-epoch_06b393581339db94"
+    },
+    1
+  ],
+  "JV": [
+    {
+      "seed": 0,
+      "baseline": 0.9702702702702702,
+      "fic": 0.9675675675675676,
+      "gain": -0.002702702702702703,
+      "source": "jv_timesnet_e2_s0_final-epoch_120fcae9e3982db0"
+    },
+    1
+  ],
+  "UW": [
+    {
+      "seed": 0,
+      "baseline": 0.875,
+      "fic": 0.871875,
+      "gain": -0.003125,
+      "source": "uw_timesnet_e2_s0_final-epoch_50b8e5c5120c343a"
+    },
+    1
+  ]
+}

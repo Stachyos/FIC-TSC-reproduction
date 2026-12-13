@@ -1,0 +1,49 @@
+{
+  "plan_id": "94aabd55e3368160",
+  "datasets": [
+    "Epilepsy"
+  ],
+  "seeds": [
+    0
+  ],
+  "epochs": 1500,
+  "ensemble_size": 5,
+  "code_revision": "fb9d07968594a9ef",
+  "training": {
+    "epochs": 1500,
+    "batch_size": null,
+    "optimizer": "adamw",
+    "lr": 0.005,
+    "weight_decay": 0.0001,
+    "scheduler": "none",
+    "fic_enabled": true,
+    "fic_epsilon": 2.0,
+    "patience": 0,
+    "val_fraction": 0.0,
+    "normalization": "train",
+    "device": "auto",
+    "data_dir": "data",
+    "ensemble_size": 5,
+    "max_train": null,
+    "max_test": null,
+    "auto_batch": false,
+    "model": "fic_tsc",
+    "batch_size_policy": "fic_uni_by_archive",
+    "requested_batch_size": null,
+    "profile": "benchmark",
+    "model_config": {},
+    "checkpoint_metric": "final_epoch"
+  },
+  "created_at": "2026-11-24T16:52:43.576882+00:00",
+  "runs": {
+    "Epilepsy/seed_0": {
+      "dataset": "Epilepsy",
+      "seed": 0,
+      "state": "complete",
+      "updated_at": "2026-12-13T14:38:31.647341+00:00",
+      "output_dir": "results/main/runs/Epilepsy"
+    }
+  },
+  "source_plan_sha256": "b251479453f40ca11f168ff6284a0ea2afb535d9ec6b93e7e19cb0b3b437b216",
+  "single_run": true
+}

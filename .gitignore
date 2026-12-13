@@ -8,10 +8,9 @@ __pycache__/
 .ruff_cache/
 *.pyc
 data/
-results/
 pretrained/
 .cache/
-.idea/
+.idea/workspace.xml
 .pytest_tmp*/
 .wheels/
 *.egg-info/
@@ -26,3 +25,7 @@ pretrained/
 *.pdf
 .DS_Store
 Thumbs.db
+!results/**/*.pt
+!results/**/*.pth
+!results/**/*.npy
+!results/**/*.npz

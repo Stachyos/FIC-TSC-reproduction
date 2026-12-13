@@ -1,0 +1,10 @@
+{
+  "format_version": 2,
+  "fingerprint": "36963e0086f4dbbd3aa7401e0500901649cdfb15bde155c07626abfed91da596",
+  "state": "completed",
+  "epoch": 1500,
+  "target_epochs": 1500,
+  "selection_metric": "final_epoch",
+  "seed": 2,
+  "updated_at": "2026-12-13T19:10:48.879452+00:00"
+}

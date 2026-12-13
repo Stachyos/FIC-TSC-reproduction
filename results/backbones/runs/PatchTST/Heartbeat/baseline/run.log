@@ -1,0 +1,246 @@
+Experiment seed: 0
+Using GPU
+Args in experiment:
+[1mBasic Config[0m
+  Task Name:          classification      Is Training:        1                   
+  Model ID:           Heartbeat           Model:              PatchTST            
+
+[1mData Loader[0m
+  Data:               UEA                 Root Path:          .\data\UEA\Heartbeat
+  Data Path:          ETTh1.csv           Features:           M                   
+  Target:             OT                  Freq:               h                   
+  Checkpoints:        ./checkpoints/      
+
+[1mModel Parameters[0m
+  Top k:              3                   Num Kernels:        6                   
+  Enc In:             7                   Dec In:             7                   
+  C Out:              7                   d model:            128                 
+  n heads:            8                   e layers:           3                   
+  d layers:           1                   d FF:               256                 
+  Moving Avg:         25                  Factor:             1                   
+  Distil:             1                   Dropout:            0.1                 
+  Embed:              timeF               Activation:         gelu                
+
+[1mRun Parameters[0m
+  Num Workers:        0                   Itr:                1                   
+  Train Epochs:       100                 Batch Size:         16                  
+  Patience:           3                   Learning Rate:      0.001               
+  Des:                Exp                 Loss:               MSE                 
+  Lradj:              type1               Use Amp:            0                   
+
+[1mGPU[0m
+  Use GPU:            1                   GPU:                0                   
+  Use Multi GPU:      0                   Devices:            0,1,2,3             
+
+[1mDe-stationary Projector Params[0m
+  P Hidden Dims:      128, 128            P Hidden Layers:    2                   
+
+Use GPU: cuda:0
+204
+🚀 Lazy Loading: PatchTST ...
+>>>>>>>start training : classification_Heartbeat_PatchTST_UEA_ftM_sl405_ll48_pl0_dm128_nh8_el3_dl1_df256_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0>>>>>>>>>>>>>>>>>>>>>>>>>>
+204
+Epoch: 1 cost time: 17.050692796707153
+Epoch: 1, Steps: 13 | Train Loss: 0.776
+Epoch: 2 cost time: 1.3239428997039795
+Epoch: 2, Steps: 13 | Train Loss: 0.401
+Epoch: 3 cost time: 1.365572452545166
+Epoch: 3, Steps: 13 | Train Loss: 0.237
+Epoch: 4 cost time: 1.3289849758148193
+Epoch: 4, Steps: 13 | Train Loss: 0.077
+Epoch: 5 cost time: 1.3025288581848145
+Epoch: 5, Steps: 13 | Train Loss: 0.119
+Epoch: 6 cost time: 1.3484725952148438
+Epoch: 6, Steps: 13 | Train Loss: 0.273
+Epoch: 7 cost time: 1.3326880931854248
+Epoch: 7, Steps: 13 | Train Loss: 0.530
+Epoch: 8 cost time: 1.3646254539489746
+Epoch: 8, Steps: 13 | Train Loss: 0.152
+Epoch: 9 cost time: 1.3301417827606201
+Epoch: 9, Steps: 13 | Train Loss: 0.093
+Epoch: 10 cost time: 1.2699239253997803
+Epoch: 10, Steps: 13 | Train Loss: 0.044
+Epoch: 11 cost time: 1.2823913097381592
+Epoch: 11, Steps: 13 | Train Loss: 0.262
+Epoch: 12 cost time: 1.2530765533447266
+Epoch: 12, Steps: 13 | Train Loss: 0.187
+Epoch: 13 cost time: 1.2166404724121094
+Epoch: 13, Steps: 13 | Train Loss: 0.070
+Epoch: 14 cost time: 1.2248895168304443
+Epoch: 14, Steps: 13 | Train Loss: 0.405
+Epoch: 15 cost time: 1.232856273651123
+Epoch: 15, Steps: 13 | Train Loss: 0.269
+Epoch: 16 cost time: 1.2191095352172852
+Epoch: 16, Steps: 13 | Train Loss: 0.346
+Epoch: 17 cost time: 1.2154607772827148
+Epoch: 17, Steps: 13 | Train Loss: 1.091
+Epoch: 18 cost time: 1.2227253913879395
+Epoch: 18, Steps: 13 | Train Loss: 0.084
+Epoch: 19 cost time: 1.2278664112091064
+Epoch: 19, Steps: 13 | Train Loss: 0.159
+Epoch: 20 cost time: 1.218787431716919
+Epoch: 20, Steps: 13 | Train Loss: 0.015
+Epoch: 21 cost time: 1.2254416942596436
+Epoch: 21, Steps: 13 | Train Loss: 0.000
+Epoch: 22 cost time: 1.221189022064209
+Epoch: 22, Steps: 13 | Train Loss: 0.000
+Epoch: 23 cost time: 1.218498706817627
+Epoch: 23, Steps: 13 | Train Loss: 0.000
+Epoch: 24 cost time: 1.2338340282440186
+Epoch: 24, Steps: 13 | Train Loss: 0.000
+Epoch: 25 cost time: 1.2246510982513428
+Epoch: 25, Steps: 13 | Train Loss: 0.001
+Epoch: 26 cost time: 1.2231526374816895
+Epoch: 26, Steps: 13 | Train Loss: 0.002
+Epoch: 27 cost time: 1.228682041168213
+Epoch: 27, Steps: 13 | Train Loss: 0.000
+Epoch: 28 cost time: 1.2288622856140137
+Epoch: 28, Steps: 13 | Train Loss: 0.005
+Epoch: 29 cost time: 1.2223083972930908
+Epoch: 29, Steps: 13 | Train Loss: 0.001
+Epoch: 30 cost time: 1.2299299240112305
+Epoch: 30, Steps: 13 | Train Loss: 0.000
+Epoch: 31 cost time: 1.2228007316589355
+Epoch: 31, Steps: 13 | Train Loss: 0.000
+Epoch: 32 cost time: 1.220407247543335
+Epoch: 32, Steps: 13 | Train Loss: 0.000
+Epoch: 33 cost time: 1.2055470943450928
+Epoch: 33, Steps: 13 | Train Loss: 0.000
+Epoch: 34 cost time: 1.2173981666564941
+Epoch: 34, Steps: 13 | Train Loss: 0.000
+Epoch: 35 cost time: 1.2297310829162598
+Epoch: 35, Steps: 13 | Train Loss: 0.000
+Epoch: 36 cost time: 1.2054550647735596
+Epoch: 36, Steps: 13 | Train Loss: 0.000
+Epoch: 37 cost time: 1.231475830078125
+Epoch: 37, Steps: 13 | Train Loss: 0.000
+Epoch: 38 cost time: 1.2213633060455322
+Epoch: 38, Steps: 13 | Train Loss: 0.000
+Epoch: 39 cost time: 1.2373497486114502
+Epoch: 39, Steps: 13 | Train Loss: 0.000
+Epoch: 40 cost time: 1.466989517211914
+Epoch: 40, Steps: 13 | Train Loss: 0.000
+Epoch: 41 cost time: 1.436314344406128
+Epoch: 41, Steps: 13 | Train Loss: 0.000
+Epoch: 42 cost time: 1.4482190608978271
+Epoch: 42, Steps: 13 | Train Loss: 0.000
+Epoch: 43 cost time: 1.4590048789978027
+Epoch: 43, Steps: 13 | Train Loss: 0.000
+Epoch: 44 cost time: 1.4494178295135498
+Epoch: 44, Steps: 13 | Train Loss: 0.000
+Epoch: 45 cost time: 1.4630780220031738
+Epoch: 45, Steps: 13 | Train Loss: 0.000
+Epoch: 46 cost time: 1.45566725730896
+Epoch: 46, Steps: 13 | Train Loss: 0.000
+Epoch: 47 cost time: 1.386713981628418
+Epoch: 47, Steps: 13 | Train Loss: 0.000
+Epoch: 48 cost time: 1.6661391258239746
+Epoch: 48, Steps: 13 | Train Loss: 0.000
+Epoch: 49 cost time: 1.6063740253448486
+Epoch: 49, Steps: 13 | Train Loss: 0.000
+Epoch: 50 cost time: 1.2146599292755127
+Epoch: 50, Steps: 13 | Train Loss: 0.000
+Epoch: 51 cost time: 1.2042248249053955
+Epoch: 51, Steps: 13 | Train Loss: 0.000
+Epoch: 52 cost time: 1.2060089111328125
+Epoch: 52, Steps: 13 | Train Loss: 0.000
+Epoch: 53 cost time: 1.6359353065490723
+Epoch: 53, Steps: 13 | Train Loss: 0.000
+Epoch: 54 cost time: 1.8194353580474854
+Epoch: 54, Steps: 13 | Train Loss: 0.000
+Epoch: 55 cost time: 1.8387649059295654
+Epoch: 55, Steps: 13 | Train Loss: 0.000
+Epoch: 56 cost time: 1.8462541103363037
+Epoch: 56, Steps: 13 | Train Loss: 0.000
+Epoch: 57 cost time: 1.3576984405517578
+Epoch: 57, Steps: 13 | Train Loss: 0.000
+Epoch: 58 cost time: 0.9293572902679443
+Epoch: 58, Steps: 13 | Train Loss: 0.000
+Epoch: 59 cost time: 0.8558299541473389
+Epoch: 59, Steps: 13 | Train Loss: 0.000
+Epoch: 60 cost time: 0.7231557369232178
+Epoch: 60, Steps: 13 | Train Loss: 0.000
+Epoch: 61 cost time: 0.6498644351959229
+Epoch: 61, Steps: 13 | Train Loss: 0.000
+Epoch: 62 cost time: 0.6798248291015625
+Epoch: 62, Steps: 13 | Train Loss: 0.000
+Epoch: 63 cost time: 0.6500568389892578
+Epoch: 63, Steps: 13 | Train Loss: 0.000
+Epoch: 64 cost time: 0.6622984409332275
+Epoch: 64, Steps: 13 | Train Loss: 0.000
+Epoch: 65 cost time: 0.6616835594177246
+Epoch: 65, Steps: 13 | Train Loss: 0.000
+Epoch: 66 cost time: 0.6828019618988037
+Epoch: 66, Steps: 13 | Train Loss: 0.000
+Epoch: 67 cost time: 0.8279438018798828
+Epoch: 67, Steps: 13 | Train Loss: 0.000
+Epoch: 68 cost time: 0.8522686958312988
+Epoch: 68, Steps: 13 | Train Loss: 0.000
+Epoch: 69 cost time: 0.8082907199859619
+Epoch: 69, Steps: 13 | Train Loss: 0.000
+Epoch: 70 cost time: 0.8372523784637451
+Epoch: 70, Steps: 13 | Train Loss: 0.000
+Epoch: 71 cost time: 0.8356318473815918
+Epoch: 71, Steps: 13 | Train Loss: 0.000
+Epoch: 72 cost time: 0.8454909324645996
+Epoch: 72, Steps: 13 | Train Loss: 0.000
+Epoch: 73 cost time: 0.8089632987976074
+Epoch: 73, Steps: 13 | Train Loss: 0.000
+Epoch: 74 cost time: 0.7829229831695557
+Epoch: 74, Steps: 13 | Train Loss: 0.000
+Epoch: 75 cost time: 0.9419057369232178
+Epoch: 75, Steps: 13 | Train Loss: 0.000
+Epoch: 76 cost time: 1.430281162261963
+Epoch: 76, Steps: 13 | Train Loss: 0.000
+Epoch: 77 cost time: 1.4135732650756836
+Epoch: 77, Steps: 13 | Train Loss: 0.000
+Epoch: 78 cost time: 1.486985206604004
+Epoch: 78, Steps: 13 | Train Loss: 0.000
+Epoch: 79 cost time: 1.5192828178405762
+Epoch: 79, Steps: 13 | Train Loss: 0.000
+Epoch: 80 cost time: 1.3931667804718018
+Epoch: 80, Steps: 13 | Train Loss: 0.000
+Epoch: 81 cost time: 1.2749948501586914
+Epoch: 81, Steps: 13 | Train Loss: 0.000
+Epoch: 82 cost time: 1.4451014995574951
+Epoch: 82, Steps: 13 | Train Loss: 0.000
+Epoch: 83 cost time: 1.5079925060272217
+Epoch: 83, Steps: 13 | Train Loss: 0.000
+Epoch: 84 cost time: 1.4751858711242676
+Epoch: 84, Steps: 13 | Train Loss: 0.000
+Epoch: 85 cost time: 1.4293944835662842
+Epoch: 85, Steps: 13 | Train Loss: 0.000
+Epoch: 86 cost time: 1.4429185390472412
+Epoch: 86, Steps: 13 | Train Loss: 0.000
+Epoch: 87 cost time: 1.6932384967803955
+Epoch: 87, Steps: 13 | Train Loss: 0.000
+Epoch: 88 cost time: 0.9007728099822998
+Epoch: 88, Steps: 13 | Train Loss: 0.000
+Epoch: 89 cost time: 0.6560447216033936
+Epoch: 89, Steps: 13 | Train Loss: 0.000
+Epoch: 90 cost time: 0.6635913848876953
+Epoch: 90, Steps: 13 | Train Loss: 0.000
+Epoch: 91 cost time: 0.6671969890594482
+Epoch: 91, Steps: 13 | Train Loss: 0.000
+Epoch: 92 cost time: 0.6519837379455566
+Epoch: 92, Steps: 13 | Train Loss: 0.000
+Epoch: 93 cost time: 0.6618762016296387
+Epoch: 93, Steps: 13 | Train Loss: 0.000
+Epoch: 94 cost time: 0.6789705753326416
+Epoch: 94, Steps: 13 | Train Loss: 0.000
+Epoch: 95 cost time: 0.7241830825805664
+Epoch: 95, Steps: 13 | Train Loss: 0.000
+Epoch: 96 cost time: 0.6836085319519043
+Epoch: 96, Steps: 13 | Train Loss: 0.000
+Epoch: 97 cost time: 1.0906877517700195
+Epoch: 97, Steps: 13 | Train Loss: 0.000
+Epoch: 98 cost time: 1.0398235321044922
+Epoch: 98, Steps: 13 | Train Loss: 0.000
+Epoch: 99 cost time: 1.2898986339569092
+Epoch: 99, Steps: 13 | Train Loss: 0.000
+Epoch: 100 cost time: 1.297192096710205
+Epoch: 100, Steps: 13 | Train Loss: 0.000
+>>>>>>>testing : classification_Heartbeat_PatchTST_UEA_ftM_sl405_ll48_pl0_dm128_nh8_el3_dl1_df256_expand2_dc4_fc1_ebtimeF_dtTrue_Exp_0<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+205
+test shape: torch.Size([205, 2]) torch.Size([205, 1])
+accuracy:0.6585365853658537

@@ -1,0 +1,7 @@
+2026-12-14 00:32:16.118047 ['.\\.local\\tslib-env\\Scripts\\python.exe', '-u', 'timesnet-patchtst/run_pair.py', '--model', 'TimesNet', '--dataset', 'UWaveGestureLibrary', '--epsilon', '2', '--seed', '0']
+warning: in the working copy of 'data_provider/data_loader.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'exp/exp_classification.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.py', LF will be replaced by CRLF the next time Git touches it
+Training baseline. Log: .\results\tslib\run-h4wb7nws\baseline\run.log
+Training fic. Log: .\results\tslib\run-h4wb7nws\fic\run.log
+Baseline 87.50%, +FIC 87.19%
