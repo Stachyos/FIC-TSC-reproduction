@@ -18,8 +18,8 @@ def write_ts(path: Path, rows: list[str], *, timestamps=False):
 
 
 def test_exact_catalog_and_aliases():
-    assert len(UEA26) == len(set(UEA26)) == 26
-    assert len(UEA30) == 30
+    assert len(UEA26) == len(set(UEA26)) == 25
+    assert len(UEA30) == 29
     assert len(UCR85) == len(set(UCR85)) == 85
     assert set(UEA30) - set(UEA26) == {
         "CharacterTrajectories", "DuckDuckGeese", "EigenWorms", "ERing"
@@ -28,7 +28,7 @@ def test_exact_catalog_and_aliases():
     assert resolve_dataset("CinC_ECG_torso") == ("CinCECGTorso", "UCR")
     assert resolve_dataset("Phoneme") == ("Phoneme", "UCR")
     assert resolve_dataset("PhonemeSpectra") == ("PhonemeSpectra", "UEA")
-    assert len(get_datasets("all")) == 111
+    assert len(get_datasets("all")) == 110
     assert get_datasets("smoke,Coffee") == ["BasicMotions", "Coffee"]
 
 

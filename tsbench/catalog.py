@@ -4,7 +4,7 @@ UEA30 = (
     "ArticularyWordRecognition", "AtrialFibrillation", "BasicMotions",
     "CharacterTrajectories", "Cricket", "DuckDuckGeese", "EigenWorms",
     "Epilepsy", "EthanolConcentration", "ERing", "FaceDetection",
-    "FingerMovements", "HandMovementDirection", "Handwriting", "Heartbeat",
+    "HandMovementDirection", "Handwriting", "Heartbeat",
     "JapaneseVowels", "Libras", "LSST", "InsectWingbeat", "MotorImagery",
     "NATOPS", "PenDigits", "PEMS-SF", "PhonemeSpectra", "RacketSports",
     "SelfRegulationSCP1", "SelfRegulationSCP2", "SpokenArabicDigits",

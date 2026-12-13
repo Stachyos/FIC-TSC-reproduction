@@ -24,7 +24,7 @@ def deterministic_cpu(monkeypatch):
     torch.set_num_threads(previous)
 
 
-def synthetic_dataset(name='FingerMovements', archive='UEA', count=16, channels=2):
+def synthetic_dataset(name='UWaveGestureLibrary', archive='UEA', count=16, channels=2):
     rng = np.random.default_rng(53)
     X = rng.normal(3, 2, size=(count, channels, 12)).astype(np.float32)
     y = np.tile([0, 1], (count + 1) // 2)[:count].astype(np.int64)

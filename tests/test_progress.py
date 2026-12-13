@@ -155,15 +155,15 @@ def test_completed_training_remains_counted_after_a_failed_test(tmp_path, capsys
 
 
 def test_fic_status_uses_fic_namespace_and_ignores_old_baseline_directories(tmp_path, capsys):
-    plan = progress.prepare_plan(tmp_path, ['FingerMovements', 'Heartbeat'], [0],
+    plan = progress.prepare_plan(tmp_path, ['UWaveGestureLibrary', 'Heartbeat'], [0],
                                  options(model='fic_tsc', batch_size=None))
-    active = tmp_path / 'fic_tsc' / 'FingerMovements' / 'seed_0' / 'active'
+    active = tmp_path / 'fic_tsc' / 'UWaveGestureLibrary' / 'seed_0' / 'active'
     old_baseline = tmp_path / 'itime' / 'Heartbeat' / 'seed_0' / 'old'
     for folder in (active, old_baseline):
         for member in range(5):
             write_json(folder / f'member_{member}' / 'training_complete.json',
                        {'result': {'epochs_trained': 1500}})
-    progress.update_plan(tmp_path, plan, 'FingerMovements', 0, 'trained', output_dir=str(active))
+    progress.update_plan(tmp_path, plan, 'UWaveGestureLibrary', 0, 'trained', output_dir=str(active))
     progress.update_plan(tmp_path, plan, 'Heartbeat', 0, 'complete', output_dir=str(old_baseline))
     write_json(old_baseline / 'metrics.json', {'model': 'itime'})
     progress.show_status(tmp_path)
