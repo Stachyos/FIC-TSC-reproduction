@@ -16,8 +16,7 @@ def parser():
     p = argparse.ArgumentParser(description="Train and evaluate FIC-TSC Uni. on UCR/UEA datasets")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
-    doctor = sub.add_parser("doctor")
-    doctor.add_argument("--locked", action="store_true", help="Check the full Windows CUDA lock")
+    sub.add_parser("doctor")
     study = sub.add_parser("study", help="Plan, run or report the complete 24-dataset study")
     study.add_argument(
         "action", choices=["plan", "status", "run", "report", "figures", "verify", "export"]
@@ -317,10 +316,6 @@ def main(argv=None):
             print(f"  {resolve_dataset(name)[1]}  {name}")
         return 0
     if args.command == "doctor":
-        if args.locked:
-            from .environment import check_lock
-
-            return check_lock()
         from .runner import environment
 
         print(json.dumps(environment(), ensure_ascii=False, indent=2))

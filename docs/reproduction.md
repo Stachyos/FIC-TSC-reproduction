@@ -2,22 +2,11 @@
 
 [Project](../README.md) · [Results](../reports/README.md) · [Backbone setup](backbones.md)
 
-## Reference environment
+## Setup
 
-The [Windows x86-64 lock](../requirements-cu130.lock) pins the full study environment, including the CUDA 13.0 build of PyTorch 2.11.0, the two optional backbones and transitive dependencies. The hashes select wheels for [CPython 3.13.9](../.python-version). Start with that interpreter and a compatible NVIDIA driver. Run these commands in PowerShell from the repository root.
+Use Python 3.11 or later. Run `python -m pip install -r requirements.txt` from the repository root. The comments in [requirements.txt](../requirements.txt) list the tested versions. Run `python main.py doctor` to inspect the active environment.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-cu130.lock
-python main.py doctor --locked
-python main.py doctor
-python -m experiments.backbones.setup
-```
-
-`doctor --locked` checks the active interpreter and package versions. `doctor` reports the GPU and CUDA availability. Setup uses Git to fetch the pinned model code. The study uses `.local/tslib-env` for backbone jobs if it exists. Pass `--tslib-python .venv/Scripts/python.exe` to use the new environment for those jobs too.
-
-For offline result checks or a different platform, use [requirements.txt](../requirements.txt) for the pinned core packages. Other platforms need their own compatible [PyTorch build](https://pytorch.org/get-started/locally/) and [backbone setup](backbones.md) for full training. Hardware and library differences can affect training and timing.
+For the full study, install a compatible [CUDA build of PyTorch](https://pytorch.org/get-started/locally/) and complete the [backbone setup](backbones.md). The study uses the interpreter in `.local/tslib-env` if present. Override it with `study run --tslib-python PATH`.
 
 ## Full study
 
