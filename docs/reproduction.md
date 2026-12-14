@@ -32,7 +32,7 @@ The runner skips completed tasks and evaluates trained ensembles. It checks the 
 
 ## Reading the files
 
-Each experiment has its own directory under `results/` locally and [reports/](../reports/) in Git. Paths in a CSV start at the corresponding root. Study runs keep the dataset, condition and model in the directory hierarchy. The plan and settings files record seeds, epochs, dates and revisions.
+The repository includes the full outputs in [results/](../results/) and a portable copy of each experiment in [reports/](../reports/). Paths in a CSV start at the corresponding root. Study runs keep the dataset, condition and model in the directory hierarchy. The plan and settings files record seeds, epochs, dates and revisions.
 
 | Experiment | Files within the experiment |
 | --- | --- |
@@ -47,11 +47,11 @@ The local training plan stores the original weights once. The report writer copi
 
 ## Timing
 
-The study measures FIC before SAM on the same GPU. Each member contributes 100 timed updates after 20 warm-up steps. The four datasets use ε = 2 and ρ = 0.05 throughout. To measure an existing pair manually in a fresh timing directory, run the following commands.
+The study measures FIC before SAM on the same GPU. Each member contributes 100 timed updates after 20 warm-up steps. The four datasets use ε = 2 and ρ = 0.05 throughout. The default commands reuse validated records offline. For a fresh comparison, download the dataset and run both commands on the same GPU with the same code, PyTorch version and output root. Each record goes under `<output-dir>/<dataset>/<method>/`. Repeating the commands checks and reuses the saved measurements. Choose a new root for another measurement.
 
 ```bash
-python -m experiments.timing --dataset Heartbeat --method fic --reuse-training results/main/runs/Heartbeat
-python -m experiments.timing --dataset Heartbeat --method sam --reuse-training results/sam/runs/Heartbeat/sam
+python -m experiments.timing --dataset Heartbeat --method fic --reuse-training results/main/runs/Heartbeat --output-dir .local/repeats/timing
+python -m experiments.timing --dataset Heartbeat --method sam --reuse-training results/sam/runs/Heartbeat/sam --output-dir .local/repeats/timing
 ```
 
 ## Train and test a single plan
@@ -81,6 +81,8 @@ python main.py run --suite selected8
 New plans use `results/custom/`. Testing requires a final-epoch plan with experiment seed 0. Recovery checkpoints are specific to their training protocol and training code revision. Use a separate output directory for new training after a code change.
 
 With unchanged training settings and source code, a later command can add datasets to the same experiment plan. Completed members/runs are reused. `test` only evaluates saved weights; it does not train or refit preprocessing. Its dataset selection must belong to the saved plan.
+
+If a new evaluation fails, the study runner retries evaluation from completed training records. If you repeat a completed evaluation, a failed attempt preserves the previous predictions, metrics and completion status. Check the command's exit status and `test_failures.json` for errors.
 
 ## Datasets
 

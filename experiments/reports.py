@@ -1,7 +1,6 @@
 """Build tables from verified predictions and measurements, without retraining."""
 
 import csv
-import re
 from math import isclose, isfinite
 from shutil import copyfile
 from statistics import fmean
@@ -19,6 +18,7 @@ from .layout import (
     SHARPNESS,
     TIMINGS,
     checked_run,
+    checked_training,
     condition_root,
     main_runs,
     pair_root,
@@ -95,89 +95,97 @@ def ablation_rows():
     return rows
 
 
-def read_predictions(root, group):
-    import numpy as np
-
-    (file,) = (root / group / "test_results").glob("*/test_predictions.npz")
-    with np.load(file, allow_pickle=False) as scores:
-        actual, predicted = scores["actual"], scores["predicted"]
-    if actual.ndim != 1 or predicted.shape != actual.shape or not len(actual):
-        raise ValueError(f"{file}: invalid prediction arrays")
-    correct = int(np.count_nonzero(actual == predicted))
-    log = (root / group / "run.log").read_text(encoding="utf-8", errors="replace")
-    (reported,) = re.findall(r"^accuracy:([0-9.]+)$", log, flags=re.MULTILINE)
-    if abs(float(reported) - correct / len(actual)) > 1e-12:
-        raise ValueError(f"{file}: saved predictions disagree with score")
-    return actual, correct
-
-
 def pair_row(dataset, model):
-    import numpy as np
+    from .backbones.run_pair import read_pair
 
     root = pair_root(dataset, model)
-    if not (root / "comparison.csv").is_file():
-        raise FileNotFoundError(f"Missing {model} pair for {dataset}")
-    cfg = read_json(root / "protocol.json")
-    if (cfg["model"], cfg["dataset"], cfg["seed"], cfg["fic_epsilon"], cfg["model_selection"]) != (
-        model,
-        dataset,
-        0,
-        2,
-        "final-epoch",
-    ):
-        raise ValueError(f"Unexpected comparison protocol in {root}")
-    actual, baseline = read_predictions(root, "baseline")
-    other, fic = read_predictions(root, "fic")
-    n = len(actual)
-    if n != cfg["test_samples"] or not np.array_equal(actual, other):
-        raise ValueError(f"Mismatched labels in {root}")
-    with (root / "comparison.csv").open(encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
-    if [(r["group"], int(r["epochs_trained"]), int(r["correct"])) for r in rows] != [
-        ("baseline", cfg["train_epochs"], baseline),
-        ("fic", cfg["train_epochs"], fic),
-    ]:
-        raise ValueError(f"Unexpected epochs or test counts in {root}")
+    baseline, fic = read_pair(root, model, dataset)
     return dict(
         model=model,
         dataset=dataset,
         seed=0,
-        epoch=cfg["train_epochs"],
-        baseline=baseline / n,
-        fic=fic / n,
-        gain_pp=100 * (fic - baseline) / n,
+        epoch=baseline["epochs_trained"],
+        baseline=baseline["accuracy"],
+        fic=fic["accuracy"],
+        gain_pp=100 * (fic["correct"] - baseline["correct"]) / baseline["test_samples"],
         source=root.relative_to(RESULTS).as_posix(),
     )
 
 
-def timing_row(dataset, method):
-    path = timing_root(dataset, method)
+def read_timing(path, dataset, method, folder):
+    """Validate a stored measurement against its training source, independent of this GPU."""
+
     if not (path / "result.json").is_file():
         raise FileNotFoundError(f"Missing timing for {dataset}/{method}")
     record = read_json(path / "result.json")
     sam = method == "sam"
     eps = None if sam else 2
-    training = condition_root(dataset, sam=True) if sam else condition_root(dataset, 2)
-    metric = score(training, dataset, eps, sam=sam)
+    cfg = checked_training(folder, dataset, eps, sam=sam)
+    state = read_json(path / "state.json")
+    metric = read_json(folder / "metrics.json")
+    launch = read_json(path / "launch.json")
+    if not launch.get("source_sha256") or launch["gpu"] != record["gpu"]:
+        raise ValueError(f"Missing or inconsistent timing provenance in {path}")
     samples = [x for m in record["members"] for x in m["measured_seconds"]]
     if (
         not record["validated"]
+        or state["phase"] != "complete"
+        or not state["validated"]
+        or cfg["archive"] != "UEA"
+        or record["training_revision"] != cfg["code_revision"]
+        or metric["dataset"] != dataset
+        or metric["n_val"] != 0
+        or metric["checkpoint_metric"] != "final_epoch"
+        or record["test_samples"] <= 0
+        or record["test_samples"] != metric["n_test"]
+        or not isclose(record["correct"] / record["test_samples"], record["accuracy"])
         or record["dataset"] != dataset
         or record["method"] != method
         or record["comparison_epsilon"] != 2
         or record["fic_epsilon"] != eps
         or record["sam_rho"] != (0.05 if sam else None)
+        or record["member_seeds"] != list(range(5))
         or [m["seed"] for m in record["members"]] != list(range(5))
         or any(
-            m["final_epoch"] != 1500 or len(m["measured_seconds"]) != 100 or m["warmup"] != 20
+            m["final_epoch"] != 1500
+            or len(m["measured_seconds"]) != 100
+            or m["warmup"] != 20
+            or m["iterations"] != 100
+            or not isclose(fmean(m["measured_seconds"]), m["mean_iteration_seconds"])
             for m in record["members"]
         )
         or not all(isfinite(x) and x > 0 for x in samples)
         or not isclose(fmean(samples), record["mean_iteration_seconds"])
         or not isclose(metric["accuracy"], record["accuracy"])
-        or (REPO / record["output_dir"]).resolve() != (RESULTS / metric["output_dir"]).resolve()
+        or (REPO / record["output_dir"]).resolve() != folder.resolve()
     ):
         raise ValueError(f"Invalid benchmark in {path}")
+    return record
+
+
+def check_pair(fic_path, sam_path):
+    if not (fic_path / "result.json").is_file():
+        raise FileNotFoundError(f"Missing matching FIC timing at {fic_path}")
+    fic, sam = (read_json(p / "result.json") for p in (fic_path, sam_path))
+    left, right = (read_json(REPO / r["output_dir"] / "config.json") for r in (fic, sam))
+    if any(left[k] != right[k] for k in ("dataset_identity", "model_config")):
+        raise ValueError("FIC and SAM used different data or model settings")
+    if any(fic[k] != sam[k] for k in ("gpu", "torch_version", "dataset", "comparison_epsilon")) or (
+        read_json(fic_path / "launch.json")["source_sha256"]
+        != read_json(sam_path / "launch.json")["source_sha256"]
+    ):
+        raise ValueError("FIC and SAM were measured under different conditions")
+
+
+def timing_row(dataset, method):
+    path = timing_root(dataset, method)
+    sam = method == "sam"
+    eps = None if sam else 2
+    training = condition_root(dataset, eps, sam=sam)
+    metric = score(training, dataset, eps, sam=sam)
+    record = read_timing(path, dataset, method, training)
+    if sam:
+        check_pair(timing_root(dataset, "fic"), path)
     return dict(
         dataset=dataset,
         method=method,
@@ -185,7 +193,7 @@ def timing_row(dataset, method):
         fic_epsilon=eps,
         sam_rho=record["sam_rho"],
         accuracy=record["accuracy"],
-        mean_iteration_seconds=fmean(samples),
+        mean_iteration_seconds=fmean(x for m in record["members"] for x in m["measured_seconds"]),
         gpu=record["gpu"],
         output_dir=metric["output_dir"],
         timing_record=(path / "result.json").relative_to(RESULTS).as_posix(),

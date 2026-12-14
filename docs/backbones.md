@@ -5,7 +5,9 @@ for Figures 6 and 7 of [FIC-TSC](https://proceedings.mlr.press/v267/chen25cq.htm
 The TimesNet experiments cover Handwriting, Heartbeat, JapaneseVowels and
 UWaveGestureLibrary. PatchTST supports the same four datasets using the settings in the pinned upstream classification script. [The current results](../reports/backbones/summary.csv) cover those four datasets for each backbone.
 
-## Setup
+## Setup for new training
+
+You can read the included pairs with the commands below without setting up Time-Series-Library, downloading datasets or using a GPU. The runner verifies the recorded settings, logs and predictions. It accepts historical source hashes only for protocols matching the published checksum manifest. When the raw data is present, it also checks the split hashes.
 
 Run these commands from the repository root. The original runs used Python 3.13
 and PyTorch 2.10 with CUDA. Use a CUDA-enabled PyTorch installation for your
@@ -33,8 +35,9 @@ python -m experiments.backbones.run_pair --model TimesNet --dataset Heartbeat --
 python -m experiments.backbones.run_pair --model PatchTST --dataset Heartbeat --seed 0 --epsilon 2
 ```
 
-Each invocation trains one baseline and one FIC model, both with seed 0.
-The full study runs both backbones on all four datasets with `python main.py study run`.
+Each command reuses a verified pair if available. Otherwise it trains one baseline and one FIC model with seed 0. To run a fresh comparison without changing the included results, complete the setup above and add `--output-dir .local/repeats/backbones`. The runner stores each pair under `<output-dir>/<model>/<dataset>/`. Use a new directory if the code or settings change.
+
+The full study covers both backbones on all four datasets with `python main.py study run`.
 
 Outputs go to `results/backbones/runs/`. Each completed pair has a protocol file, a
 comparison CSV, commands, logs, checkpoints and test predictions. An interrupted

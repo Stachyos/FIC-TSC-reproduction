@@ -131,3 +131,27 @@ def test_single_run_plan_cannot_be_reused_for_another_dataset(tmp_path):
 def test_export_requires_new_destination(tmp_path):
     with pytest.raises(FileExistsError, match="new export directory"):
         cli.main(["study", "export", "--destination", str(tmp_path)])
+
+
+@pytest.mark.parametrize("state", ["testing", "failed", "interrupted", "running"])
+def test_recover_evaluation_without_retraining(empty_study, state):
+    root = layout.condition_root("Heartbeat", 2)
+    root.mkdir(parents=True)
+    (root / "run_plan.json").write_text(
+        json.dumps({"runs": {"Heartbeat/seed_0": {"state": state}}})
+    )
+    (root / "training_result.json").write_text("{}")
+    for method in ("fic", "sam"):
+        marker = layout.timing_root("Heartbeat", method) / "result.json"
+        marker.parent.mkdir(parents=True)
+        marker.write_text("{}")
+    jobs = [j for j in study.jobs() if j.dataset == "Heartbeat"]
+    assert next(j for j in jobs if j.label == "eps2").command[2] == "test"
+    assert all(j.command for j in jobs if j.stage == "timing")
+
+
+def test_failed_training_without_completed_weights_resumes_training(empty_study):
+    (empty_study / "run_plan.json").write_text(
+        json.dumps({"runs": {"Heartbeat/seed_0": {"state": "failed"}}})
+    )
+    assert study.ensemble("main", "Heartbeat", empty_study, 2).command[2] == "run"

@@ -8,12 +8,13 @@ import os
 import re
 import subprocess
 import sys
+from math import isclose
 from pathlib import Path
 from tempfile import mkdtemp
 
 import numpy as np
 
-from ..layout import REPO, pair_root
+from ..layout import ARCHIVE, REPO, pair_root, read_json
 
 MODULE = Path(__file__).resolve().parent
 UPSTREAMS = {
@@ -64,6 +65,9 @@ def ensure_upstream(model="TimesNet"):
 
 def read_group(directory, group, epsilon, test_samples):
     (path,) = (directory / "test_results").glob("*/test_predictions.npz")
+    checkpoint = directory / "checkpoints" / path.parent.name / "checkpoint.pth"
+    if not checkpoint.is_file() or not checkpoint.stat().st_size:
+        raise ValueError(f"Missing final checkpoint in {directory}")
     with np.load(path, allow_pickle=False) as scores:
         truth, predicted = scores["actual"], scores["predicted"]
     if truth.shape != (test_samples,) or predicted.shape != truth.shape:
@@ -75,9 +79,15 @@ def read_group(directory, group, epsilon, test_samples):
     (reported_accuracy,) = re.findall(r"^accuracy:([0-9.]+)$", logs, flags=re.MULTILINE)
     if abs(float(reported_accuracy) - accuracy) > 1e-12:
         raise ValueError(f"{directory}: accuracy disagrees with saved predictions")
-    epochs = len(re.findall(r"^Epoch: \d+, Steps:", logs, flags=re.MULTILINE))
-    clips = re.findall(r"^FIC epoch \d+: scaled (\d+)/(\d+) batches$", logs, flags=re.MULTILINE)
-    if not epochs or (epsilon is not None and len(clips) != epochs):
+    steps = re.findall(r"^Epoch: (\d+), Steps: (\d+)", logs, flags=re.MULTILINE)
+    epochs = len(steps)
+    clips = re.findall(r"^FIC epoch (\d+): scaled (\d+)/(\d+) batches$", logs, flags=re.MULTILINE)
+    if (
+        not steps
+        or any(int(epoch) != i for i, (epoch, _) in enumerate(steps, 1))
+        or [(epoch, total) for epoch, _, total in clips] != (steps if epsilon is not None else [])
+        or any(int(count) > int(total) for _, count, total in clips)
+    ):
         raise ValueError(f"{directory}: incomplete training log")
     return dict(
         group=group,
@@ -86,7 +96,7 @@ def read_group(directory, group, epsilon, test_samples):
         correct=correct,
         test_samples=test_samples,
         epochs_trained=epochs,
-        fic_scaled_batches=sum(int(clipped) for clipped, _ in clips),
+        fic_scaled_batches=sum(int(clipped) for _, clipped, _ in clips),
         predictions=path.relative_to(directory.parent).as_posix(),
     ), truth
 
@@ -101,13 +111,102 @@ def run_group(output, group, epsilon, command, environment, test_samples):
         subprocess.run(
             args, cwd=directory, env=environment, stdout=log, stderr=subprocess.STDOUT, check=True
         )
+    # The upstream run ID can exceed the Windows path limit on checkout.
+    for category in ("checkpoints", "results", "test_results"):
+        (generated,) = (directory / category).glob("classification_*")
+        generated.rename(generated.parent / "run")
     return read_group(directory, group, epsilon, test_samples)
 
 
-def run_pair(model, dataset, seed, epsilon):
-    if seed != 0:
-        raise ValueError("Single-model experiments require seed 0")
-    upstream, revision, patch = UPSTREAMS[model]
+def protocol_settings(model, dataset, seed, epsilon):
+    if seed != 0 or epsilon != 2:
+        raise ValueError("Backbone comparisons require seed 0 and epsilon 2")
+    return dict(
+        model=model,
+        dataset=dataset,
+        seed=seed,
+        fic_epsilon=epsilon,
+        test_samples=DATASETS[dataset],
+        upstream_revision=UPSTREAMS[model][1],
+        optimizer="RAdam",
+        learning_rate=0.001,
+        batch_size=16,
+        baseline_grad_clip_l2=4.0,
+        model_selection="final-epoch",
+        normalization="TRAIN statistics",
+        **SETTINGS[model, dataset],
+    )
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def read_pair(output, model, dataset, seed=0, epsilon=2):
+    """Verify the recorded experiment without importing the training environment."""
+    expected = protocol_settings(model, dataset, seed, epsilon)
+    path = output / "protocol.json"
+    saved = read_json(path)
+    inputs = saved.pop("input_sha256")
+    changes = saved.pop("upstream_diff_sha256")
+    patch = UPSTREAMS[model][2]
+    if saved != expected or changes != digest(patch):
+        raise ValueError(f"Existing run has different settings or patch: {output}")
+
+    # Only the exact protocol in the published manifest can use historical code hashes.
+    archive_key = f"backbones/runs/{model}/{dataset}/protocol.json"
+    manifest = ARCHIVE / "sha256.json"
+    published = manifest.is_file() and read_json(manifest).get(archive_key) == digest(path)
+    if not published:
+        for source in (patch, Path(__file__), REPO / "tsbench/fic.py"):
+            if inputs.get(source.relative_to(REPO).as_posix()) != digest(source):
+                raise ValueError(f"Training source changed: {source}. Use a new --output-dir.")
+    for split in ("TRAIN", "TEST"):
+        name = f"data/UEA/{dataset}/{dataset}_{split}.ts"
+        if name not in inputs or ((REPO / name).is_file() and digest(REPO / name) != inputs[name]):
+            raise ValueError(f"Dataset input changed: {name}")
+
+    with (output / "comparison.csv").open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    if [r["group"] for r in rows] != ["baseline", "fic"]:
+        raise ValueError(f"Incomplete comparison in {output}")
+    pairs = []
+    truth = None
+    for row in rows:
+        group = row["group"]
+        bound = epsilon if group == "fic" else None
+        info, labels = read_group(output / group, group, bound, expected["test_samples"])
+        if truth is not None and not np.array_equal(truth, labels):
+            raise ValueError(f"Mismatched labels in {output}")
+        truth = labels
+        if info["epochs_trained"] != expected["train_epochs"] or any(
+            row[key] != ("" if value is None else str(value)) for key, value in info.items()
+        ):
+            raise ValueError(f"Comparison disagrees with the {group} run in {output}")
+        baseline = pairs[0] if pairs else info
+        gain = 100 * (info["correct"] - baseline["correct"]) / info["test_samples"]
+        if not isclose(float(row["change_pp"]), gain):
+            raise ValueError(f"Invalid accuracy change for {group} in {output}")
+        pairs.append(info)
+    return tuple(pairs)
+
+
+def run_pair(model, dataset, seed, epsilon, output_dir=None):
+    output = (
+        pair_root(dataset, model)
+        if output_dir is None
+        else Path(output_dir).resolve() / model / dataset
+    )
+    if (output / "comparison.csv").is_file():
+        pair = read_pair(output, model, dataset, seed, epsilon)
+        print(f"Reusing verified pair: {output}")
+        return pair
+    if output.exists():
+        raise FileExistsError(f"Incomplete comparison at {output}. Use a new --output-dir.")
+    protocol = protocol_settings(model, dataset, seed, epsilon)
+    ensure_upstream(model)
+    upstream, _, patch = UPSTREAMS[model]
     settings = SETTINGS[model, dataset]
     test_samples = DATASETS[dataset]
     data = REPO / "data" / "UEA" / dataset
@@ -121,41 +220,29 @@ def run_pair(model, dataset, seed, epsilon):
         REPO / "tsbench" / "fic.py",
         *(data / f"{dataset}_{split}.ts" for split in ("TRAIN", "TEST")),
     ]
-    digests = {}
-    for path in inputs:
-        with path.open("rb") as stream:
-            digests[path.relative_to(REPO).as_posix()] = hashlib.file_digest(
-                stream, "sha256"
-            ).hexdigest()
-
-    upstream_changes = subprocess.check_output(
-        ["git", "-C", str(upstream), "diff", "HEAD", "--binary"]
+    protocol["input_sha256"] = {p.relative_to(REPO).as_posix(): digest(p) for p in inputs}
+    # Match the pinned patch regardless of the user's Git diff formatting defaults.
+    changes = subprocess.check_output(
+        [
+            "git",
+            "-C",
+            str(upstream),
+            "diff",
+            "--binary",
+            "--no-color",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--abbrev=7",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            "--unified=3",
+            "--diff-algorithm=myers",
+            "HEAD",
+        ]
     )
-    protocol = dict(
-        upstream_diff_sha256=hashlib.sha256(upstream_changes).hexdigest(),
-        model=model,
-        dataset=dataset,
-        seed=seed,
-        fic_epsilon=epsilon,
-        test_samples=test_samples,
-        upstream_revision=revision,
-        optimizer="RAdam",
-        learning_rate=0.001,
-        batch_size=16,
-        baseline_grad_clip_l2=4.0,
-        model_selection="final-epoch",
-        input_sha256=digests,
-        normalization="TRAIN statistics",
-        **settings,
-    )
-    output = pair_root(dataset, model)
-    if (output / "comparison.csv").is_file():
-        saved = json.loads((output / "protocol.json").read_text(encoding="utf-8"))
-        if saved != protocol:
-            raise ValueError(f"Existing run has different settings: {output}")
-        baseline, _ = read_group(output / "baseline", "baseline", None, test_samples)
-        fic, _ = read_group(output / "fic", "fic", epsilon, test_samples)
-        return baseline, fic
+    protocol["upstream_diff_sha256"] = hashlib.sha256(changes).hexdigest()
+    if protocol["upstream_diff_sha256"] != digest(patch):
+        raise ValueError(f"Unexpected local modifications in {upstream}")
 
     command = [
         sys.executable,
@@ -216,6 +303,7 @@ def run_pair(model, dataset, seed, epsilon):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    read_pair(staging, model, dataset, seed, epsilon)
     staging.rename(output)
     return baseline, fic
 
@@ -226,11 +314,11 @@ def main(argv=None):
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--seed", type=int, choices=[0], default=0)
     parser.add_argument("--epsilon", type=int, default=2)
+    parser.add_argument("--output-dir", type=Path, help="Separate root for fresh comparisons")
     args = parser.parse_args(argv)
     if args.epsilon != 2:
         parser.error("The paired backbone study uses epsilon 2")
-    ensure_upstream(args.model)
-    baseline, fic = run_pair(args.model, args.dataset, args.seed, args.epsilon)
+    baseline, fic = run_pair(args.model, args.dataset, args.seed, args.epsilon, args.output_dir)
     print(f"Baseline {baseline['accuracy']:.2%}, +FIC {fic['accuracy']:.2%}")
 
 

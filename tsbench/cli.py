@@ -206,6 +206,8 @@ def _test_saved_plan(args):
         for name in names:
             for seed in seeds:
                 previous = plan["runs"][f"{name}/seed_{seed}"]
+                # Re-evaluation must not invalidate a previously committed result.
+                reevaluating = previous.get("state") == "complete"
                 details = (
                     {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
                 )
@@ -219,7 +221,8 @@ def _test_saved_plan(args):
                         raise ValueError(
                             "Saved run directory does not match this dataset/seed in the experiment plan"
                         )
-                    update_plan(root, plan, name, seed, "testing", **details)
+                    if not reevaluating:
+                        update_plan(root, plan, name, seed, "testing", **details)
                     print(f"TEST {label} / {name} seed={seed}", flush=True)
                     result = test_experiment(
                         folder,
@@ -237,10 +240,12 @@ def _test_saved_plan(args):
                         )
                     if Path(result["output_dir"]).resolve() != folder:
                         raise ValueError("Test results must remain in the saved ensemble directory")
-                    update_plan(root, plan, name, seed, "complete", output_dir=result["output_dir"])
+                    if not reevaluating:
+                        update_plan(root, plan, name, seed, "complete", **details)
                     complete += 1
                 except KeyboardInterrupt:
-                    update_plan(root, plan, name, seed, "interrupted", **details)
+                    if not reevaluating:
+                        update_plan(root, plan, name, seed, "interrupted", stage="test", **details)
                     raise
                 except Exception as exc:
                     traceback.print_exc()
@@ -252,7 +257,17 @@ def _test_saved_plan(args):
                             traceback=traceback.format_exc(),
                         )
                     )
-                    update_plan(root, plan, name, seed, "failed", error=str(exc), **details)
+                    if not reevaluating:
+                        update_plan(
+                            root,
+                            plan,
+                            name,
+                            seed,
+                            "failed",
+                            stage="test",
+                            error=str(exc),
+                            **details,
+                        )
                     save_json(root / "test_failures.json", failures)
                     if args.fail_fast:
                         raise

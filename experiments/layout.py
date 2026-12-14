@@ -61,6 +61,11 @@ def checked_run(root, dataset, epsilon, *, sam=False):
     folder = (REPO / entry["output_dir"]).resolve()
     if entry["state"] != "complete" or folder != root.resolve():
         raise ValueError(f"Expected a complete local run for {dataset} in {root}")
+    return folder, checked_training(folder, dataset, epsilon, sam=sam)
+
+
+def checked_training(folder, dataset, epsilon, *, sam=False):
+    """Check the same training protocol for reports and timing measurements."""
     cfg = read_json(folder / "config.json")
     expected = dict(
         dataset=dataset,
@@ -96,4 +101,4 @@ def checked_run(root, dataset, epsilon, *, sam=False):
             or not (member / "best.pt").is_file()
         ):
             raise ValueError(f"Missing or incompatible final checkpoint in {member}")
-    return folder, cfg
+    return cfg

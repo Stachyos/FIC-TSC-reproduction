@@ -251,3 +251,24 @@ def test_single_run_writes_directly_and_checks_identity(staged):
     staged.dataset.X_train[0, 0, 0] += 1
     with pytest.raises(ValueError, match="Single-run settings or data changed"):
         runner.run_experiment(staged.dataset, "itime", 0, staged.config)
+
+
+def test_failed_publish_restores_previous_evaluation(staged, monkeypatch, capsys):
+    _, folder = train_fixture(staged)
+    runner.test_experiment(folder, device="cpu")
+    names = ["metrics.json", "test_predictions.csv", "probabilities.npy", "test_environment.json"]
+    before = {name: (folder / name).read_bytes() for name in names}
+    replace = runner.replace_file
+
+    def fail_last(source, target):
+        if target == folder / "metrics.json":
+            raise PermissionError("locked metrics")
+        replace(source, target)
+
+    capsys.readouterr()
+    monkeypatch.setattr(runner, "replace_file", fail_last)
+    monkeypatch.setattr(runner, "environment", lambda: {"different": True})
+    with pytest.raises(PermissionError, match="locked metrics"):
+        runner.test_experiment(folder, device="cpu")
+    assert "DONE" not in capsys.readouterr().out
+    assert {name: (folder / name).read_bytes() for name in names} == before

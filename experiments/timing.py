@@ -8,6 +8,7 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
@@ -16,12 +17,14 @@ from tsbench.data import load_dataset
 from tsbench.fic import apply_fisher_constraint
 from tsbench.models import build_torch_model
 from tsbench.protocols import resolve_training_options
+from tsbench.runner import _dataset_identity
 from tsbench.sam import sam_second_backward
 from tsbench.training import fit_normalizer, predict_probabilities, seed_everything
 
 from .layout import DATASETS as COMPARISONS
 from .layout import REPO as PROJECT
-from .layout import condition_root, timing_root
+from .layout import checked_training, condition_root, timing_root
+from .reports import check_pair, read_timing
 from .study import ensemble
 
 DATASETS = tuple(COMPARISONS.values())
@@ -39,121 +42,128 @@ def training_folder(training_root, dataset_name):
     return folder
 
 
-def main(method, dataset_name, epsilon, reuse_training=None):
-    fic_output = timing_root(dataset_name, "fic")
-    output = timing_root(dataset_name, method)
+def main(method, dataset_name, epsilon, reuse_training=None, output_dir=None):
+    if method not in ("fic", "sam") or epsilon != DEFAULT_EPSILON or dataset_name not in DATASETS:
+        raise ValueError("Expected a study dataset, FIC or SAM, and epsilon 2")
 
-    def save(name, value):
-        (output / name).write_text(json.dumps(value, indent=2, allow_nan=False), encoding="utf-8")
+    def destination(name):
+        if output_dir is None:
+            return timing_root(dataset_name, name)
+        return Path(output_dir).resolve() / dataset_name / name
+
+    fic_output = destination("fic")
+    output = destination(method)
+    sam = method == "sam"
+    bound = None if sam else epsilon
+    root = reuse_training or condition_root(dataset_name, bound, sam=sam)
+    if (output / "result.json").is_file():
+        folder = training_folder(root, dataset_name)
+        record = read_timing(output, dataset_name, method, folder)
+        if sam:
+            check_pair(fic_output, output)
+            fic = json.loads((fic_output / "result.json").read_text(encoding="utf-8"))
+            read_timing(fic_output, dataset_name, "fic", PROJECT / fic["output_dir"])
+        print(f"Reusing verified {method} timing: {output}")
+        print(json.dumps({k: v for k, v in record.items() if k != "members"}, indent=2))
+        return record
+    if output.exists() and (not output.is_dir() or any(output.iterdir())):
+        raise FileExistsError(f"Incomplete timing at {output}. Use a new --output-dir.")
 
     torch.set_num_threads(4)
     if not torch.cuda.is_available():
-        raise RuntimeError("This benchmark requires a CUDA-enabled PyTorch installation and GPU")
+        raise RuntimeError("New timing measurements require CUDA")
     sources = {
-        str(p.relative_to(PROJECT)): hashlib.sha256(p.read_bytes()).hexdigest()
+        p.relative_to(PROJECT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in [Path(__file__).resolve(), *sorted((PROJECT / "tsbench").rglob("*.py"))]
     }
-    if method == "sam":
+    fic_folder = None
+    if sam:
         fic_result = fic_output / "result.json"
         if not fic_result.is_file():
-            raise FileNotFoundError(
-                f"Run FIC with the same dataset and epsilon first: {fic_result}"
+            raise FileNotFoundError(f"Measure FIC first in the same output directory: {fic_result}")
+        fic_folder = PROJECT / json.loads(fic_result.read_text(encoding="utf-8"))["output_dir"]
+        ours = read_timing(fic_output, dataset_name, "fic", fic_folder)
+        launch = json.loads((fic_output / "launch.json").read_text(encoding="utf-8"))
+        if (
+            ours["gpu"] != torch.cuda.get_device_name(0)
+            or ours["torch_version"] != torch.__version__
+            or launch["source_sha256"] != sources
+        ):
+            raise ValueError(
+                "FIC timing used different hardware or code. Measure both methods in a new --output-dir."
             )
-        ours = json.loads(fic_result.read_text())
-        assert ours["dataset"] == dataset_name and ours["fic_epsilon"] == epsilon
-        assert ours["validated"] and ours["gpu"] == torch.cuda.get_device_name(0)
-        assert ours["torch_version"] == torch.__version__
-        assert sources == json.loads((fic_output / "launch.json").read_text())["source_sha256"]
-    if output.exists():
-        raise FileExistsError(f"Timing directory already exists: {output}")
-    sam = method == "sam"
-    bound = None if sam else epsilon
+
     command = ()
     if reuse_training is None:
         # Direct and scheduled timing use the very same training plan.
-        root = condition_root(dataset_name, bound, sam=sam)
         command = ensemble("timing", dataset_name, root, bound, sam=sam).command
         if command:
             subprocess.run(command, cwd=PROJECT, check=True)
-    else:
-        root = reuse_training
     folder = training_folder(root, dataset_name)
     reused = not command or command[2] == "test"
-    cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
-    if (
-        cfg["dataset"] != dataset_name
-        or cfg["fic_epsilon"] != bound
-        or cfg.get("sam_rho") != (0.05 if sam else None)
-    ):
-        raise ValueError(f"Training does not match the requested comparison: {folder}")
-    output.mkdir(parents=True, exist_ok=False)
-    save(
-        "launch.json",
-        dict(
-            command=command or None,
-            reused_training=str(folder) if reused else None,
-            project=str(PROJECT),
-            started_at=datetime.now(timezone.utc).isoformat(),
-            gpu=torch.cuda.get_device_name(0),
-            source_sha256=sources,
-        ),
-    )
-    save("state.json", dict(phase="validating_and_timing"))
-    expected = dict(
-        model="fic_tsc",
-        dataset=dataset_name,
-        seed=0,
-        fic_enabled=(method == "fic"),
-        epochs=EPOCHS,
-        ensemble_size=5,
-        batch_size=64,
-        optimizer="adamw",
-        lr=0.005,
-        weight_decay=0.0001,
-        scheduler="none",
-        fic_epsilon=None if method == "sam" else epsilon,
-        patience=0,
-        val_fraction=0.0,
-        normalization="train",
-        checkpoint_metric="final_epoch",
-    )
-    for key, value in expected.items():
-        assert cfg[key] == value, key
-    assert cfg.get("sam_rho") == (0.05 if method == "sam" else None)
-    if method == "sam":
-        ours_cfg = json.loads((Path(ours["output_dir"]) / "config.json").read_text())
-        common = [
-            "model",
-            "dataset",
-            "seed",
-            "ensemble_size",
-            "epochs",
-            "batch_size",
-            "optimizer",
-            "lr",
-            "weight_decay",
-            "scheduler",
-            "patience",
-            "val_fraction",
-            "normalization",
-            "model_config",
-            "checkpoint_metric",
-            "dataset_identity",
-        ]
-        for key in common:
-            assert cfg[key] == ours_cfg[key], key
+    cfg = checked_training(folder, dataset_name, bound, sam=sam)
+    if cfg["archive"] != "UEA":
+        raise ValueError("Timing requires the study's UEA training protocol")
+    if sam:
+        ours_cfg = json.loads((fic_folder / "config.json").read_text(encoding="utf-8"))
+        for key in ("model_config", "dataset_identity"):
+            if cfg[key] != ours_cfg[key]:
+                raise ValueError(f"FIC and SAM use different {key}")
+    started = datetime.now(timezone.utc).isoformat()
+    result = measure(method, dataset_name, epsilon, folder, cfg, reused, sources)
+    if folder.is_relative_to(PROJECT):
+        result["output_dir"] = folder.relative_to(PROJECT).as_posix()
+    # Publish only complete measurements. A failed check leaves no blocking directory.
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        staged = Path(temp) / "measurement"
+        staged.mkdir()
+
+        def save(name, value):
+            (staged / name).write_text(
+                json.dumps(value, indent=2, allow_nan=False), encoding="utf-8"
+            )
+
+        save(
+            "launch.json",
+            dict(
+                command=command or None,
+                reused_training=result["output_dir"] if reused else None,
+                project=".",
+                started_at=started,
+                gpu=torch.cuda.get_device_name(0),
+                source_sha256=sources,
+            ),
+        )
+        save("state.json", dict(phase="complete", validated=True))
+        save("result.json", result)
+        read_timing(staged, dataset_name, method, folder)
+        if sam:
+            check_pair(fic_output, staged)
+        if output.exists():
+            output.rmdir()  # Only an empty destination can be replaced.
+        staged.rename(output)
+    print(json.dumps({k: v for k, v in result.items() if k != "members"}, indent=2))
+    return result
+
+
+def measure(method, dataset_name, epsilon, folder, cfg, reused, sources):
     metrics = json.loads((folder / "metrics.json").read_text())
     training = json.loads((folder / "training_result.json").read_text())
     for name, digest in training["file_sha256"].items():
-        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest, name
+        if hashlib.sha256((folder / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Training artifact changed: {folder / name}")
     data = load_dataset(
         dataset_name, data_dir=PROJECT / "data", download=False, normalization="none"
     )
-    assert (metrics["n_fit"], metrics["n_val"], metrics["n_test"]) == (
+    if _dataset_identity(data) != cfg["dataset_identity"]:
+        raise ValueError("Dataset changed since training")
+    if (metrics["n_fit"], metrics["n_val"], metrics["n_test"]) != (
         len(data.y_train),
         0,
         len(data.y_test),
-    )
+    ):
+        raise ValueError("Training and test sample counts changed")
     mean, std = fit_normalizer(data.X_train)
     with np.load(folder / "normalizer.npz") as saved:
         np.testing.assert_array_equal(mean, saved["mean"])
@@ -166,26 +176,42 @@ def main(method, dataset_name, epsilon, reuse_training=None):
         complete = json.loads((folder / f"member_{member}/training_complete.json").read_text())[
             "result"
         ]
-        assert complete["seed"] == member and complete["epochs_trained"] == EPOCHS
-        assert complete["selection_metric"] == "final_epoch"
-        if not reused:
-            assert complete["resume_from_epoch"] == 0 and not complete["skipped_completed"]
+        if (
+            complete["seed"] != member
+            or complete["epochs_trained"] != EPOCHS
+            or complete["selection_metric"] != "final_epoch"
+            or (
+                not reused and (complete["resume_from_epoch"] != 0 or complete["skipped_completed"])
+            )
+        ):
+            raise ValueError(f"Invalid member training record: {member}")
         with (folder / f"member_{member}/history.csv").open() as stream:
             history = list(csv.DictReader(stream))
-        assert len(history) == EPOCHS
-        assert all(float(r["lr"]) == 0.005 for r in history)
-        assert complete["final_epoch"] == int(history[-1]["epoch"]) == EPOCHS
-        if method == "fic":
-            assert all(float(r["fic_max_norm_after"]) <= epsilon**0.5 + 0.00001 for r in history)
+        if (
+            len(history) != EPOCHS
+            or complete["final_epoch"] != EPOCHS
+            or int(history[-1]["epoch"]) != EPOCHS
+            or any(float(row["lr"]) != 0.005 for row in history)
+        ):
+            raise ValueError(f"Invalid training history: {member}")
+        if method == "fic" and not all(
+            float(row["fic_max_norm_after"]) <= epsilon**0.5 + 0.00001 for row in history
+        ):
+            raise ValueError(f"FIC bound exceeded for member {member}")
         checkpoint = torch.load(
             folder / f"member_{member}/best.pt", map_location="cpu", weights_only=True
         )
-        assert checkpoint["epoch"] == EPOCHS and checkpoint["selection_metric"] == "final_epoch"
-        assert checkpoint["config"]["seed"] == member
+        if (
+            checkpoint["epoch"] != EPOCHS
+            or checkpoint["selection_metric"] != "final_epoch"
+            or checkpoint["config"]["seed"] != member
+        ):
+            raise ValueError(f"Wrong checkpoint for member {member}")
         model = build_torch_model(
             "fic_tsc", X.shape[1], data.n_classes, X.shape[2], cfg["model_config"]
         )
-        assert len(model.blocks) == 6 and model.head[0].in_features == 128
+        if len(model.blocks) != 6 or model.head[0].in_features != 128:
+            raise ValueError("Unexpected InceptionTime architecture")
         model.load_state_dict(checkpoint["model"])
         model.to("cuda").eval()
         probability = predict_probabilities(model, X_test, "cuda", 64)
@@ -230,7 +256,8 @@ def main(method, dataset_name, epsilon, reuse_training=None):
         combined, np.load(folder / "probabilities.npy"), rtol=1e-5, atol=1e-6
     )
     accuracy = float(np.mean(combined.argmax(1) == data.y_test))
-    assert accuracy == metrics["accuracy"]
+    if accuracy != metrics["accuracy"]:
+        raise ValueError("Accuracy differs from the saved evaluation")
     with (folder / "test_predictions.csv").open() as stream:
         predictions = list(csv.DictReader(stream))
     np.testing.assert_array_equal(
@@ -238,9 +265,11 @@ def main(method, dataset_name, epsilon, reuse_training=None):
     )
     np.testing.assert_array_equal([int(r["true_label"]) for r in predictions], data.y_test)
     for name, digest in training["file_sha256"].items():
-        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest, name
+        if hashlib.sha256((folder / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Training artifact changed: {folder / name}")
     for name, digest in sources.items():
-        assert hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() == digest, name
+        if hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Source changed during measurement: {name}")
     result = dict(
         validated=True,
         dataset=dataset_name,
@@ -264,9 +293,7 @@ def main(method, dataset_name, epsilon, reuse_training=None):
         sam_repeated=method == "sam",
         output_dir=str(folder),
     )
-    save("result.json", result)
-    save("state.json", dict(phase="complete", validated=True))
-    print(json.dumps({k: v for k, v in result.items() if k != "members"}, indent=2), flush=True)
+    return result
 
 
 def parse_args(argv=None):
@@ -285,6 +312,7 @@ def parse_args(argv=None):
         metavar="DIR",
         help="Validate and time an existing final-epoch run in DIR containing run_plan.json",
     )
+    parser.add_argument("--output-dir", type=Path, help="Separate root for a new FIC/SAM pair")
     args = parser.parse_args(argv)
     if args.epsilon != DEFAULT_EPSILON:
         parser.error("The paired timing study uses epsilon 2")
@@ -293,4 +321,4 @@ def parse_args(argv=None):
 
 if __name__ == "__main__":
     args = parse_args()
-    main(args.method, args.dataset, args.epsilon, args.reuse_training)
+    main(args.method, args.dataset, args.epsilon, args.reuse_training, args.output_dir)

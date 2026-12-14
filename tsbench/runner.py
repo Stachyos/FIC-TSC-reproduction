@@ -6,8 +6,10 @@ import hashlib
 import importlib.metadata
 import json
 import platform
+import shutil
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
@@ -111,9 +113,13 @@ def _write_evaluation(
         )
     # Commit last: a metrics file means every member has been evaluated.
     save_json(out / "metrics.json", result)
+    return result
+
+
+def _announce_evaluation(result):
     print(
         f"DONE {result['model']} / {result['dataset']} seed={result['seed']}: "
-        f"accuracy={result['accuracy']:.4f} macro-F1={result['f1_macro']:.4f} -> {out}",
+        f"accuracy={result['accuracy']:.4f} macro-F1={result['f1_macro']:.4f} -> {result['output_dir']}",
         flush=True,
     )
     return result
@@ -362,9 +368,10 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
             flush=True,
         )
         return result
-    return _write_evaluation(
+    result = _write_evaluation(
         out, result, np.mean(probabilities, axis=0), y_test, test_selection, prediction_seconds
     )
+    return _announce_evaluation(result)
 
 
 def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
@@ -492,7 +499,36 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
         evaluation_code_revision=code_revision(),
         test_source="saved_final_checkpoints",
     )
-    save_json(out / "test_environment.json", dict(environment(), **evaluation))
-    return _write_evaluation(
-        out, base, np.mean(probabilities, axis=0), y_test, selection, seconds, **evaluation
-    )
+    # The training record can predate a move to a new checkout.
+    if Path(base["output_dir"]).resolve() != out:
+        base["output_dir"] = str(out)
+    with TemporaryDirectory(dir=out) as temp:
+        staged = Path(temp)
+        save_json(staged / "test_environment.json", dict(environment(), **evaluation))
+        result = _write_evaluation(
+            staged, base, np.mean(probabilities, axis=0), y_test, selection, seconds, **evaluation
+        )
+        _publish_evaluation(staged, out)
+    return _announce_evaluation(result)
+
+
+def _publish_evaluation(staged, out):
+    """Replace the metrics last and restore prior files on a failed publish."""
+    names = ("test_environment.json", "probabilities.npy", "test_predictions.csv", "metrics.json")
+    previous = staged / "previous"
+    previous.mkdir()
+    for name in names:
+        if (out / name).is_file():
+            shutil.copyfile(out / name, previous / name)
+    published = []
+    try:
+        for name in names:
+            replace_file(staged / name, out / name)
+            published.append(name)
+    except (Exception, KeyboardInterrupt):
+        for name in reversed(published):
+            if (previous / name).exists():
+                replace_file(previous / name, out / name)
+            else:
+                (out / name).unlink(missing_ok=True)
+        raise

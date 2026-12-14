@@ -515,3 +515,15 @@ def test_test_fail_fast_records_error_and_preserves_unvisited_runs(evaluation):
     assert plan["runs"]["Coffee/seed_0"]["state"] == "failed"
     assert plan["runs"]["Beef/seed_0"]["state"] == "trained"
     assert len(evaluation.calls) == 1
+
+
+@pytest.mark.parametrize(("failure", "status"), [("errors", 1), ("interrupts", 130)])
+def test_unsuccessful_retest_keeps_completed_plan(evaluation, failure, status):
+    root = evaluation.execution.output
+    args = ["test", "--output-dir", str(root)]
+    assert cli.main(args) == 0
+    plan = root / "run_plan.json"
+    before = plan.read_bytes()
+    getattr(evaluation, failure).add("Coffee")
+    assert cli.main(args) == status
+    assert plan.read_bytes() == before

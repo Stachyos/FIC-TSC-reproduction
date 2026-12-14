@@ -35,7 +35,11 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
         if entry.get("state") == "complete":
             reports.score(root, dataset, epsilon, sam=sam)
             return Job(stage, dataset, label)
-        if entry.get("state") == "trained":
+        # Older plans can mark an evaluation failure as a training failure.
+        if entry.get("state") in {"trained", "testing"} or (
+            entry.get("state") in {"failed", "interrupted", "running"}
+            and (entry.get("stage") == "test" or (root / "training_result.json").is_file())
+        ):
             return Job(
                 stage,
                 dataset,
@@ -75,7 +79,7 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
     )
 
 
-def jobs(tslib_python=None):
+def training_jobs():
     main = main_runs()
     for dataset in main:
         yield ensemble("main", dataset, condition_root(dataset, 2), 2)
@@ -85,6 +89,14 @@ def jobs(tslib_python=None):
                 continue
             yield ensemble("ablation", dataset, condition_root(dataset, epsilon), epsilon)
         yield ensemble("sam", dataset, condition_root(dataset, sam=True), None, sam=True)
+
+
+def jobs(tslib_python=None):
+    pending_training = set()
+    for job in training_jobs():
+        if job.command:
+            pending_training.add((job.dataset, job.label))
+        yield job
 
     if not tslib_python:
         venv = REPO / ".local" / "tslib-env"
@@ -116,8 +128,15 @@ def jobs(tslib_python=None):
                 )
 
     for dataset in DATASETS.values():
+        # SAM must be checked against the FIC measurement after its dependencies finish.
+        pending_timing = False
         for method in ("fic", "sam"):
-            if (timing_root(dataset, method) / "result.json").is_file():
+            label = "SAM" if method == "sam" else "eps2"
+            if (dataset, label) in pending_training or not (
+                timing_root(dataset, method) / "result.json"
+            ).is_file():
+                pending_timing = True
+            if not pending_timing:
                 reports.timing_row(dataset, method)
                 yield Job("timing", dataset, method)
             else:
