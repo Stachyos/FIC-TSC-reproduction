@@ -62,12 +62,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/RacketSports.zip",
-    "zip_sha256": "230c10f30f6800297313eb9aa77a9c2c8ba0714ce1364d3356cb3c342f69a90a",
-    "dataset": "RacketSports",
-    "archive": "UEA",
-    "zip_bytes": 675914,
-    "etag": "\"a504a-58ffd4aae7b80\"",
-    "last_modified": "Tue, 13 Aug 2019 10:42:06 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/RacketSports.zip"
   }
 }

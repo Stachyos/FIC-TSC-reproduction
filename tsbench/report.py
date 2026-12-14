@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .progress import _plan_model, planned_folder
+from .progress import plan_model, planned_folder
+from .storage import record_path
 
 METRICS = ["accuracy", "balanced_accuracy", "f1_macro", "precision_macro", "recall_macro"]
 KEYS = ["model", "archive", "profile", "protocol_id", "dataset"]
@@ -26,7 +27,7 @@ def _planned_records(root, plan, profile):
     records, coverage = [], []
     expected_seeds = list(dict.fromkeys(plan["seeds"]))
     plan_profile = plan.get("training", {}).get("profile", "benchmark")
-    model = _plan_model(plan)
+    model = plan_model(plan)
     for dataset in plan["datasets"]:
         valid, states, errors = [], [], []
         for seed in expected_seeds:
@@ -50,7 +51,7 @@ def _planned_records(root, plan, profile):
                 if profile != "all" and row["profile"] != profile:
                     states[-1] = "profile_mismatch"
                     continue
-                row["output_dir"] = str(directory)
+                row["output_dir"] = record_path(directory)
                 valid.append(_scalar_record(row))
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 states[-1] = "invalid_metrics"
@@ -123,7 +124,7 @@ def _plan_summary(grouped, coverage, plan):
     protocols = sorted(set(grouped["protocol_id"])) if len(grouped) else [None]
     archive_counts = coverage.groupby("archive").size()
     records = []
-    model = _plan_model(plan)
+    model = plan_model(plan)
     for protocol in protocols:
         for archive, expected in archive_counts.items():
             selected = complete[(complete.archive == archive) & (complete.protocol_id == protocol)]

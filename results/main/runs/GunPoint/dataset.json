@@ -48,12 +48,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/GunPoint.zip",
-    "zip_sha256": "d7513cfe222418fabfdb5a6434ffb21ac3de4923e637971e9388ebc857816803",
-    "dataset": "GunPoint",
-    "archive": "UCR",
-    "zip_bytes": 435433,
-    "etag": "\"6a4e9-58fb0d6f5c3c0\"",
-    "last_modified": "Fri, 09 Aug 2019 15:29:27 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/GunPoint.zip"
   }
 }

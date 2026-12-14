@@ -1,7 +1,0 @@
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "--basetemp=.local/test-output"
-
-[tool.ruff]
-line-length = 100
-target-version = "py311"

@@ -4,7 +4,6 @@
   "archive": "UCR",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-9865ec23c66b",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 381,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.003474944698576341,
       "final_val_loss": null,
-      "training_seconds": 344.1420116999998,
-      "source_sha256": "1844ba7373077a537aaa09c09f75f0aae0d8c90a90b8e6d50fef3ddd5778be4a"
+      "training_seconds": 344.1420116999998
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.00013986577134103104,
       "final_val_loss": null,
-      "training_seconds": 379.92343340000025,
-      "source_sha256": "5546fe1fd53c1734d7cf30ff3623a0aa7749493c984da2007f27ca854af357ec"
+      "training_seconds": 379.92343340000025
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 6.016584331836458e-05,
       "final_val_loss": null,
-      "training_seconds": 384.9124761000003,
-      "source_sha256": "7dc30660d759f0e2ccec2ec49dbda122e5305f974b6b9543faf3c5b66291c075"
+      "training_seconds": 384.9124761000003
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0005799252252701962,
       "final_val_loss": null,
-      "training_seconds": 381.8727251999999,
-      "source_sha256": "81aa18649db51c2a291571638b7fa96d000a22dd0644c579f74fb47879399474"
+      "training_seconds": 381.8727251999999
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.00016040954742827537,
       "final_val_loss": null,
-      "training_seconds": 384.40987829999995,
-      "source_sha256": "f7f169e11bec969cc5169bac9780db3dce6fca35c28cd26a2e7792bb8355cdd8"
+      "training_seconds": 384.40987829999995
     }
   ],
   "output_dir": "results/main/runs/MedicalImages",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "439290c035b6d16471ac1c14edb19474af1aaab164912218fa80e4ca11b3e173",
-    "normalizer.npz": "f6af5e54222db6fe5f1824dd068335bca911d0026160794221406a4645130c78",
-    "split_indices.npz": "b26f4f194944cc798b87fff873a0469f27cebfae079ad2c71e32cca47a8ae7fc",
-    "subset_indices.npz": "e24b8073f193ed591a5a99483340afd0e90e996db3d0892ff17590b49b295e21",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "ae1176c39731d2b119fa6cb6ac4d4652d4b80aa338751655f99d7a6eede6e06a",
-    "member_0/best.pt": "ff4ec3e3339b619e075eacb7731e5ed842711a87921634f5ddd47aeabf4b9258",
-    "member_0/training_complete.json": "2270cea6a2535934bc893ffe2e6a3a35267f6483e23040bf450c42461eb1a325",
-    "member_1/best.pt": "cdc88ed805ce98724e84d7cd59f66e54603811906e31a0e89b5082162ca02bbb",
-    "member_1/training_complete.json": "18ae00eb3080e027daaa1e7f1e87ec0c1c987ae3223db2013817d21f53334062",
-    "member_2/best.pt": "d01a2c235b5509209a92984f30b0f664eaef8400b26d7135033bae8e4d5ba05e",
-    "member_2/training_complete.json": "22dad10b3c178eff38e1f3b53dfe075a48b9458c4626e30ea860e3d96c4e55c8",
-    "member_3/best.pt": "be1a5cb01ecf49221ea38fa41a542bfbf4645dc52f7e3dc977ab76b542ab9edd",
-    "member_3/training_complete.json": "dd701701f990206591b5965958ec90a124c20e991e016a9f83f971d5d1a8117e",
-    "member_4/best.pt": "1806c714c3c89dd1cff0b5872b77542e314ffede3c3432e077d4cb37446041a6",
-    "member_4/training_complete.json": "c580091ff22511b7a34c72842fbedb0bb08adfd9cada018f75c04207f9d0c29a"
-  },
-  "source_training_sha256": "f65506ada968a5078bea49449db511605db6848a4fad121f75541efc6a2e99cf"
+  "data_dir": "data"
 }

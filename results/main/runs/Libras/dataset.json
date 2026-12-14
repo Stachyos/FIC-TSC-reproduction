@@ -65,12 +65,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/Libras.zip",
-    "zip_sha256": "8c7f9c67e9c6c66ca659f65e077e3d1f212ab1f237dd212d488df13f25fa3688",
-    "dataset": "Libras",
-    "archive": "UEA",
-    "zip_bytes": 197696,
-    "etag": "\"30440-58ffd3b10ae00\"",
-    "last_modified": "Tue, 13 Aug 2019 10:37:44 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Libras.zip"
   }
 }

@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 
 from .catalog import SUITES, get_datasets, resolve_dataset
+from .storage import save_json
 
 DEFAULT_OUTPUT = "results/custom"
 
@@ -18,7 +19,7 @@ def parser():
     sub.add_parser("list")
     sub.add_parser("doctor")
     study = sub.add_parser("study", help="Plan, run or report the complete 24-dataset study")
-    study.add_argument("action", choices=["plan", "status", "run", "report", "figures", "export"])
+    study.add_argument("action", choices=["plan", "status", "run", "test", "report", "figures"])
     study.add_argument(
         "--fresh", action="store_true", help="Plan or start a new study without reusing results"
     )
@@ -27,7 +28,6 @@ def parser():
         type=Path,
         help="Study directory to create with --fresh, or resume and inspect",
     )
-    study.add_argument("--destination", type=Path, help="New directory for study export")
     study.add_argument(
         "--tslib-python", help="Python executable for the optional backbone environment"
     )
@@ -193,9 +193,9 @@ def _test_saved_plan(args):
     if not plan_path.is_file():
         raise ValueError(f"No saved experiment plan in {root}; run train first")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    from .models import canonical_model
+    from .progress import plan_model, planned_folder, update_plan
 
-    model = canonical_model(plan.get("training", {}).get("model", "itime"))
+    model = plan_model(plan)
     label = "FIC-TSC" if model == "fic_tsc" else "InceptionTime"
     names = (
         get_datasets(args.datasets or args.suite)
@@ -208,8 +208,7 @@ def _test_saved_plan(args):
     import torch
 
     torch.set_num_threads(args.threads)
-    from .progress import planned_folder, update_plan
-    from .runner import save_json, test_experiment
+    from .runner import test_experiment
 
     failures = []
     complete = 0
@@ -232,7 +231,7 @@ def _test_saved_plan(args):
                         raise ValueError(
                             "Saved run directory does not match this dataset/seed in the experiment plan"
                         )
-                    details["output_dir"] = str(folder)
+                    details["output_dir"] = folder
                     if not reevaluating:
                         update_plan(root, plan, name, seed, "testing", **details)
                     print(f"TEST {label} / {name} seed={seed}", flush=True)
@@ -279,7 +278,8 @@ def _test_saved_plan(args):
             flush=True,
         )
         return 130
-    save_json(root / "test_failures.json", failures)
+    if not failures:
+        (root / "test_failures.json").unlink(missing_ok=True)
     from .report import make_report
 
     if not plan.get("single_run"):
@@ -299,7 +299,6 @@ def main(argv=None):
         return execute(
             args.action,
             args.tslib_python,
-            args.destination,
             fresh=args.fresh,
             results_dir=args.results_dir,
         )
@@ -382,7 +381,7 @@ def main(argv=None):
 
     torch.set_num_threads(args.threads)
     from .progress import planned_folder, prepare_plan, update_plan
-    from .runner import run_experiment, save_json
+    from .runner import run_experiment
 
     cfg = vars(args).copy()
     for key in [
@@ -402,6 +401,7 @@ def main(argv=None):
         "smoke" if args.command == "smoke" or args.max_train or args.max_test else "benchmark"
     )
     cfg["model_config"] = {}
+    stage = "train" if args.command == "train" else "run"
     plan = prepare_plan(args.output_dir, names, args.seeds, cfg)
     print(
         f"Plan: {len(names)} datasets x {len(args.seeds)} experiment(s) x "
@@ -433,29 +433,20 @@ def main(argv=None):
                 continue
             for seed in args.seeds:
                 previous = plan["runs"][f"{name}/seed_{seed}"]
-                details = (
-                    {"output_dir": previous["output_dir"]} if previous.get("output_dir") else {}
-                )
-                update_plan(args.output_dir, plan, name, seed, "running", **details)
                 label = "FIC-TSC" if args.model == "fic_tsc" else "InceptionTime"
                 print(f"START {label} / {name} seed={seed}", flush=True)
                 try:
 
-                    def on_start(out):
-                        update_plan(
-                            args.output_dir, plan, name, seed, "running", output_dir=str(out)
-                        )
+                    def on_start(out, name=name, seed=seed):
+                        update_plan(args.output_dir, plan, name, seed, "running", output_dir=out)
 
                     previous_run = planned_folder(
-                        args.output_dir, details.get("output_dir", ""), args.model, name, seed, plan
+                        args.output_dir, previous.get("output_dir", ""), args.model, name, seed, plan
                     )
                     options = dict(cfg, previous_run=str(previous_run)) if previous_run else cfg
-                    if args.command == "train":
-                        result = run_experiment(
-                            ds, args.model, seed, options, on_start=on_start, stage="train"
-                        )
-                    else:
-                        result = run_experiment(ds, args.model, seed, options, on_start=on_start)
+                    result = run_experiment(
+                        ds, args.model, seed, options, on_start=on_start, stage=stage
+                    )
                     state = "trained" if result.get("training_only") else "complete"
                     update_plan(
                         args.output_dir, plan, name, seed, state, output_dir=result["output_dir"]
@@ -492,8 +483,8 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Interrupted. Re-run the same command to resume from saved checkpoints.", flush=True)
         return 130
-    if failures or not args.single_run or (Path(args.output_dir) / "failures.json").exists():
-        save_json(Path(args.output_dir) / "failures.json", failures)
+    if not failures:
+        (Path(args.output_dir) / "failures.json").unlink(missing_ok=True)
     if args.command == "train":
         from .progress import show_status
 

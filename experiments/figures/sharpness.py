@@ -10,10 +10,11 @@ from torch.nn.functional import cross_entropy
 
 from tsbench.data import load_dataset
 from tsbench.models import build_torch_model
-from tsbench.runner import environment, save_json
+from tsbench.runner import environment
+from tsbench.storage import record_path, save_json, saved_data_dir
 from tsbench.training import _load_local_checkpoint
 
-from ..layout import DATASETS, record_path, REPO, RESULTS, condition_root, read_json
+from ..layout import DATASETS, RESULTS, condition_root, read_json
 
 OUTPUT = RESULTS / "sharpness/sharpness"
 BATCH_SIZE = 16
@@ -39,7 +40,7 @@ def load_training_data(dataset, folder, config):
     data = load_dataset(
         dataset,
         archive=config["archive"],
-        data_dir=REPO / "data",
+        data_dir=saved_data_dir(config),
         download=False,
         normalization="none",
     )
@@ -55,7 +56,6 @@ def evaluate_checkpoint(folder, member, record, config, features, labels, device
         config["model"],
         record["n_channels"],
         record["n_classes"],
-        record["seq_len"],
         config["model_config"],
     )
     model.load_state_dict(checkpoint["model"])

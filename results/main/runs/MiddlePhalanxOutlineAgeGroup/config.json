@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "MiddlePhalanxOutlineAgeGroup",
   "archive": "UCR",
   "seed": 0,
@@ -45,10 +44,7 @@
       "1",
       "2",
       "3"
-    ],
-    "zip_sha256": "c717dd664d40cce23f86caee6f3b16d584c7ca469d1fae45f189e0969fbd20be",
-    "train_sha256": "b7945c6ea074d78257480ebab4083ee635b434976ef19991c2947e89b39dece0",
-    "test_sha256": "eda774c0ab8e2064a1e35f075bc67030f225ee7cd9dc405338df254eccaf4b4a"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

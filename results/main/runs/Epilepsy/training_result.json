@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-3f8d07791acc",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 137,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 8.88604110089406e-05,
       "final_val_loss": null,
-      "training_seconds": 70.58248130000004,
-      "source_sha256": "eb6d88f162b438a48202ccbe16a7675fa74ee2a5b8e68c9bbe4fad577f61089b"
+      "training_seconds": 70.58248130000004
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.007332729066919236,
       "final_val_loss": null,
-      "training_seconds": 58.13266349999992,
-      "source_sha256": "41c0a423cea94232720d523d17a7d201482b810619f57ea97808cacb26d74537"
+      "training_seconds": 58.13266349999992
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0004043559949330129,
       "final_val_loss": null,
-      "training_seconds": 50.083335199999965,
-      "source_sha256": "e19acebd4d1ad1444dabfd44f4d2063095b9c4a8620243634e27e5f2320cca00"
+      "training_seconds": 50.083335199999965
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.00016680925601862207,
       "final_val_loss": null,
-      "training_seconds": 50.3630048,
-      "source_sha256": "b1b9a55dc19ea0123ca4096457c5ecdf2edc8cda95d94aa2af65b5b737d9546b"
+      "training_seconds": 50.3630048
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0011384978246310876,
       "final_val_loss": null,
-      "training_seconds": 49.930526599999894,
-      "source_sha256": "30989fa597c99082bd2411d46e5e9640687826af75c095ea8394891c13a10084"
+      "training_seconds": 49.930526599999894
     }
   ],
   "output_dir": "results/main/runs/Epilepsy",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "45bcb0ecb4eb98c7ad62d6aeee65c0a511cf4e399a2b5b85e4cc707be5690545",
-    "normalizer.npz": "8b082b7955fbb372e4b784e473a902f9d735ad683fe8c74e20eec8f3bcd148eb",
-    "split_indices.npz": "4fad3cbaa4024a4da131a22fa6d1a6e0828700537c89df504130446aeef4d550",
-    "subset_indices.npz": "d58a4b943e98c4e2893132b1db209821c4919664d2758e9a4e41dde099eb8774",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "9ac6ec93785f2731918de2389f8a0378bb8a8dc8d8eba3a794f0e2f0975c4a94",
-    "member_0/best.pt": "7ef72a41de1064c5d4a92c992f2490138bbe8bdca1faa59ba009b55d02ddd1d9",
-    "member_0/training_complete.json": "d450cc74bbc9b3d3187a2590f35ff2d89dc10e5365ff02ffd0cb5ad864c48ca8",
-    "member_1/best.pt": "df153da45e81a85b53a6507deadeafb334f7e5acba9e80db5372fe365457099f",
-    "member_1/training_complete.json": "5b09946b0fc28b78adfd4e5edfcdc6bc52d2708bbd52b40aabf194233b7282d9",
-    "member_2/best.pt": "24a39d2dad3ca28fff0adda742a636d5b210a0701437b328f2f45e344748e7ec",
-    "member_2/training_complete.json": "a19ac5240a0d96d2539248244ff1ad2509ef4cdef1dc7ab54261923a987439f5",
-    "member_3/best.pt": "c36e1bff9a6d19372597136b0024d23d8bae10af0ec27029cf5af96d03fa23e7",
-    "member_3/training_complete.json": "6238a7ecfa9d679bc0c83c9f2e0d04669a3d48a0765c6b4ecb59558d70a078f9",
-    "member_4/best.pt": "cffd64a10054f5586f59c09dac4e0e03d6ac41af67ecbacaf2092498698de19e",
-    "member_4/training_complete.json": "d775a7a2559de92895fe329cee37f426c6fb75c61048ed8cd6567ffee905e9df"
-  },
-  "source_training_sha256": "e2e51e4729bc76527e441cd54fdae4c35a97eb872123d2144ca572293f3fbe98"
+  "data_dir": "data"
 }

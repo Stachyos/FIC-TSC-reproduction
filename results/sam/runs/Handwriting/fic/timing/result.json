@@ -1,30 +1,17 @@
 {
-  "validated": true,
   "dataset": "Handwriting",
   "method": "fic",
   "comparison_epsilon": 2.0,
   "fic_epsilon": 2.0,
   "sam_rho": null,
-  "accuracy": 0.7423529411764705,
-  "correct": 631,
-  "test_samples": 850,
   "mean_iteration_seconds": 0.013250291400239806,
-  "training_wall_seconds": 747.2654390000025,
   "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
   "torch_version": "2.11.0+cu130",
-  "member_seeds": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
   "members": [
     {
       "seed": 0,
       "accuracy": 0.5305882352941177,
       "final_epoch": 1500,
-      "training_seconds": 165.0219799999977,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.014916968000325142,
@@ -136,7 +123,6 @@
       "seed": 1,
       "accuracy": 0.7305882352941176,
       "final_epoch": 1500,
-      "training_seconds": 144.05289090000224,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.012005051000451204,
@@ -248,7 +234,6 @@
       "seed": 2,
       "accuracy": 0.7047058823529412,
       "final_epoch": 1500,
-      "training_seconds": 145.78997230000095,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.013163653000156046,
@@ -360,7 +345,6 @@
       "seed": 3,
       "accuracy": 0.7023529411764706,
       "final_epoch": 1500,
-      "training_seconds": 146.54972690000068,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.013148470000305678,
@@ -472,7 +456,6 @@
       "seed": 4,
       "accuracy": 0.5129411764705882,
       "final_epoch": 1500,
-      "training_seconds": 145.85086890000093,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.013017314999960944,
@@ -582,9 +565,6 @@
     }
   ],
   "timing_protocol": "FP32, GPU-resident batch64, full fic/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
-  "evaluation": "mean probabilities of five final-epoch models",
-  "reused_training": true,
-  "training_revision": "4fbf556956a7667b",
-  "sam_repeated": false,
-  "output_dir": "results/ablation/runs/Handwriting/eps2"
+  "output_dir": "results/ablation/runs/Handwriting/eps2",
+  "started_at": "2026-12-13T19:19:15.041245+00:00"
 }

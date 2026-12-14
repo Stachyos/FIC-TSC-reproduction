@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import json
 import os
 import re
 import shutil
@@ -16,6 +15,7 @@ from tempfile import TemporaryDirectory, mkdtemp
 import numpy as np
 
 from tsbench.data import find_splits
+from tsbench.storage import record_path, save_json
 
 from ..layout import (
     CHECKPOINT,
@@ -82,20 +82,35 @@ def read_group(directory, group, epsilon, epochs, *, predictions=None):
     )
 
 
+def portable_command(args):
+    """Record the invocation relative to the project root."""
+    flags = args[args.index("--task_name") :]
+    model = flags[flags.index("--model") + 1]
+    dataset = flags[flags.index("--model_id") + 1]
+    flags[flags.index("--root_path") + 1] = f"data/UEA/{dataset}"
+    return ["python", "-B", "-u", record_path(UPSTREAMS[model][0] / "run.py"), *flags]
+
+
 def run_group(output, group, epsilon, command, environment, epochs):
     directory = output / group
     directory.mkdir()
     args = command if epsilon is None else [*command, "--fic_epsilon", str(epsilon)]
-    (directory / "command.json").write_text(json.dumps(args, indent=2), encoding="utf-8")
+    save_json(directory / "command.json", portable_command(args))
     print(f"Training {group}. Log: {directory / 'run.log'}", flush=True)
     with (directory / "run.log").open("w", encoding="utf-8") as log:
         subprocess.run(
             args, cwd=directory, env=environment, stdout=log, stderr=subprocess.STDOUT, check=True
         )
     # The upstream run ID can exceed the Windows path limit on checkout.
-    for category in ("checkpoints", "results", "test_results"):
+    for category in ("checkpoints", "test_results"):
         (generated,) = (directory / category).glob("classification_*")
         generated.rename(generated.parent / "run")
+    # The pair table already records the accuracy from the predictions.
+    for summary in (directory / "results").glob("classification_*/result_classification.txt"):
+        summary.unlink()
+        summary.parent.rmdir()
+    if (directory / "results").is_dir():
+        (directory / "results").rmdir()
     return read_group(directory, group, epsilon, epochs)
 
 
@@ -133,7 +148,7 @@ def write_comparison(output, pairs):
     temp.replace(output / "comparison.csv")
 
 
-def read_pair(output, model, dataset, seed=0, epsilon=2, *, rebuild=False):
+def read_pair(output, model, dataset, *, epsilon=2, rebuild=False):
     if rebuild:
         epochs = saved_epochs(output, model, dataset, epsilon)
         pairs = (
@@ -186,8 +201,21 @@ def data_directory(dataset, temp):
     return isolated
 
 
-def evaluate_pair(output, model, dataset, epsilon, groups, environment, *, read_only):
+def backbone_environment(model):
+    if not (UPSTREAMS[model][0] / "run.py").is_file():
+        raise FileNotFoundError("Run python -m experiments.backbones.setup first")
+    env = dict(os.environ, PYTHONUTF8="1", OMP_NUM_THREADS="4", MKL_NUM_THREADS="4")
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(REPO), env.get("PYTHONPATH")]))
+    return env
+
+
+def evaluate_pair(
+    output, model, dataset, epsilon=2, groups=GROUPS, *, read_only=False, python=None
+):
     """Stage inference separately so an error never starts training or touches weights."""
+    environment = backbone_environment(model)
+    if python and Path(python).is_file():
+        python = str(Path(python).resolve())
     epochs = saved_epochs(output, model, dataset, epsilon)
     for group in groups:
         path = output / group / CHECKPOINT
@@ -198,7 +226,7 @@ def evaluate_pair(output, model, dataset, epsilon, groups, environment, *, read_
         data = data_directory(dataset, work)
         subprocess.run(
             [
-                sys.executable if find_spec("sktime") else backbone_python(),
+                python or (sys.executable if find_spec("sktime") else backbone_python()),
                 "-B",
                 "-m",
                 "experiments.backbones.evaluate",
@@ -235,20 +263,12 @@ def run_pair(model, dataset, seed, epsilon, output_dir=None, *, evaluate_only=Fa
         else Path(output_dir).resolve() / model / dataset
     )
     if not evaluate_only and pair_ready(output):
-        pair = read_pair(output, model, dataset, seed, epsilon)
+        pair = read_pair(output, model, dataset, epsilon=epsilon)
         print(f"Reusing pair: {output}")
         return pair
     missing = [g for g in GROUPS if not (output / g / PREDICTIONS).is_file()]
     if not evaluate_only and not missing:
-        return read_pair(output, model, dataset, seed, epsilon, rebuild=True)
-    protocol = protocol_settings(model, dataset, seed, epsilon)
-    upstream = UPSTREAMS[model][0]
-    if not (upstream / "run.py").is_file():
-        raise FileNotFoundError("Run python -m experiments.backbones.setup first")
-    environment = dict(os.environ, PYTHONUTF8="1", OMP_NUM_THREADS="4", MKL_NUM_THREADS="4")
-    environment["PYTHONPATH"] = os.pathsep.join(
-        filter(None, [str(REPO), environment.get("PYTHONPATH")])
-    )
+        return read_pair(output, model, dataset, epsilon=epsilon, rebuild=True)
     if evaluate_only or any((output / g / CHECKPOINT).is_file() for g in GROUPS):
         return evaluate_pair(
             output,
@@ -256,10 +276,12 @@ def run_pair(model, dataset, seed, epsilon, output_dir=None, *, evaluate_only=Fa
             dataset,
             epsilon,
             GROUPS if evaluate_only else missing,
-            environment,
             read_only=evaluate_only,
         )
 
+    protocol = protocol_settings(model, dataset, seed, epsilon)
+    environment = backbone_environment(model)
+    upstream = UPSTREAMS[model][0]
     settings = SETTINGS[model, dataset]
     epochs = settings["train_epochs"]
     command = [
@@ -297,9 +319,10 @@ def run_pair(model, dataset, seed, epsilon, output_dir=None, *, evaluate_only=Fa
 
     output.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(mkdtemp(prefix="run-", dir=output.parent))
-    (staging / "protocol.json").write_text(json.dumps(protocol, indent=2), encoding="utf-8")
+    save_json(staging / "protocol.json", protocol)
     with TemporaryDirectory(dir=staging) as temp:
-        command.extend(["--root_path", str(data_directory(dataset, temp))])
+        data = data_directory(dataset, temp)
+        command.extend(["--root_path", os.path.join("..", os.path.relpath(data, staging))])
         baseline = run_group(staging, "baseline", None, command, environment, epochs)
         fic = run_group(staging, "fic", epsilon, command, environment, epochs)
     write_comparison(staging, (baseline, fic))

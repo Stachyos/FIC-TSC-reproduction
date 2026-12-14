@@ -53,12 +53,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/Plane.zip",
-    "zip_sha256": "7689cc0f02e99c9bf50af573bb67db2b516150906bc4ac430223f73763c58101",
-    "dataset": "Plane",
-    "archive": "UCR",
-    "zip_bytes": 464763,
-    "etag": "\"7177b-58fb0df8b07c0\"",
-    "last_modified": "Fri, 09 Aug 2019 15:31:51 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Plane.zip"
   }
 }

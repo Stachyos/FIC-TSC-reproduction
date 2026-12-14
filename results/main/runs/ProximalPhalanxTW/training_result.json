@@ -4,7 +4,6 @@
   "archive": "UCR",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-8f5059a5746b",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 400,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 3.1797285112133977e-06,
       "final_val_loss": null,
-      "training_seconds": 482.6717377999994,
-      "source_sha256": "3d763c8b039fa4e56e4a5c5338d5f709a4a9d299b8f66d1c43a73d0b9d58ab92"
+      "training_seconds": 482.6717377999994
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.00020831081500546133,
       "final_val_loss": null,
-      "training_seconds": 443.6498389999997,
-      "source_sha256": "f50f50bb8cc73e62d2c67e8dec6d07bbdbf28cc2fa9b87a4e0c66e3560f8abf8"
+      "training_seconds": 443.6498389999997
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 2.4064156118583924e-05,
       "final_val_loss": null,
-      "training_seconds": 456.1760205999999,
-      "source_sha256": "1b2c6ab3471b9c5c0dc038871e309a6503db57ebc28d13d90b7bdf745fa34de3"
+      "training_seconds": 456.1760205999999
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 4.4040617708560604e-05,
       "final_val_loss": null,
-      "training_seconds": 472.41033340000104,
-      "source_sha256": "7abae7a8ddf78ef2128b207469ace5403f8f7bc466f4a0423d2e8508da3da639"
+      "training_seconds": 472.41033340000104
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 9.024731734825764e-05,
       "final_val_loss": null,
-      "training_seconds": 445.6652462999991,
-      "source_sha256": "ada691ed16990b6a0bdaa96fc545e4427f8b61a3317c6718a65d5710361c0203"
+      "training_seconds": 445.6652462999991
     }
   ],
   "output_dir": "results/main/runs/ProximalPhalanxTW",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "0abd9eb0f859b38c2596df7b808867b35dc2965ef9e35a4d4d812f0e6a78aa77",
-    "normalizer.npz": "a1303cbf57bd8d7547f407ede09be032115bece3eded568173d4e89100520cd5",
-    "split_indices.npz": "57e42d8f88adc4b5edbce12c2290911435674709861202fd263b3beec8053330",
-    "subset_indices.npz": "e3a08c965fd25719dd822dfbb0a9e9dfe7e8bd75decca46c2acbb12058c0cb96",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "8bcff1a8cdb9e8327479a8e2befce3904a67681df735764c265705c78f9d5f2b",
-    "member_0/best.pt": "9b99bb24957d1978ee546e54ccb15e3be55b0768871670fce22ae0a6a958fd3b",
-    "member_0/training_complete.json": "1e687eef0757686fe359e0b2e885e7b7a43fc8354cdbb5d4a6e0d7da32f2549e",
-    "member_1/best.pt": "03ce610ec96adf3e2716a726721d9ce94b711622a1321c740e28c83204d487aa",
-    "member_1/training_complete.json": "221199fd0247bedcf4ce578644d67a59d2c60bcfd79e65b648f03a4f199cbf26",
-    "member_2/best.pt": "297c5db9878bce7b05f16b8d756a2d782c793b839a22a87a4c858c23734751ab",
-    "member_2/training_complete.json": "c046376b181db1c3385f31fc571d2da29d75927d9b021d9de309705f42d5c811",
-    "member_3/best.pt": "87e89499e65d9f6e1d3799872512f5c5f8d22975990c73d15b9f2bfed9470d4a",
-    "member_3/training_complete.json": "70a1c81146f4adc3022e397fbd7c5d6a21929db3ebfa9a3095a3f7c9ddb80d28",
-    "member_4/best.pt": "651fd5a37266b36050ceb2ec7bb5ee9de35cb50f588abe957ee6cf21b08deab6",
-    "member_4/training_complete.json": "c4ae2b3bb8ebaf4e61b8e415a30397804212c0058b3805fb7d971041244fee1c"
-  },
-  "source_training_sha256": "37ea0aaaa85ddc52d8a7bd24be3afa4500ca870da7ea5a5e3133b3e9cda6c85e"
+  "data_dir": "data"
 }

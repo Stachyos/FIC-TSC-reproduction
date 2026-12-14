@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "44a45e83f5a4",
   "protocol_id": "af82b19d084c",
   "protocol_variant": "custom",
   "n_train": 270,
@@ -32,75 +31,38 @@
       "final_epoch": 1500,
       "final_train_loss": 0.1000401532553547,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 116.03851520000171,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 116.03851520000171
     },
     {
       "seed": 1,
       "final_epoch": 1500,
       "final_train_loss": 0.00013493427497990153,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 99.11432299999433,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 99.11432299999433
     },
     {
       "seed": 2,
       "final_epoch": 1500,
       "final_train_loss": 6.311248426055937e-05,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 103.94552440000552,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 103.94552440000552
     },
     {
       "seed": 3,
       "final_epoch": 1500,
       "final_train_loss": 0.0049062292574456445,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 106.18929539999954,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 106.18929539999954
     },
     {
       "seed": 4,
       "final_epoch": 1500,
       "final_train_loss": 0.09068402360286132,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 104.62073010000313,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 104.62073010000313
     }
   ],
   "output_dir": "results/ablation/runs/JapaneseVowels/eps20",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "config.json": "8efb4f6b4570a82a9a8ca8b307029eb7f82b5dec83b990afa22cd4348361d837",
-    "dataset.json": "17b3303b6222370ea6389be2d36659ebc3d12eeced8e6332d04d982e84e967f6",
-    "normalizer.npz": "392e525b91b63d6385d183c2f369308471658af788f5f7ae2789e3db12e0ec05",
-    "subset_indices.npz": "df980ea61e2dc9e8cfea4ba03a1fd26042b932ecf1603be0409c876bfd8814a3",
-    "split_indices.npz": "9eb3fd64468ca6e6c51d6cda67f3eae7f16e1262d82279aed29b01fde267f434",
-    "member_0/best.pt": "539dbc32d905762e68388a2a3c83963ada98e0e1816efa02cd017e84bd4745d3",
-    "member_0/training_complete.json": "6298244f68ec4a0d5822911ee1e12be59609d9785804a7243d4dcd2f3c13c14a",
-    "member_1/best.pt": "dea8cb52632c055d354380e79a1071759fd4b4f905a84812121dc5a9255dd89e",
-    "member_1/training_complete.json": "26ddaa60da2bff7ddea362443d6f6b9c729bee8ac0ec9a39df5d623cd75c6731",
-    "member_2/best.pt": "294d9200a251d6d168f94713215fbefffaf60652dfa43ff6d75ff82c7a7990d5",
-    "member_2/training_complete.json": "d3dc086ba2b426d6a94bdf6d4af566a930b18de74e338f2fb4c0188cf6e2c0da",
-    "member_3/best.pt": "cb394e10ab07a8c446e865273ee2395164df08d38744cf8ebc7be87a0c128542",
-    "member_3/training_complete.json": "66f24770a0ce6102edc3d3b785ee4865b5d8108a833a79f6bdfe84e809becdfb",
-    "member_4/best.pt": "dcad3061338ca1a783ff1fcf96d11c7de1b60244cf5b94f96857d2463a430c63",
-    "member_4/training_complete.json": "7ab39ba2cf40f98ac388e6cc0014467c6251a0ab86855b131656ba53acf992e4"
-  }
+  "data_dir": "data"
 }

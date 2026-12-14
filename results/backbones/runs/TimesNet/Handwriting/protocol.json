@@ -1,5 +1,4 @@
 {
-  "upstream_diff_sha256": "bcdba129c87adfcd95c923179c14825e34863185bf58c835671d3c09ee4022f5",
   "model": "TimesNet",
   "dataset": "Handwriting",
   "seed": 0,
@@ -11,13 +10,6 @@
   "batch_size": 16,
   "baseline_grad_clip_l2": 4.0,
   "model_selection": "final-epoch",
-  "input_sha256": {
-    "timesnet-patchtst/tslib-fic.patch": "bcdba129c87adfcd95c923179c14825e34863185bf58c835671d3c09ee4022f5",
-    "timesnet-patchtst/run_pair.py": "79520e1aa922561d72d8b2c8fe7d390c7fcc47dc3c049a1eff2d200ae4ea69fd",
-    "tsbench/fic.py": "9225f2caf0482555179f00f27dcb94bebfdab9cafcc0d6216a04aa1a30753e66",
-    "data/UEA/Handwriting/Handwriting_TRAIN.ts": "c187e2288bd7f0667ab7453de436feeadb5dd417c5778a6c62b71852b50736cc",
-    "data/UEA/Handwriting/Handwriting_TEST.ts": "156ee781ad41d58b4e5d48a907aef956f5a3756e1ab2d796c785db1a47863524"
-  },
   "normalization": "TRAIN statistics",
   "e_layers": 2,
   "d_model": 32,

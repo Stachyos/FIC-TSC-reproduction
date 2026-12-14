@@ -46,7 +46,7 @@ SEED = 0
 N_BLOCKS = 3
 N_FILTERS = 32
 
-# Outputs shared by the study planner and portable export.
+# Files produced by each preliminary analysis.
 FIGURES = {
     "distribution_discrepancy": [
         "distribution_discrepancy_summary.csv",

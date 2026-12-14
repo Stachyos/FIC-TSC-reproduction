@@ -1,30 +1,17 @@
 {
-  "validated": true,
   "dataset": "Handwriting",
   "method": "sam",
   "comparison_epsilon": 2.0,
   "fic_epsilon": null,
   "sam_rho": 0.05,
-  "accuracy": 0.7329411764705882,
-  "correct": 623,
-  "test_samples": 850,
   "mean_iteration_seconds": 0.026963478199962993,
-  "training_wall_seconds": 562.8942687000053,
   "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
   "torch_version": "2.11.0+cu130",
-  "member_seeds": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
   "members": [
     {
       "seed": 0,
       "accuracy": 0.668235294117647,
       "final_epoch": 1500,
-      "training_seconds": 125.61622400000124,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.026112012000157846,
@@ -136,7 +123,6 @@
       "seed": 1,
       "accuracy": 0.6788235294117647,
       "final_epoch": 1500,
-      "training_seconds": 108.92160870000225,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.025014960000189605,
@@ -248,7 +234,6 @@
       "seed": 2,
       "accuracy": 0.62,
       "final_epoch": 1500,
-      "training_seconds": 109.78007990000333,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.026220192999680876,
@@ -360,7 +345,6 @@
       "seed": 3,
       "accuracy": 0.6929411764705883,
       "final_epoch": 1500,
-      "training_seconds": 109.49042629999894,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.029924328999768476,
@@ -472,7 +456,6 @@
       "seed": 4,
       "accuracy": 0.6941176470588235,
       "final_epoch": 1500,
-      "training_seconds": 109.08592979999958,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.02754589700001816,
@@ -582,9 +565,6 @@
     }
   ],
   "timing_protocol": "FP32, GPU-resident batch64, full sam/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
-  "evaluation": "mean probabilities of five final-epoch models",
-  "reused_training": true,
-  "training_revision": "4fbf556956a7667b",
-  "sam_repeated": true,
-  "output_dir": "results/sam/runs/Handwriting/sam"
+  "output_dir": "results/sam/runs/Handwriting/sam",
+  "started_at": "2026-12-13T19:19:46.006076+00:00"
 }

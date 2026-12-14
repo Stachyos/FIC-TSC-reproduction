@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.stats import wilcoxon
 from torch import nn
 
 from ..config import (
@@ -38,7 +39,6 @@ from ..config import (
 from ..dataloader.uea import build_loaders
 from ..models.instance_norm import ModelWithInstanceNorm
 from ..models.itime import InceptionTime
-from ..utils.metrics import wilcoxon_signed_rank
 from ..utils.training import evaluate, train_one_epoch
 
 
@@ -195,16 +195,13 @@ def main() -> None:
         weight_decay=args.weight_decay,
     ).to_csv(csv_path, index=False)
 
-    p = wilcoxon_signed_rank(base, in_acc)
+    p = wilcoxon(base, in_acc).pvalue
     print("\n=== Summary (Fig. 4) ===")
     print(summary.to_string(index=False))
-    if p is not None:
-        print(
-            f"Wilcoxon signed-rank (baseline vs +IN) p-value = {p:.4f}  "
-            f"(paper Appendix E.1 reports 0.889)"
-        )
-    else:
-        print("(install scipy to also get the Wilcoxon p-value from Appendix E.1)")
+    print(
+        f"Wilcoxon signed-rank (baseline vs +IN) p-value = {p:.4f}  "
+        f"(paper Appendix E.1 reports 0.889)"
+    )
     print(f"Figure saved -> {fig_path}")
     print(f"CSV saved    -> {csv_path}")
 

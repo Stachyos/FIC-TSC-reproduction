@@ -60,12 +60,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/UWaveGestureLibrary.zip",
-    "zip_sha256": "c6a771794bb14a815e204307b7d7e85d7a8291ddb16626cb9460aa5a75b6e042",
-    "dataset": "UWaveGestureLibrary",
-    "archive": "UEA",
-    "zip_bytes": 2972926,
-    "etag": "\"2d5cfe-58ffd4c0d6f40\"",
-    "last_modified": "Tue, 13 Aug 2019 10:42:29 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/UWaveGestureLibrary.zip"
   }
 }

@@ -28,7 +28,6 @@
   "requested_batch_size": 64,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "4fbf556956a7667b",
   "dataset": "Heartbeat",
   "archive": "UEA",
   "seed": 0,
@@ -46,10 +45,7 @@
     "classes": [
       "abnormal",
       "normal"
-    ],
-    "zip_sha256": "7b325f03fb817030809afcb1d742f1d0159c580e121e2380b7b736bdd67b8830",
-    "train_sha256": "c586b4b0699b9894c7db68a3ccc8d3fc99a79757e9ba129ce3bb7f12a9d0907f",
-    "test_sha256": "240ecfe3d27b9440474ee6486839882863a40f43a961b782439ba27670bd658d"
+    ]
   },
   "protocol_variant": "custom"
 }

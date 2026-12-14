@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "f12100a22b54",
   "protocol_id": "7b17053dacc6",
   "protocol_variant": "custom",
   "n_train": 150,
@@ -32,76 +31,39 @@
       "final_epoch": 1500,
       "final_train_loss": 7.5735633254225835e-06,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 125.61622400000124,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 125.61622400000124
     },
     {
       "seed": 1,
       "final_epoch": 1500,
       "final_train_loss": 3.520639287065327e-07,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 108.92160870000225,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 108.92160870000225
     },
     {
       "seed": 2,
       "final_epoch": 1500,
       "final_train_loss": 1.728915682178922e-05,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 109.78007990000333,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 109.78007990000333
     },
     {
       "seed": 3,
       "final_epoch": 1500,
       "final_train_loss": 4.774359598134955e-06,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 109.49042629999894,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 109.49042629999894
     },
     {
       "seed": 4,
       "final_epoch": 1500,
       "final_train_loss": 2.1963485536010316e-05,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 109.08592979999958,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 109.08592979999958
     }
   ],
   "output_dir": "results/sam/runs/Handwriting/sam",
   "training_only": true,
   "data_dir": "data",
-  "sam_rho": 0.05,
-  "file_sha256": {
-    "config.json": "26d58bf21d2925a7f75a37bfcd3dacc3baf7f21118641a40ad5711a501a29070",
-    "dataset.json": "a8bb8bc273902759eeffda77bdf8a71affe5bb0a05bf085af6ef47416b692a5b",
-    "normalizer.npz": "3a37bc694d475ad819ed3be7065d09756b9ed967f4362facc90a6eaf46f6d728",
-    "subset_indices.npz": "d885a05068dde27dfae39f7f94394bc5ba288c85107c03dda70cac6f5730b34e",
-    "split_indices.npz": "fd6c8a749135a7f4157f62d463282239f38d6865a9dd1c33c1196ff54d8fbeb3",
-    "member_0/best.pt": "b917bcff3ca9cffdd1432554734df017a6921903a8a730a87de17042177d6b1c",
-    "member_0/training_complete.json": "b44a39c833f9343567fa91996c63ae2b4049cdf5bfa40941d7d779a16aec0bf9",
-    "member_1/best.pt": "76a93c16c7e2ce2a5cd5ea958873d55c8e734b6dced865dab7341b247d4f6bc5",
-    "member_1/training_complete.json": "2d76fa524caacce26f3015364097d69002b536920f1467dde4153f2db0246bc5",
-    "member_2/best.pt": "26f56c11a14aa547c7d019415fc8d4309a03f3b3908575d4f942e8001a9dbcb4",
-    "member_2/training_complete.json": "9b1abe7ce5790c20c3f07bc070ec7e084472cfa7a0f66dcd983e64392566e6ad",
-    "member_3/best.pt": "c36bbf05bc2855d48bbcd7a86d6a2f18289e5b386451f0318dfecb2e228ab459",
-    "member_3/training_complete.json": "2221b1fc072cb1532c5fdb8f3fbb2d0c06c7b9348a71bd9270a6154fd7da0ab0",
-    "member_4/best.pt": "ba1e64254db6ee686fd58dd606d3829893b45163fce57ef2ad049fa73004451e",
-    "member_4/training_complete.json": "22245cafe0a6460e8aa06cb7e47cdf3a7118eed942da3c65821fa057e864feb0"
-  }
+  "sam_rho": 0.05
 }

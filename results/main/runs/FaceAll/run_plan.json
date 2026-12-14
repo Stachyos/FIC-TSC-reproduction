@@ -1,5 +1,4 @@
 {
-  "plan_id": "94aabd55e3368160",
   "datasets": [
     "FaceAll"
   ],
@@ -8,7 +7,6 @@
   ],
   "epochs": 1500,
   "ensemble_size": 5,
-  "code_revision": "fb9d07968594a9ef",
   "training": {
     "epochs": 1500,
     "batch_size": null,
@@ -44,6 +42,5 @@
       "output_dir": "results/main/runs/FaceAll"
     }
   },
-  "source_plan_sha256": "f7841aa7e5f211c4856ebc3ab97e2e7e5d46c5c67310c2d79642c6c31189ff40",
   "single_run": true
 }

@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "CBF",
   "archive": "UCR",
   "seed": 0,
@@ -45,10 +44,7 @@
       "1",
       "2",
       "3"
-    ],
-    "zip_sha256": "63d74cc72c50b75ea82ba1b5cd7445e105679686490c95c339b09458d4317d70",
-    "train_sha256": "0b9b5d37bb80a6cd020c67e9ef085853d970ea02ce9abd07afd4ca059de3c0b3",
-    "test_sha256": "9ab23a83c6b6188878185186255104d6538a0adb9086a9dbb5953c006f8bf5a0"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

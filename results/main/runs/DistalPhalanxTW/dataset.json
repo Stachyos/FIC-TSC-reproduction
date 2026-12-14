@@ -52,12 +52,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/DistalPhalanxTW.zip",
-    "zip_sha256": "e94cfddd034b2f3e049ff2554a925ccd727f29efb3573d5e5d40018a6efbfd56",
-    "dataset": "DistalPhalanxTW",
-    "archive": "UCR",
-    "zip_bytes": 551796,
-    "etag": "\"86b74-58fb0d3dc4ec0\"",
-    "last_modified": "Fri, 09 Aug 2019 15:28:35 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/DistalPhalanxTW.zip"
   }
 }

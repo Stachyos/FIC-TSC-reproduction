@@ -1,5 +1,4 @@
 {
-  "plan_id": "34c5e2674cc4c57c",
   "datasets": [
     "Heartbeat"
   ],
@@ -8,7 +7,6 @@
   ],
   "epochs": 1500,
   "ensemble_size": 5,
-  "code_revision": "4fbf556956a7667b",
   "training": {
     "epochs": 1500,
     "batch_size": 64,

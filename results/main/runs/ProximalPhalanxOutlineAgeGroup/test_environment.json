@@ -13,6 +13,5 @@
   "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
   "evaluation_device": "cuda",
   "evaluation_batch_size": 16,
-  "evaluation_code_revision": "4fbf556956a7667b",
   "test_source": "saved_final_checkpoints"
 }

@@ -48,12 +48,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/ECG200.zip",
-    "zip_sha256": "755937ea37849346ea20033666b19d17345bb039971e8fa33458b16b62c09380",
-    "dataset": "ECG200",
-    "archive": "UCR",
-    "zip_bytes": 298857,
-    "etag": "\"48f69-58fb0d3dc4ec0\"",
-    "last_modified": "Fri, 09 Aug 2019 15:28:35 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ECG200.zip"
   }
 }

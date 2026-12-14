@@ -52,7 +52,6 @@
   ],
   "baseline": {
     "checkpoint": "results/ablation/runs/Handwriting/baseline/member_0/best.pt",
-    "checkpoint_sha256": "c1e5f91a81d19f0d44dbda2016a13a180e2e87e4a92edb91b941addef6198db6",
     "center_loss": 3.393138409592211e-05,
     "mean_cross_entropy": [
       [
@@ -542,7 +541,6 @@
   },
   "fic": {
     "checkpoint": "results/ablation/runs/Handwriting/eps2/member_0/best.pt",
-    "checkpoint_sha256": "ea08445e376c5d6597311cb19ede836ea592be23e731844c1c1b68eff1198eed",
     "center_loss": 0.02983314722776413,
     "mean_cross_entropy": [
       [

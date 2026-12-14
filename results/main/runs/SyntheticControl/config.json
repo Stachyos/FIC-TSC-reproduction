@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "SyntheticControl",
   "archive": "UCR",
   "seed": 0,
@@ -48,10 +47,7 @@
       "4",
       "5",
       "6"
-    ],
-    "zip_sha256": "cebfae7548078e1de26292fd3b12222a3f63812e03a88cdf48ff5e7cca3511e5",
-    "train_sha256": "4e9c0438021cda26444ac3bc0019038d329a9f67ddeae4f2aaf118623806841d",
-    "test_sha256": "e4e44ff1a3b02baf7c13a6aca05b6282ac06f31ea31de2449ae6a3fbcaa19719"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

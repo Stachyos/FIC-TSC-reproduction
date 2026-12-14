@@ -1,5 +1,4 @@
 {
-  "upstream_diff_sha256": "0cafef97165da88a61411edf4d95ee4cc35b76cf77f577062a4eee5e6fb440b3",
   "model": "PatchTST",
   "dataset": "JapaneseVowels",
   "seed": 0,
@@ -11,13 +10,6 @@
   "batch_size": 16,
   "baseline_grad_clip_l2": 4.0,
   "model_selection": "final-epoch",
-  "input_sha256": {
-    "timesnet-patchtst/patchtst-fic.patch": "0cafef97165da88a61411edf4d95ee4cc35b76cf77f577062a4eee5e6fb440b3",
-    "timesnet-patchtst/run_pair.py": "79520e1aa922561d72d8b2c8fe7d390c7fcc47dc3c049a1eff2d200ae4ea69fd",
-    "tsbench/fic.py": "9225f2caf0482555179f00f27dcb94bebfdab9cafcc0d6216a04aa1a30753e66",
-    "data/UEA/JapaneseVowels/JapaneseVowels_TRAIN.ts": "72736f735163ce25d1dab5566a1115254601642db12c3b72b3ca5f49aafc95be",
-    "data/UEA/JapaneseVowels/JapaneseVowels_TEST.ts": "41760aefffc8e4dd221ae33954ddbab2df8c15fd66ca0efe08b744e962311ac2"
-  },
   "normalization": "TRAIN statistics",
   "e_layers": 3,
   "d_model": 128,

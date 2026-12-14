@@ -34,7 +34,6 @@ list of ``(C, T_i)`` arrays.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Tuple, Union
 
 import numpy as np
 
@@ -86,13 +85,13 @@ def _parse_header(f) -> dict:
     return meta
 
 
-def _parse_data(f, meta: dict) -> Tuple[List[Array], List[str], int]:
-    X: List[Array] = []
-    y: List[str] = []
+def _parse_data(f) -> tuple[list[Array], list[str], int | None]:
+    X: list[Array] = []
+    y: list[str] = []
     n_channels = None
     for raw in f:
         line = raw.strip()
-        if not line or line.startswith("#") or line.startswith("@"):
+        if not line or line.startswith(("#", "@")):
             continue
         # tsfile encodes missing values as '?' (sometimes 'nan'); treat as NaN.
         line = line.replace("?", "nan")
@@ -110,7 +109,7 @@ def _parse_data(f, meta: dict) -> Tuple[List[Array], List[str], int]:
     return X, y, n_channels
 
 
-def load_ts_file(path: Union[str, Path]) -> Tuple[Union[Array, List[Array]], Array, dict]:
+def load_ts_file(path: str | Path) -> tuple[Array | list[Array], Array, dict]:
     """Load a single ``.ts`` file.
 
     Returns
@@ -121,7 +120,7 @@ def load_ts_file(path: Union[str, Path]) -> Tuple[Union[Array, List[Array]], Arr
     """
     with Path(path).open(encoding="utf-8-sig") as f:
         meta = _parse_header(f)
-        X, y, n_channels = _parse_data(f, meta)
+        X, y, n_channels = _parse_data(f)
 
     meta["n_channels"] = (
         n_channels

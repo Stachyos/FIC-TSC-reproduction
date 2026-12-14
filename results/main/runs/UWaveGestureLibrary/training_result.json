@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-eda8f5a28009",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 120,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 1.8874791294365422e-07,
       "final_val_loss": null,
-      "training_seconds": 49.85347989999991,
-      "source_sha256": "90a492fd66be71165d9cbdca54c997a465fa7b7dfa6443f61ce82af1796b5461"
+      "training_seconds": 49.85347989999991
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 2.9901645082948865e-07,
       "final_val_loss": null,
-      "training_seconds": 54.35396179999998,
-      "source_sha256": "770a594ec616e576391df45a165c05fa026dacb272299eec41ceda2d57dfac0f"
+      "training_seconds": 54.35396179999998
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 2.3941188658227476e-07,
       "final_val_loss": null,
-      "training_seconds": 49.79049450000002,
-      "source_sha256": "e7ebc8d11272514ac4dd31f8e198c7b4f9f1b56d2053be234595bc7022c9bf3f"
+      "training_seconds": 49.79049450000002
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 5.83131569934873e-07,
       "final_val_loss": null,
-      "training_seconds": 45.65211580000005,
-      "source_sha256": "627d9bbaaf760424c13f0c3ac41f7dea18d3328f6167226338f53a61e3c50d71"
+      "training_seconds": 45.65211580000005
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 5.245205367524856e-07,
       "final_val_loss": null,
-      "training_seconds": 46.91073880000022,
-      "source_sha256": "8d1f92fedcace10518c49edd1ddaf98f7e920a02ffc74e929d7c960015cd5ba9"
+      "training_seconds": 46.91073880000022
     }
   ],
   "output_dir": "results/main/runs/UWaveGestureLibrary",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "8654f7c0e26b706b03f0856723acd34da765d0f088a843c37db91f4711cd383a",
-    "normalizer.npz": "0888f75c44c9d749a8de0e696dcbbef6a6843243733263cf95dc2889b8e4fc0c",
-    "split_indices.npz": "da64ea39b744d17d13da2eff6b63c019dcbf4613e78c0cb1b22b1ab0ae80889e",
-    "subset_indices.npz": "f255d001b56f460d4c24b745dd2857b91ac0d61df6c42c10a3e97a1b534497c1",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "e2471793c38319094a154edb0d837f313417a83181547b952b314f5a3d31b107",
-    "member_0/best.pt": "6088f1757be7f4541b65d62699cfb0890bd4e674b75996540f0adcaf5f5a3725",
-    "member_0/training_complete.json": "585f59a5f8204df755d3fc4d51d3d9e7540197fa49445f6eac66d5a1973e5449",
-    "member_1/best.pt": "39ae28a9c455f29c509e0e027feddf2fe5680b2a129c1bbabe80d01c0627920d",
-    "member_1/training_complete.json": "6b11f5bcde307fcdefa22fe2a79e5073115f6577764e55465a051726e9ba0f88",
-    "member_2/best.pt": "759f25168787237d8204a28fdc017a9e335a9c3e7b76b083619928d5a86886fb",
-    "member_2/training_complete.json": "9dc909f1ff3da2ca263b8cfff30ab0fff849b1088037365cfb5c29573db61717",
-    "member_3/best.pt": "a53952c203e9d1d937ba85787dc0cd4d002311b4ab2f0e0f241dee3dd74b7393",
-    "member_3/training_complete.json": "83b4508c17807f2eb4d315b04d97fce22d1802382d0ae0612b62c07890e6ada5",
-    "member_4/best.pt": "0dbcfd0c5a18230a460b7a31f03188ec59a9658c2c0b592bc48dc2709d7a6edb",
-    "member_4/training_complete.json": "aab32bcc0d096d53edb75c6ad99caee204b9a59306b6e16126f24e8540c64c91"
-  },
-  "source_training_sha256": "fc36ce73e60f971e0af7c1eb2f6ef582bf73f51bd6b71700fccfaff0b2a1bfe9"
+  "data_dir": "data"
 }

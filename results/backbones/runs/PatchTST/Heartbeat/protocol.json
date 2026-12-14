@@ -1,5 +1,4 @@
 {
-  "upstream_diff_sha256": "0cafef97165da88a61411edf4d95ee4cc35b76cf77f577062a4eee5e6fb440b3",
   "model": "PatchTST",
   "dataset": "Heartbeat",
   "seed": 0,
@@ -11,13 +10,6 @@
   "batch_size": 16,
   "baseline_grad_clip_l2": 4.0,
   "model_selection": "final-epoch",
-  "input_sha256": {
-    "timesnet-patchtst/patchtst-fic.patch": "0cafef97165da88a61411edf4d95ee4cc35b76cf77f577062a4eee5e6fb440b3",
-    "timesnet-patchtst/run_pair.py": "79520e1aa922561d72d8b2c8fe7d390c7fcc47dc3c049a1eff2d200ae4ea69fd",
-    "tsbench/fic.py": "9225f2caf0482555179f00f27dcb94bebfdab9cafcc0d6216a04aa1a30753e66",
-    "data/UEA/Heartbeat/Heartbeat_TRAIN.ts": "4c9b4e877d94e64f70b5bb8a063c7712d41b2f09290236745c9b6db08d87513a",
-    "data/UEA/Heartbeat/Heartbeat_TEST.ts": "0891d32cf46e52d4c38c6ce3c0d00180ebd18352d4654e209972d413169a96a9"
-  },
   "normalization": "TRAIN statistics",
   "e_layers": 3,
   "d_model": 128,

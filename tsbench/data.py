@@ -13,16 +13,17 @@ No TEST values or labels are used to fit shape, imputation or scaling statistics
 from __future__ import annotations
 
 import json
+import shutil
 import tempfile
 import zipfile
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import numpy as np
+import requests
 
 from .catalog import resolve_dataset
-from .downloads import DownloadError, download_archive
-from .storage import replace_file
+from .storage import record_path, replace_file, save_json
 
 FIXED_LENGTHS = {"JapaneseVowels": 29, "SpokenArabicDigits": 93}
 
@@ -62,77 +63,50 @@ def find_splits(data_dir, name, archive, splits=("TRAIN", "TEST")):
 
 
 def _extract_splits(archive_file: Path, target: Path, name: str) -> None:
-    """Validate archive paths, then copy only requested .ts splits to fixed filenames."""
+    """Only write the two requested files, using local filenames."""
     target.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(archive_file) as bundle:
-        members = {}
-        for info in bundle.infolist():
-            portable = info.filename.replace("\\", "/")
-            path = PurePosixPath(portable)
-            if path.is_absolute() or ".." in path.parts or ":" in portable:
-                raise ValueError(f"Unsafe path in dataset archive: {info.filename!r}")
-            if not info.is_dir():
-                members[path.name.lower()] = info
-        expected = {split: f"{name}_{split}.ts" for split in ("TRAIN", "TEST")}
-        missing = [file for file in expected.values() if file.lower() not in members]
-        if missing:
-            raise ValueError(f"Dataset ZIP has no required .ts files: {missing}")
-        for file in expected.values():
-            destination = target / file
-            # Copy incrementally; dataset archives may be substantially larger than RAM.
-            with (
-                bundle.open(members[file.lower()]) as source,
-                tempfile.NamedTemporaryFile(dir=target, suffix=".part", delete=False) as output,
-            ):
-                temporary = Path(output.name)
-                try:
-                    for block in iter(lambda: source.read(1024 * 1024), b""):
-                        output.write(block)
-                except BaseException:
-                    output.close()
-                    temporary.unlink(missing_ok=True)
-                    raise
-            replace_file(temporary, destination)
+    with zipfile.ZipFile(archive_file) as bundle, tempfile.TemporaryDirectory(dir=target) as tmp:
+        files = [f"{name}_TRAIN.ts", f"{name}_TEST.ts"]
+        members = {Path(k.replace("\\", "/")).name.lower(): k for k in bundle.namelist()}
+        for filename in files:
+            member = members.get(filename.lower())
+            if member is None:
+                raise ValueError(f"Missing {filename} in {archive_file}")
+            with bundle.open(member) as source, (Path(tmp) / filename).open("wb") as dest:
+                shutil.copyfileobj(source, dest)
+        for filename in files:
+            replace_file(Path(tmp) / filename, target / filename)
 
 
 def download_dataset(name: str, archive: str = "auto", data_dir: str | Path = "data") -> Path:
-    """Cache original TRAIN/TEST .ts files from the public archive; return dataset folder."""
+    """Reuse local splits or a cached ZIP before downloading."""
     name, archive = resolve_dataset(name, archive)
     root = Path(data_dir)
-    target = root / archive / name
     cached = find_splits(root, name, archive)
     if cached:
         return cached[0].parent
+
+    target = root / archive / name
     cache = root / "archives" / archive
     cache.mkdir(parents=True, exist_ok=True)
-    zip_path = cache / f"{name}.zip"
-    primary = f"https://timeseriesclassification.com/aeon-toolkit/{name}.zip"
+    path = cache / f"{name}.zip"
+    url = f"https://timeseriesclassification.com/aeon-toolkit/{name}.zip"
     try:
-        downloaded = download_archive(
-            primary,
-            zip_path,
-            expected_filenames=[f"{name}_TRAIN.ts", f"{name}_TEST.ts"],
-        )
-    except DownloadError as exc:
-        raise RuntimeError(
-            f"Could not download {name}. You can retry to resume or place "
-            f"{name}_TRAIN.ts and {name}_TEST.ts in {target} for offline use. {exc}"
-        ) from exc
-    _extract_splits(zip_path, target, name)
-    (target / "source.json").write_text(
-        json.dumps(
-            {
-                "url": downloaded.get("final_url", primary),
-                "dataset": name,
-                "archive": archive,
-                "zip_bytes": downloaded["total_bytes"],
-                "etag": downloaded.get("etag"),
-                "last_modified": downloaded.get("last_modified"),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+        _extract_splits(path, target, name)
+    except (FileNotFoundError, zipfile.BadZipFile, ValueError):
+        with tempfile.TemporaryDirectory(dir=cache) as tmp:
+            download = Path(tmp) / path.name
+            with requests.get(url, stream=True, timeout=(20, 120)) as response:
+                response.raise_for_status()
+                with download.open("wb") as dest:
+                    for block in response.iter_content(1024 * 1024):
+                        dest.write(block)
+                url = response.url
+            _extract_splits(download, target, name)
+            replace_file(download, path)
+
+    source = dict(url=url, dataset=name, archive=archive)
+    save_json(target / "source.json", source)
     return target
 
 
@@ -320,8 +294,8 @@ def load_dataset(
         "missing_values": "within-series linear interpolation; all-missing -> zero",
         "variable_length": "right-pad with zero after normalization; right-truncate to train length",
         "test_series_truncated": sum(any(len(s) > length for s in case) for case in test),
-        "train_file": str(train_file.resolve()),
-        "test_file": str(test_file.resolve()),
+        "train_file": record_path(train_file),
+        "test_file": record_path(test_file),
         "train_header": train_meta,
         "test_header": test_meta,
         "timestamp_policy": {
@@ -331,7 +305,9 @@ def load_dataset(
     }
     source_path = folder / "source.json"
     if source_path.exists():
-        metadata["source"] = json.loads(source_path.read_text(encoding="utf-8"))
+        source = json.loads(source_path.read_text(encoding="utf-8"))
+        if source.get("url"):
+            metadata["source"] = {"url": source["url"]}
     return DatasetSplit(
         X_train=_to_dense(train, length, means, scales),
         y_train=np.array([class_to_int[v] for v in train_labels], dtype=np.int64),

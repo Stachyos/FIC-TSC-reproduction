@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "CricketX",
   "archive": "UCR",
   "seed": 0,
@@ -54,10 +53,7 @@
       "7",
       "8",
       "9"
-    ],
-    "zip_sha256": "aec1f7f8b3598f3dcdfce853e7f6eaa5d02f42ea89c7eca588821335b2b4e920",
-    "train_sha256": "9dda32db98f1a645b838bc229bbfd95311679ed71af6187790dcb2564c05936c",
-    "test_sha256": "7df42a5444f7cc4f2addbc1dd0503ded33b05c02046a6ae42bc2b22310605c32"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "ProximalPhalanxOutlineAgeGroup",
   "archive": "UCR",
   "seed": 0,
@@ -45,10 +44,7 @@
       "1",
       "2",
       "3"
-    ],
-    "zip_sha256": "9a67e846b01b5b1d531ecacad4e9eda54966f6f11495532de8ca266c3d972a48",
-    "train_sha256": "06c2bb82feb4fe3924c1c5aabae6567c93909caeaf8e28eccf8048d1500fda7f",
-    "test_sha256": "a7efb6157bfe1fe893a8cf85ba807ce84cd1405434817af129896e17b9329032"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

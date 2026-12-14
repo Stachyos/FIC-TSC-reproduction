@@ -1,5 +1,4 @@
 {
-  "plan_id": "9600411744a004c3",
   "datasets": [
     "JapaneseVowels"
   ],
@@ -8,7 +7,6 @@
   ],
   "epochs": 1500,
   "ensemble_size": 5,
-  "code_revision": "4fbf556956a7667b",
   "training": {
     "epochs": 1500,
     "batch_size": null,

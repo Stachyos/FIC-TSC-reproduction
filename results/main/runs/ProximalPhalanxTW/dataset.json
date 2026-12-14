@@ -52,12 +52,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/ProximalPhalanxTW.zip",
-    "zip_sha256": "f6cf40a65f1208c798fcce8f0546069096b190d62f0e4e3faa8cf1ad03ef0ac9",
-    "dataset": "ProximalPhalanxTW",
-    "archive": "UCR",
-    "zip_bytes": 625665,
-    "etag": "\"98c01-58fb0df9a4a00\"",
-    "last_modified": "Fri, 09 Aug 2019 15:31:52 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ProximalPhalanxTW.zip"
   }
 }

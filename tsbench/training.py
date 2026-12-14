@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from .fic import apply_fisher_constraint
 from .sam import sam_second_backward
-from .storage import replace_file
+from .storage import replace_file, save_json
 
 
 def seed_everything(seed):
@@ -105,25 +105,12 @@ def predict_probabilities(model, X, device, batch_size=64):
     return np.concatenate(outputs)
 
 
-_CHECKPOINT_VERSION = 2
-
-
 def _atomic_torch_save(payload, path):
     """Replace only after a complete, flushed write; interrupted writes stay .tmp."""
     path = Path(path)
     temporary = path.with_name(path.name + ".tmp")
     with temporary.open("wb") as stream:
         torch.save(payload, stream)
-        stream.flush()
-        os.fsync(stream.fileno())
-    replace_file(temporary, path)
-
-
-def _atomic_json(payload, path):
-    path = Path(path)
-    temporary = path.with_name(path.name + ".tmp")
-    with temporary.open("w", encoding="utf-8") as stream:
-        json.dump(payload, stream, ensure_ascii=False, indent=2, allow_nan=False)
         stream.flush()
         os.fsync(stream.fileno())
     replace_file(temporary, path)
@@ -186,7 +173,7 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
     """Train or resume a member at its last committed epoch boundary.
 
     latest.pt stores the last committed training state including optimizer and RNGs.
-    The existing best.pt filename holds only the final epoch for new runs.
+    best.pt holds the final epoch for inference.
     Optional early stopping uses validation loss when available, otherwise train loss.
     """
     patience = int(config.get("patience", 0))
@@ -195,8 +182,6 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
     out_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_every = int(config.get("checkpoint_every", 10))
     has_validation = len(y_val) > 0
-    selection_metric = "final_epoch"
-    saved_config = json.loads(json.dumps(config, default=str))
     complete_path = out_dir / "training_complete.json"
     latest_path = out_dir / "latest.pt"
     best_path = out_dir / "best.pt"
@@ -208,19 +193,15 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
             path.unlink(missing_ok=True)
     if resume and complete_path.exists():
         complete = json.loads(complete_path.read_text(encoding="utf-8"))
-        if not patience and complete["result"]["epochs_trained"] != config["epochs"]:
+        if not patience and complete["result"]["final_epoch"] != config["epochs"]:
             raise ValueError("Saved run has a different final epoch")
         model.load_state_dict(_load_local_checkpoint(best_path)["model"])
         model.eval()
         print(
-            f"  already trained: {complete['result']['epochs_trained']} epochs -> {out_dir.name}",
+            f"  already trained: {complete['result']['final_epoch']} epochs -> {out_dir.name}",
             flush=True,
         )
-        return dict(
-            complete["result"],
-            skipped_completed=True,
-            resume_from_epoch=complete["result"]["epochs_trained"],
-        )
+        return complete["result"]
     loader = make_loader(X, y, config["batch_size"], True, config["seed"])
     optimizer_name = config.get("optimizer", "adam").lower()
     optimizer_class = {"adamw": torch.optim.AdamW, "adam": torch.optim.Adam}[optimizer_name]
@@ -255,34 +236,28 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         _restore_rng(latest["rng"], loader)
         print(f"  resuming after epoch {resume_epoch}/{config['epochs']}", flush=True)
 
-    def status(state, epoch):
+    def status(epoch):
         return dict(
-            format_version=_CHECKPOINT_VERSION,
-            state=state,
+            state="running",
             epoch=epoch,
             target_epochs=int(config["epochs"]),
-            selection_metric=selection_metric,
             seed=int(config["seed"]),
             updated_at=datetime.now(timezone.utc).isoformat(),
         )
 
     def commit(epoch):
         snapshot = dict(
-            format_version=_CHECKPOINT_VERSION,
             epoch=epoch,
-            next_epoch=epoch + 1,
             model=model.state_dict(),
             optimizer=optimizer.state_dict(),
             scheduler=scheduler.state_dict() if scheduler else None,
             rng=_capture_rng(loader),
-            selection_metric=selection_metric,
             history=rows,
             training_seconds=previous_seconds + time.perf_counter() - session_started,
-            config=saved_config,
         )
         _atomic_torch_save(snapshot, latest_path)
         _write_history(rows, out_dir / "history.csv")
-        _atomic_json(status("running", epoch), status_path)
+        save_json(status_path, status(epoch))
 
     # Derive the stopping state from the committed history, including after a restart.
     loss_key = "val_loss" if has_validation else "train_loss"
@@ -291,7 +266,7 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         loss = row[loss_key]
         stale = 0 if loss < best_loss else stale + 1
         best_loss = min(best_loss, loss)
-    _atomic_json(status("running", resume_epoch), status_path)
+    save_json(status_path, status(resume_epoch))
     for epoch in range(resume_epoch + 1, int(config["epochs"]) + 1):
         if patience and stale >= patience:
             break
@@ -380,30 +355,17 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
     # Recreate the inference file even if interrupted after the final latest.pt.
     model.eval()
     final = rows[-1]
-    checkpoint = dict(
-        format_version=_CHECKPOINT_VERSION,
-        model=model.state_dict(),
-        epoch=final["epoch"],
-        val_loss=final["val_loss"],
-        selection_metric=selection_metric,
-        config=saved_config,
-    )
-    _atomic_torch_save(checkpoint, best_path)
-    _write_history(rows, out_dir / "history.csv")
+    _atomic_torch_save(dict(model=model.state_dict(), epoch=final["epoch"]), best_path)
+    if resume_epoch == final["epoch"]:
+        # A crash after saving latest.pt may have left the CSV one checkpoint behind.
+        _write_history(rows, out_dir / "history.csv")
     result = dict(
         seed=int(config["seed"]),
         final_epoch=final["epoch"],
         final_train_loss=final["train_loss"],
         final_val_loss=final["val_loss"],
-        selection_metric=selection_metric,
-        epochs_trained=len(rows),
         training_seconds=previous_seconds + time.perf_counter() - session_started,
-        resume_from_epoch=resume_epoch,
-        skipped_completed=False,
     )
-    _atomic_json(
-        dict(format_version=_CHECKPOINT_VERSION, result=result),
-        complete_path,
-    )
-    _atomic_json(status("completed", len(rows)), status_path)
+    save_json(complete_path, dict(result=result))
+    status_path.unlink(missing_ok=True)
     return result

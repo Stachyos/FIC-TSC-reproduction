@@ -4,7 +4,6 @@
   "archive": "UCR",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-338c1644ed8e",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 36,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 3.856322532808715e-05,
       "final_val_loss": null,
-      "training_seconds": 51.19031759999962,
-      "source_sha256": "825d2dda4793aaecd19bbefa316594c7dceb5a4939445a2fb3d505404504257d"
+      "training_seconds": 51.19031759999962
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 5.828002448045785e-07,
       "final_val_loss": null,
-      "training_seconds": 50.666962299999796,
-      "source_sha256": "dba1d39a7084bdeabfc9f00493740e2d66fdd8bc0e3b111f338a1dcb9c5bc538"
+      "training_seconds": 50.666962299999796
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0005087987455125484,
       "final_val_loss": null,
-      "training_seconds": 50.4598146999997,
-      "source_sha256": "dc4c645b3629b6380d99a506d67a681dbb3a61bd30e01521c4eb13fdc53f7aac"
+      "training_seconds": 50.4598146999997
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.02052059594302591,
       "final_val_loss": null,
-      "training_seconds": 51.01152230000116,
-      "source_sha256": "ed074458600ff1e054ffd3ecda184b5406bd627270131da052171c2b898ad1b6"
+      "training_seconds": 51.01152230000116
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0005054380740144242,
       "final_val_loss": null,
-      "training_seconds": 50.630645999999615,
-      "source_sha256": "f989731105d8d19084c0b5956a8a15f36d5897f7c999e6686935a60ae1bd3555"
+      "training_seconds": 50.630645999999615
     }
   ],
   "output_dir": "results/main/runs/ArrowHead",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "178d0ce20079903c96060da20383c6f9d5117b6240c15b9efe1ee4e1329e8d19",
-    "normalizer.npz": "bebbcf9012aad5d06883d539f346d0ea1adfbddf1044aa07e25e221a0a22955b",
-    "split_indices.npz": "124902351ec4064ea6b75c78ee5605e1c8e848b211499032e66e25167437790d",
-    "subset_indices.npz": "535859312338de88578a09b3a7e14528edf00d894f457e59333b1d1c105f917a",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "230c53f63e46295033f874e9b97b204ed6630eba8fbd82a74ad88472680b2100",
-    "member_0/best.pt": "88fca26c8f2c2d6cc87b36dcd8e2a3f04177cf6238820061eb96e89560e00a68",
-    "member_0/training_complete.json": "eb2b044750aa18492caafdc6b05ae2abd24dd353f0fa8ec2322d5bb25c014983",
-    "member_1/best.pt": "174a0a1c2ab54ef671b65b925f972b806f73e15b06ed93bb98de731069f5b478",
-    "member_1/training_complete.json": "3c452e91a3017aa786caa41b27e3fe439c66d0e800727c022e7bf640aa16232e",
-    "member_2/best.pt": "c4a1347497b5612e8422b4445c67d8be0991b600c3436248a362a3f123bc8475",
-    "member_2/training_complete.json": "e531c911b8b5a7ed204754f5afc751e9b3c3cf6f45efd3b3502c709d88557b08",
-    "member_3/best.pt": "6f303bee46f6b049e5f1120a45c058a8d17e5755ea87f72c1d4f14270b9c8a75",
-    "member_3/training_complete.json": "72648aaa407f05fce451ae32f1948f62f64249234e2ec3d085663ea3ffe5e98e",
-    "member_4/best.pt": "1bf789c87837d09bb5ffac69e604164e3120383ef54c827b867af38d0d60f32c",
-    "member_4/training_complete.json": "bf6709e9a56183de74fafbc8e3a42c524194568df90de5771bb238e10c72d25b"
-  },
-  "source_training_sha256": "afe60deec6e6bb35bef71abb2ccc0cddff0f736e2f76e6549d87f0e5629fc017"
+  "data_dir": "data"
 }

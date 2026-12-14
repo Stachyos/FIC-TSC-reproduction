@@ -56,12 +56,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/MedicalImages.zip",
-    "zip_sha256": "dd58761619a92eabffc2691f22aa7639040f74a1840238a8512f766a05e2ead4",
-    "dataset": "MedicalImages",
-    "archive": "UCR",
-    "zip_bytes": 1713895,
-    "etag": "\"1a26e7-58fb0dbd8fc40\"",
-    "last_modified": "Fri, 09 Aug 2019 15:30:49 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/MedicalImages.zip"
   }
 }

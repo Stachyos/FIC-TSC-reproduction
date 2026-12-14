@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "GunPoint",
   "archive": "UCR",
   "seed": 0,
@@ -44,10 +43,7 @@
     "classes": [
       "1",
       "2"
-    ],
-    "zip_sha256": "d7513cfe222418fabfdb5a6434ffb21ac3de4923e637971e9388ebc857816803",
-    "train_sha256": "616346ca0dfda1cc8be28fa5db245f8e9a62cfc5382bb53c7dd34fc92c2d0dd7",
-    "test_sha256": "407ac02d3a69d60aa217aabb1d74a4e58c47a62232dfbab91add452eaf8fa1f7"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

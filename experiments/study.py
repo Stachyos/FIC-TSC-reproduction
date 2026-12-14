@@ -6,6 +6,8 @@ import sys
 from dataclasses import dataclass
 from uuid import uuid4
 
+from tsbench.storage import record_path
+
 from . import layout
 from .layout import (
     DATASETS,
@@ -49,7 +51,7 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
                     "main.py",
                     "test",
                     "--output-dir",
-                    str(root),
+                    record_path(root),
                     "--datasets",
                     dataset,
                     "--fail-fast",
@@ -73,26 +75,44 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
             dataset,
             *flags,
             "--output-dir",
-            str(root),
+            record_path(root),
             "--fail-fast",
         ),
     )
 
 
-def training_jobs():
+def ensemble_runs():
     main = main_runs()
     for dataset in main:
-        yield ensemble("main", dataset, condition_root(dataset, 2), 2)
+        yield "main", dataset, condition_root(dataset, 2), 2
     for dataset in DATASETS.values():
         for epsilon in (None, *EPSILONS):
             if epsilon == 2 and dataset in main:
                 continue
-            yield ensemble("ablation", dataset, condition_root(dataset, epsilon), epsilon)
-        yield ensemble("sam", dataset, condition_root(dataset, sam=True), None, sam=True)
+            yield "ablation", dataset, condition_root(dataset, epsilon), epsilon
+        yield "sam", dataset, condition_root(dataset, sam=True), None
+
+
+def evaluate_saved(tslib_python=None):
+    """Recompute all predictions with the supplied weights, keeping the measured timings."""
+    import torch
+
+    from tsbench.runner import test_experiment
+
+    from .backbones.run_pair import evaluate_pair
+
+    torch.set_num_threads(4)
+    for _, _, folder, _ in ensemble_runs():
+        test_experiment(folder)
+    for model in MODELS:
+        for dataset in DATASETS.values():
+            print(f"Testing {model} / {dataset}", flush=True)
+            evaluate_pair(pair_root(dataset, model), model, dataset, python=tslib_python)
 
 
 def jobs(tslib_python=None):
-    yield from training_jobs()
+    for stage, dataset, root, epsilon in ensemble_runs():
+        yield ensemble(stage, dataset, root, epsilon, sam=stage == "sam")
 
     tslib_python = tslib_python or layout.backbone_python()
     for model in MODELS:
@@ -142,7 +162,7 @@ def jobs(tslib_python=None):
                         "--dataset",
                         dataset,
                         "--reuse-training",
-                        str(source),
+                        record_path(source),
                     ),
                 )
 
@@ -151,11 +171,13 @@ def full_plan(tslib_python=None):
     core = list(jobs(tslib_python))
     from .preliminary.config import FIGURES
 
-    packaged = layout.RESULTS == REPO / "results"
+    # A copy of the supplied study has the same scope as the original.
+    preliminary = layout.RESULTS / "preliminary"
+    include_preliminary = preliminary.is_dir() or not (layout.RESULTS / "main/runs").is_dir()
     plan = []
-    for name in () if packaged else FIGURES:
+    for name in FIGURES if include_preliminary else ():
         command = ()
-        if not all((layout.RESULTS / "preliminary/figures" / f).is_file() for f in FIGURES[name]):
+        if not all((preliminary / "figures" / f).is_file() for f in FIGURES[name]):
             command = (sys.executable, "-m", f"experiments.preliminary.analysis.{name}")
             if name == "revin_effectiveness":
                 command += ("--device", "cuda")
@@ -167,7 +189,7 @@ def full_plan(tslib_python=None):
     redraw = any(job.command for job in core) or any(
         not (layout.RESULTS / name).is_file() for name in expected
     )
-    if not packaged or redraw:
+    if include_preliminary or redraw:
         command = (sys.executable, "main.py", "study", "figures") if redraw else ()
         plan.append(Job("figures", "plots and diagnostics", "", command))
     return plan
@@ -180,34 +202,28 @@ def figures():
         plot.main()
 
 
-def isolated_study(action, fresh, results_dir, tslib_python, destination):
+def isolated_study(action, fresh, results_dir, tslib_python):
     """Start the CLI with one results root, without changing the parent process."""
     if fresh and action not in {"plan", "run"}:
         raise ValueError("--fresh is only valid for study plan or study run")
     if results_dir is None:
         results_dir = REPO / ".local/studies" / uuid4().hex[:12]
     root = results_dir.resolve()
-    if root == REPO or any(
-        root.is_relative_to(REPO / name) for name in ("results", "reports", "data", ".git")
-    ):
-        raise ValueError("Choose a separate study directory, e.g. .local/trial")
     if fresh:
         if root.exists() and (not root.is_dir() or any(root.iterdir())):
             raise FileExistsError(f"Fresh studies need a new or empty directory: {root}")
         if action == "run":
             root.mkdir(parents=True, exist_ok=True)
-    elif not root.is_dir():
-        raise FileNotFoundError(f"No study in {root}. Use --fresh to start one.")
+    elif action not in {"plan", "run"} and not root.is_dir():
+        raise FileNotFoundError(f"No study in {root}")
 
     # Import all path-dependent modules in the worker only after setting the root.
     command = [sys.executable, "-B", "main.py", "study", action]
     if tslib_python:
         command.extend(["--tslib-python", tslib_python])
-    if destination:
-        command.extend(["--destination", str(destination.resolve())])
-    print(f"Study results: {root}", flush=True)
+    print(f"Study results: {record_path(root)}", flush=True)
     if action == "run":
-        resume = f'python main.py study run --results-dir "{layout.record_path(root)}"'
+        resume = f'python main.py study run --results-dir "{record_path(root)}"'
         if tslib_python:
             resume += f' --tslib-python "{tslib_python}"'
         print(f"Continue with: {resume}", flush=True)
@@ -215,20 +231,14 @@ def isolated_study(action, fresh, results_dir, tslib_python, destination):
     return worker.returncode
 
 
-def execute(action, tslib_python=None, destination=None, *, fresh=False, results_dir=None):
-    if destination is not None and action != "export":
-        raise ValueError("--destination is only valid for study export")
+def execute(action, tslib_python=None, *, fresh=False, results_dir=None):
     if fresh or results_dir is not None:
-        return isolated_study(action, fresh, results_dir, tslib_python, destination)
-    if action == "export":
-        from .records import export
-
-        if destination is None:
-            raise ValueError("Use --destination with a new directory for study export")
-        return export(destination.resolve())
-    if action == "report":
+        return isolated_study(action, fresh, results_dir, tslib_python)
+    if action in {"test", "report"}:
         from . import reports
 
+        if action == "test":
+            evaluate_saved(tslib_python)
         reports.build()
         return 0
     if action == "figures":

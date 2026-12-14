@@ -28,7 +28,6 @@
   "requested_batch_size": 64,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "4fbf556956a7667b",
   "dataset": "JapaneseVowels",
   "archive": "UEA",
   "seed": 0,
@@ -53,10 +52,7 @@
       "7",
       "8",
       "9"
-    ],
-    "zip_sha256": "431b1f69a7298e2545fe7ce7ddddd44adc23f705983ad7a26d29cef27b956fef",
-    "train_sha256": "640d7a959831c0bd673aec79911c1e098f6c0478c2cf33ad13ff8630a85ca1d8",
-    "test_sha256": "80553d3984f8a23ee8e7e54af87369b4f18ae69fead3274b4333b5c1ccfe247e"
+    ]
   },
   "protocol_variant": "uni"
 }

@@ -1,30 +1,17 @@
 {
-  "validated": true,
   "dataset": "UWaveGestureLibrary",
   "method": "fic",
   "comparison_epsilon": 2.0,
   "fic_epsilon": 2.0,
   "sam_rho": null,
-  "accuracy": 0.88125,
-  "correct": 282,
-  "test_samples": 320,
   "mean_iteration_seconds": 0.013983505600015633,
-  "training_wall_seconds": 246.56079080000018,
   "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
   "torch_version": "2.11.0+cu130",
-  "member_seeds": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
   "members": [
     {
       "seed": 0,
       "accuracy": 0.85,
       "final_epoch": 1500,
-      "training_seconds": 49.85347989999991,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.014440363999892725,
@@ -136,7 +123,6 @@
       "seed": 1,
       "accuracy": 0.8625,
       "final_epoch": 1500,
-      "training_seconds": 54.35396179999998,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.014256206000281964,
@@ -248,7 +234,6 @@
       "seed": 2,
       "accuracy": 0.86875,
       "final_epoch": 1500,
-      "training_seconds": 49.79049450000002,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.013395135000100708,
@@ -360,7 +345,6 @@
       "seed": 3,
       "accuracy": 0.846875,
       "final_epoch": 1500,
-      "training_seconds": 45.65211580000005,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.013434062999876914,
@@ -472,7 +456,6 @@
       "seed": 4,
       "accuracy": 0.865625,
       "final_epoch": 1500,
-      "training_seconds": 46.91073880000022,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.014391759999925853,
@@ -582,9 +565,6 @@
     }
   ],
   "timing_protocol": "FP32, GPU-resident batch64, full fic/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
-  "evaluation": "mean probabilities of five final-epoch models",
-  "reused_training": true,
-  "training_revision": "fb9d07968594a9ef",
-  "sam_repeated": false,
-  "output_dir": "results/main/runs/UWaveGestureLibrary"
+  "output_dir": "results/main/runs/UWaveGestureLibrary",
+  "started_at": "2026-12-13T19:22:50.144190+00:00"
 }

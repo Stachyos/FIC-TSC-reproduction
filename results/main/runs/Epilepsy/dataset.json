@@ -56,12 +56,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/Epilepsy.zip",
-    "zip_sha256": "8e5ce818a4989e520aa620f3009621692f06c8e8e73d72ee98cc0dbdee7c10c9",
-    "dataset": "Epilepsy",
-    "archive": "UEA",
-    "zip_bytes": 809010,
-    "etag": "\"c5832-58fb0f7be1940\"",
-    "last_modified": "Fri, 09 Aug 2019 15:38:37 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Epilepsy.zip"
   }
 }

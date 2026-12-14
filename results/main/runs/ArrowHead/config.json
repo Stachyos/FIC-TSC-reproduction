@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "ArrowHead",
   "archive": "UCR",
   "seed": 0,
@@ -45,10 +44,7 @@
       "0",
       "1",
       "2"
-    ],
-    "zip_sha256": "790a51e664c347df1e931ffc63afc93b1e718ff75c146e7a2d5c669e51b037c4",
-    "train_sha256": "bb9067eac5ad41a6d41fea0b8cd5ecc537cd097a36b6b1ad83ea4863ddc9081e",
-    "test_sha256": "da8251473758514a68cfc9bca3ea29a880cc569bb592674425c267d439712b1b"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

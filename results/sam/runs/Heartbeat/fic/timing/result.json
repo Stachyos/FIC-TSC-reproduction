@@ -1,30 +1,17 @@
 {
-  "validated": true,
   "dataset": "Heartbeat",
   "method": "fic",
   "comparison_epsilon": 2.0,
   "fic_epsilon": 2.0,
   "sam_rho": null,
-  "accuracy": 0.7219512195121951,
-  "correct": 148,
-  "test_samples": 205,
   "mean_iteration_seconds": 0.016541161799788824,
-  "training_wall_seconds": 544.0287175000003,
   "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
   "torch_version": "2.11.0+cu130",
-  "member_seeds": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
   "members": [
     {
       "seed": 0,
       "accuracy": 0.7560975609756098,
       "final_epoch": 1500,
-      "training_seconds": 108.06163849999984,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.016704994999818156,
@@ -136,7 +123,6 @@
       "seed": 1,
       "accuracy": 0.5024390243902439,
       "final_epoch": 1500,
-      "training_seconds": 101.49264659999972,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.016587727000078302,
@@ -248,7 +234,6 @@
       "seed": 2,
       "accuracy": 0.7414634146341463,
       "final_epoch": 1500,
-      "training_seconds": 102.27602610000031,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.01645968099939637,
@@ -360,7 +345,6 @@
       "seed": 3,
       "accuracy": 0.6878048780487804,
       "final_epoch": 1500,
-      "training_seconds": 106.78814430000011,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.01657963399993605,
@@ -472,7 +456,6 @@
       "seed": 4,
       "accuracy": 0.6731707317073171,
       "final_epoch": 1500,
-      "training_seconds": 125.41026200000033,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.016373771999715247,
@@ -582,9 +565,6 @@
     }
   ],
   "timing_protocol": "FP32, GPU-resident batch64, full fic/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
-  "evaluation": "mean probabilities of five final-epoch models",
-  "reused_training": true,
-  "training_revision": "fb9d07968594a9ef",
-  "sam_repeated": false,
-  "output_dir": "results/main/runs/Heartbeat"
+  "output_dir": "results/main/runs/Heartbeat",
+  "started_at": "2026-12-13T19:20:24.664093+00:00"
 }

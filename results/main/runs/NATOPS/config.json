@@ -26,7 +26,6 @@
   "requested_batch_size": 64,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "NATOPS",
   "archive": "UEA",
   "seed": 0,
@@ -48,10 +47,7 @@
       "4.0",
       "5.0",
       "6.0"
-    ],
-    "zip_sha256": "38e91561d70426b508abf6db253070b1bed00a1c303d70844997ef4d4ab3b7ff",
-    "train_sha256": "47298f13e35285103fa3cd3733981e7765e1c4c4de6d7881f4dad4c8269fd3f0",
-    "test_sha256": "a70c37cf8f83196272a6d979be68b25c476684b24f39244eb4fe857f9783e453"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

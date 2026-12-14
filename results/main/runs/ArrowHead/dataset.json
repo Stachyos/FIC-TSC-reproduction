@@ -49,12 +49,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/ArrowHead.zip",
-    "zip_sha256": "790a51e664c347df1e931ffc63afc93b1e718ff75c146e7a2d5c669e51b037c4",
-    "dataset": "ArrowHead",
-    "archive": "UCR",
-    "zip_bytes": 776305,
-    "etag": "\"bd871-58fb0d2ba6400\"",
-    "last_modified": "Fri, 09 Aug 2019 15:28:16 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ArrowHead.zip"
   }
 }

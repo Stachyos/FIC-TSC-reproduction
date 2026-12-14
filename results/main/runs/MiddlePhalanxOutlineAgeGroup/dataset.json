@@ -49,12 +49,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/MiddlePhalanxOutlineAgeGroup.zip",
-    "zip_sha256": "c717dd664d40cce23f86caee6f3b16d584c7ca469d1fae45f189e0969fbd20be",
-    "dataset": "MiddlePhalanxOutlineAgeGroup",
-    "archive": "UCR",
-    "zip_bytes": 578968,
-    "etag": "\"8d598-58fb0dbe83e80\"",
-    "last_modified": "Fri, 09 Aug 2019 15:30:50 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/MiddlePhalanxOutlineAgeGroup.zip"
   }
 }

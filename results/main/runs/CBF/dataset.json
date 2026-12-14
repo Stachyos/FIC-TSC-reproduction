@@ -49,12 +49,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/CBF.zip",
-    "zip_sha256": "63d74cc72c50b75ea82ba1b5cd7445e105679686490c95c339b09458d4317d70",
-    "dataset": "CBF",
-    "archive": "UCR",
-    "zip_bytes": 1809251,
-    "etag": "\"1b9b63-58fb0d2c9a640\"",
-    "last_modified": "Fri, 09 Aug 2019 15:28:17 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/CBF.zip"
   }
 }

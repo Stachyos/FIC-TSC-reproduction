@@ -1,7 +1,6 @@
 """Summarize stored metrics without opening model files."""
 
 import csv
-from shutil import copyfile
 from statistics import fmean
 
 from .layout import (
@@ -29,14 +28,14 @@ def write_csv(name, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(".tmp")
     with temp.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0])
+        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     temp.replace(path)
     print(f"{len(rows):3} rows  {path.relative_to(RESULTS)}")
 
 
-def score(root, dataset, epsilon, *, sam=False):
+def score(root, dataset, epsilon, *, sam=False, include_training=False):
     metrics = read_json(root / "metrics.json")
     if (
         metrics["dataset"] != dataset
@@ -46,17 +45,20 @@ def score(root, dataset, epsilon, *, sam=False):
         raise ValueError(f"Metrics belong to a different experiment: {root}")
     n = metrics["n_test"]
     correct = round(n * metrics["accuracy"])
-    return dict(
+    row = dict(
         dataset=dataset,
         archive=metrics["archive"],
         correct=correct,
         n_test=n,
         accuracy=correct / n,
         f1_macro=metrics["f1_macro"],
-        final_epoch=metrics["training"][0]["final_epoch"],
-        member_seeds=" ".join(str(member["seed"]) for member in metrics["training"]),
-        output_dir=root.relative_to(RESULTS).as_posix(),
     )
+    if include_training:
+        training = read_json(root / "training_result.json")["training"]
+        row["final_epoch"] = training[0]["final_epoch"]
+        row["member_seeds"] = " ".join(str(member["seed"]) for member in training)
+    row["output_dir"] = root.relative_to(RESULTS).as_posix()
+    return row
 
 
 def ablation_rows():
@@ -75,7 +77,7 @@ def ablation_rows():
                     n=row["n_test"],
                     accuracy=row["accuracy"],
                     gain_pp=100 * (row["accuracy"] - base),
-                    source=root.relative_to(RESULTS).as_posix(),
+                    source=row["output_dir"],
                 )
             )
     return rows
@@ -121,16 +123,6 @@ def timing_row(dataset, method):
     )
 
 
-def share_predictions(source, dest):
-    """Keep each experiment readable on its own without cloning optimizer state."""
-    if (dest / "run_plan.json").exists():
-        raise ValueError(f"Refusing to overwrite an independent training run: {dest}")
-    dest.mkdir(parents=True, exist_ok=True)
-    for name in ("test_predictions.csv", "probabilities.npy", "metrics.json", "config.json"):
-        copyfile(source / name, dest / name)
-    return dest.relative_to(RESULTS).as_posix()
-
-
 def sharpness_rows(sharp):
     for code, dataset in DATASETS.items():
         pair = sharp["datasets"][code]
@@ -143,7 +135,7 @@ def sharpness_rows(sharp):
 
 
 def build():
-    main = [score(condition_root(d, 2), d, 2) for d in main_runs()]
+    main = [score(condition_root(d, 2), d, 2, include_training=True) for d in main_runs()]
     ablation = ablation_rows()
     models = [pair_row(d, m) for m in MODELS for d in DATASETS.values()]
     times, paired = [], []
@@ -168,14 +160,6 @@ def build():
             dataset="Mean", **{k: fmean(r[k] for r in paired) for k in paired[0] if k != "dataset"}
         )
     )
-    for row in ablation:
-        if row["epsilon"] == 2 and row["dataset"] in main_runs():
-            dest = RESULTS / "ablation/runs" / row["dataset"] / "eps2"
-            row["source"] = share_predictions(RESULTS / row["source"], dest)
-    for row in times:
-        if row["method"] == "fic":
-            dest = RESULTS / "sam/runs" / row["dataset"] / "fic"
-            row["output_dir"] = share_predictions(RESULTS / row["output_dir"], dest)
     write_csv(MAIN, sorted(main, key=lambda r: r["dataset"]))
     write_csv(ABLATION, ablation)
     write_csv(BACKBONES, models)

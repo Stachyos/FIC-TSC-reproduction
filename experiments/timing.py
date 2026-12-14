@@ -1,11 +1,9 @@
 """Time FIC and SAM updates on a TRAIN batch using saved final checkpoints."""
 
 import argparse
-import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
@@ -13,14 +11,14 @@ import torch
 from tsbench.data import _to_dense, find_splits, read_ts
 from tsbench.fic import apply_fisher_constraint
 from tsbench.models import build_torch_model
+from tsbench.progress import plan_model, planned_folder
 from tsbench.protocols import resolve_training_options
-from tsbench.progress import planned_folder
 from tsbench.sam import sam_second_backward
+from tsbench.storage import REPO, record_path, save_json, saved_data_dir
 from tsbench.training import seed_everything
 
 from .layout import DATASETS as COMPARISONS
-from .layout import REPO as PROJECT
-from .layout import cached_timing, condition_root, publish_run, read_json, record_path, timing_root
+from .layout import cached_timing, condition_root, read_json, timing_root
 
 DATASETS = tuple(COMPARISONS.values())
 DEFAULT_EPSILON = resolve_training_options("fic_tsc", "UEA", {})["fic_epsilon"]
@@ -32,12 +30,12 @@ def training_folder(training_root, dataset_name):
         return root
     plan = read_json(root / "run_plan.json")
     entry = plan["runs"][f"{dataset_name}/seed_0"]
-    folder = (PROJECT / entry["output_dir"]).resolve()
+    folder = (REPO / entry["output_dir"]).resolve()
     if not folder.is_relative_to(root):
         folder = planned_folder(
             root,
             entry["output_dir"],
-            plan.get("training", {}).get("model", "fic_tsc"),
+            plan_model(plan, default="fic_tsc"),
             dataset_name,
             0,
             plan,
@@ -48,29 +46,23 @@ def training_folder(training_root, dataset_name):
 
 
 def main(method, dataset_name, epsilon, reuse_training=None, output_dir=None):
-    output = (
-        timing_root(dataset_name, method)
-        if output_dir is None
-        else Path(output_dir).resolve() / dataset_name / method
-    )
+    if output_dir is None:
+        output = timing_root(dataset_name, method)
+    else:
+        output = Path(output_dir)
+        if epsilon != DEFAULT_EPSILON:
+            output /= f"eps{epsilon:g}"
+        output = output / dataset_name / method
+
     result = cached_timing(output, epsilon)
-    if (
-        output_dir is not None
-        and result is None
-        and (epsilon != DEFAULT_EPSILON or (output / "result.json").exists())
-    ):
-        key = str(float(epsilon)).removesuffix(".0")
-        output = Path(output_dir).resolve() / f"eps{key}" / dataset_name / method
-        result = cached_timing(output, epsilon)
-    if result is not None:
+    sam = method == "sam"
+    folder = training_folder(reuse_training, dataset_name) if reuse_training else None
+    if result and (folder is None or (REPO / result.get("output_dir", "")).resolve() == folder):
         print(f"Reusing {method} timing: {1000 * result['mean_iteration_seconds']:.3f} ms/update")
         return result
 
-    if (output / "result.json").exists():
-        raise ValueError(f"Different epsilon in {output}. Use a separate --output-dir.")
-    sam = method == "sam"
-    root = reuse_training or condition_root(dataset_name, epsilon, sam=sam)
-    folder = training_folder(root, dataset_name)
+    if folder is None:
+        folder = training_folder(condition_root(dataset_name, epsilon, sam=sam), dataset_name)
     cfg = read_json(folder / "config.json")
     if (cfg["dataset"], cfg["fic_epsilon"], cfg.get("sam_rho")) != (
         dataset_name,
@@ -85,12 +77,7 @@ def main(method, dataset_name, epsilon, reuse_training=None, output_dir=None):
     started = datetime.now(timezone.utc).isoformat()
     result = measure(method, dataset_name, epsilon, folder, cfg)
     result.update(started_at=started, output_dir=record_path(folder))
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as temp:
-        staged = Path(temp) / "measurement"
-        staged.mkdir()
-        (staged / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-        publish_run(staged, output)
+    save_json(output / "result.json", result)
     print(f"{method}: {1000 * result['mean_iteration_seconds']:.3f} ms/update")
     return result
 
@@ -98,7 +85,7 @@ def main(method, dataset_name, epsilon, reuse_training=None, output_dir=None):
 def training_batch(folder, cfg):
     """Use the same first batch and saved scaling as training, without opening TEST."""
     name = cfg["dataset"]
-    root = PROJECT / "data"
+    root = saved_data_dir(cfg)
     paths = find_splits(root, name, cfg["archive"], ("TRAIN",))
     if not paths:
         raise FileNotFoundError(f"Missing {name}_TRAIN.ts under {root}")
@@ -126,7 +113,7 @@ def measure(method, dataset_name, epsilon, folder, cfg):
         checkpoint = torch.load(
             folder / f"member_{member}/best.pt", map_location="cpu", weights_only=True
         )
-        model = build_torch_model("fic_tsc", x.shape[1], n_classes, x.shape[2], cfg["model_config"])
+        model = build_torch_model("fic_tsc", x.shape[1], n_classes, cfg["model_config"])
         model.load_state_dict(checkpoint["model"])
         model.to("cuda").train()
         optimizer = torch.optim.AdamW(model.parameters(), lr=0.005, weight_decay=0.0001)
@@ -168,12 +155,8 @@ def measure(method, dataset_name, epsilon, folder, cfg):
         mean_iteration_seconds=float(np.mean([r["mean_iteration_seconds"] for r in members])),
         gpu=torch.cuda.get_device_name(0),
         torch_version=torch.__version__,
-        member_seeds=[entry["seed"] for entry in members],
         members=members,
         timing_protocol=f"FP32, GPU-resident batch{len(y)}, full {method}/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
-        reused_training=True,
-        sam_repeated=method == "sam",
-        output_dir=str(folder),
     )
 
 

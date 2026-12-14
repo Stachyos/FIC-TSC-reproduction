@@ -49,12 +49,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/ProximalPhalanxOutlineAgeGroup.zip",
-    "zip_sha256": "9a67e846b01b5b1d531ecacad4e9eda54966f6f11495532de8ca266c3d972a48",
-    "dataset": "ProximalPhalanxOutlineAgeGroup",
-    "archive": "UCR",
-    "zip_bytes": 620521,
-    "etag": "\"977e9-58fb0df9a4a00\"",
-    "last_modified": "Fri, 09 Aug 2019 15:31:52 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ProximalPhalanxOutlineAgeGroup.zip"
   }
 }

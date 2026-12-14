@@ -28,7 +28,6 @@
   "requested_batch_size": 64,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "4fbf556956a7667b",
   "dataset": "Handwriting",
   "archive": "UEA",
   "seed": 0,
@@ -70,10 +69,7 @@
       "7.0",
       "8.0",
       "9.0"
-    ],
-    "zip_sha256": "e8a19ce94c82ee76205d441c77928a08ec34f7dcbf3edc11f569055c6ed51a8b",
-    "train_sha256": "3642c9d4165408d0bc7eaaa8f4d57014ea44ec720b2db28dcccb76692d5481c3",
-    "test_sha256": "4525bf1a521ddb03740c64d9fe7504099a54bb92cb98c38d5cc19a093d123cd8"
+    ]
   },
   "protocol_variant": "uni"
 }

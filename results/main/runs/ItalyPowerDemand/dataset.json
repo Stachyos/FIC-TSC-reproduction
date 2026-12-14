@@ -48,12 +48,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/ItalyPowerDemand.zip",
-    "zip_sha256": "4b68635dc79855fbdb7787d5dff5bac978fd0448afaa8eb7811dae52d43e5e46",
-    "dataset": "ItalyPowerDemand",
-    "archive": "UCR",
-    "zip_bytes": 380040,
-    "etag": "\"5cc88-58fb0dae4d840\"",
-    "last_modified": "Fri, 09 Aug 2019 15:30:33 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/ItalyPowerDemand.zip"
   }
 }

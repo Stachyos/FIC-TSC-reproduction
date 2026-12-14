@@ -1,5 +1,4 @@
 {
-  "plan_id": "94aabd55e3368160",
   "datasets": [
     "ItalyPowerDemand"
   ],
@@ -8,7 +7,6 @@
   ],
   "epochs": 1500,
   "ensemble_size": 5,
-  "code_revision": "fb9d07968594a9ef",
   "training": {
     "epochs": 1500,
     "batch_size": null,
@@ -44,6 +42,5 @@
       "output_dir": "results/main/runs/ItalyPowerDemand"
     }
   },
-  "source_plan_sha256": "b251479453f40ca11f168ff6284a0ea2afb535d9ec6b93e7e19cb0b3b437b216",
   "single_run": true
 }

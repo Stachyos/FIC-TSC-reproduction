@@ -100,12 +100,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/NATOPS.zip",
-    "zip_sha256": "38e91561d70426b508abf6db253070b1bed00a1c303d70844997ef4d4ab3b7ff",
-    "dataset": "NATOPS",
-    "archive": "UEA",
-    "zip_bytes": 3479750,
-    "etag": "\"3518c6-60918ab3c8840\"",
-    "last_modified": "Wed, 01 Nov 2023 15:10:17 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/NATOPS.zip"
   }
 }

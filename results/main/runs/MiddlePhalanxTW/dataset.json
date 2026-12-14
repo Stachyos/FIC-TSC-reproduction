@@ -52,12 +52,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/MiddlePhalanxTW.zip",
-    "zip_sha256": "215c861455c1de8c4ea31bbd71cf6bf881a4b9d74f61c2c2b00f2a84791a4d2c",
-    "dataset": "MiddlePhalanxTW",
-    "archive": "UCR",
-    "zip_bytes": 581228,
-    "etag": "\"8de6c-58fb0dbe83e80\"",
-    "last_modified": "Fri, 09 Aug 2019 15:30:50 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/MiddlePhalanxTW.zip"
   }
 }

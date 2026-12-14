@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "SwedishLeaf",
   "archive": "UCR",
   "seed": 0,
@@ -57,10 +56,7 @@
       "7",
       "8",
       "9"
-    ],
-    "zip_sha256": "4b088db4c24c909dfc24ddb9bdaca45a16be1ae7883b1f25bb254567db3d0287",
-    "train_sha256": "3bf5303c668f8248a016b1b9c1b77df8a4d4dbfd574898ad97862f56ce76e436",
-    "test_sha256": "b4b3b239126246b5b8d8f737a85e5b9bef30ebfe74a28135402abbf5a4227ea9"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

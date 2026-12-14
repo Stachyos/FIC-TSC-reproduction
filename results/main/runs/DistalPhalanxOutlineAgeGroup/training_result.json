@@ -4,7 +4,6 @@
   "archive": "UCR",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-d294d7a1de9b",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 400,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 8.408422763295676e-05,
       "final_val_loss": null,
-      "training_seconds": 474.93160549999993,
-      "source_sha256": "1b90476f3229f70f8280742be204d4fe05e5cbadc56cb8603944b01349ce8b24"
+      "training_seconds": 474.93160549999993
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 7.450568981326455e-08,
       "final_val_loss": null,
-      "training_seconds": 450.17291730000034,
-      "source_sha256": "e0b6ee79d6f5c1dabfce51c8c91e42f16db8642a1a3aa00ad61df77c217dcb07"
+      "training_seconds": 450.17291730000034
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.012656955577840563,
       "final_val_loss": null,
-      "training_seconds": 437.55597619999935,
-      "source_sha256": "d3785eba0a25c60ed88935a99462eef56806bad957efbd9cce3f80fd150d7f1d"
+      "training_seconds": 437.55597619999935
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0006636928386433283,
       "final_val_loss": null,
-      "training_seconds": 407.93072440000105,
-      "source_sha256": "26e2124b01d48d3497d1bf14ede7a9764af9849708d34a9a8280dbf1a7a29ac9"
+      "training_seconds": 407.93072440000105
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 1.0506187328331862e-05,
       "final_val_loss": null,
-      "training_seconds": 404.77012640000066,
-      "source_sha256": "9220396f3ebacbf0a18236b6aa530f7f9fe964756197de6a62267b8dc623ff1c"
+      "training_seconds": 404.77012640000066
     }
   ],
   "output_dir": "results/main/runs/DistalPhalanxOutlineAgeGroup",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "b0acab98e85dcf2551cdbfe382547b46af48f4491debd033b56f691e3c9619ca",
-    "normalizer.npz": "67c31d189e95f67bc41f7cf4bce4c356efd01c12aa0a2702181fce6c36ff959f",
-    "split_indices.npz": "57e42d8f88adc4b5edbce12c2290911435674709861202fd263b3beec8053330",
-    "subset_indices.npz": "5cfaf3d69f58ae25ec422990dddc89f8117c2ea151326e45bd7ac8e8d60d03a4",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "996eada7f9af40eb8baeb2a1fe87e71d1b7df7cb9d7a41bfd5ad61c296c98035",
-    "member_0/best.pt": "b50fdf60aba75667d4fea4a6d8726f80b70e0b56e4750db41694a5c49f7f1f38",
-    "member_0/training_complete.json": "28aea61f185c77a73362d25ef393ff33d61f38ee36faeb4a0e644f0312947971",
-    "member_1/best.pt": "3c86bd0c2ca48465f5e9450a1995bedb4123a8ca66357e557fe5c0ff1530c80c",
-    "member_1/training_complete.json": "4be908e65a90026f671810ae6019c8845642bb9c5f918c09888a473e71172a96",
-    "member_2/best.pt": "c457db086509950dcf4adfcb60062324df8694a96b6818fa268dbc653eceab39",
-    "member_2/training_complete.json": "75e9cd9b5b8fd317e64588ae0892536e7d90093c7ea69ca5043ab7b9ce425f64",
-    "member_3/best.pt": "4da1c3b886d0144293b328f68c1c98a7531a875b305b910afab8968e1747f4c3",
-    "member_3/training_complete.json": "2fdc2abfd729c8ae75b141dbf117706db7416894bb10c2d25080ca7821f201e2",
-    "member_4/best.pt": "bfd2cbe331415d07d9442c2715299db1413f1b73f80fc554a4fd3fe5b39a241f",
-    "member_4/training_complete.json": "ab44a1b4be278cd3e0710e62f9f53c1293b6eb1a44453014dccd4fc647a9e2b8"
-  },
-  "source_training_sha256": "87a584b9ae3a7ef7e4b362a00ab3254592299142c8413c74bfc55903746c0362"
+  "data_dir": "data"
 }

@@ -1,9 +1,9 @@
 dataset,method,comparison_epsilon,fic_epsilon,sam_rho,accuracy,mean_iteration_seconds,gpu,output_dir,timing_record
-Handwriting,fic,2,2,,0.7423529411764705,0.013250291400239802,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/Handwriting/fic,sam/runs/Handwriting/fic/timing/result.json
+Handwriting,fic,2,2,,0.7423529411764705,0.013250291400239802,NVIDIA GeForce RTX 5080 Laptop GPU,ablation/runs/Handwriting/eps2,sam/runs/Handwriting/fic/timing/result.json
 Handwriting,sam,2,,0.05,0.7329411764705882,0.026963478199962993,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/Handwriting/sam,sam/runs/Handwriting/sam/timing/result.json
-Heartbeat,fic,2,2,,0.7219512195121951,0.016541161799788824,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/Heartbeat/fic,sam/runs/Heartbeat/fic/timing/result.json
+Heartbeat,fic,2,2,,0.7219512195121951,0.016541161799788824,NVIDIA GeForce RTX 5080 Laptop GPU,main/runs/Heartbeat,sam/runs/Heartbeat/fic/timing/result.json
 Heartbeat,sam,2,,0.05,0.7024390243902439,0.03629571119991306,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/Heartbeat/sam,sam/runs/Heartbeat/sam/timing/result.json
-JapaneseVowels,fic,2,2,,0.9972972972972973,0.013616942400331027,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/JapaneseVowels/fic,sam/runs/JapaneseVowels/fic/timing/result.json
+JapaneseVowels,fic,2,2,,0.9972972972972973,0.013616942400331027,NVIDIA GeForce RTX 5080 Laptop GPU,ablation/runs/JapaneseVowels/eps2,sam/runs/JapaneseVowels/fic/timing/result.json
 JapaneseVowels,sam,2,,0.05,0.9945945945945946,0.02506240519986022,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/JapaneseVowels/sam,sam/runs/JapaneseVowels/sam/timing/result.json
-UWaveGestureLibrary,fic,2,2,,0.88125,0.013983505600015633,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/UWaveGestureLibrary/fic,sam/runs/UWaveGestureLibrary/fic/timing/result.json
+UWaveGestureLibrary,fic,2,2,,0.88125,0.013983505600015633,NVIDIA GeForce RTX 5080 Laptop GPU,main/runs/UWaveGestureLibrary,sam/runs/UWaveGestureLibrary/fic/timing/result.json
 UWaveGestureLibrary,sam,2,,0.05,0.89375,0.029385001800037572,NVIDIA GeForce RTX 5080 Laptop GPU,sam/runs/UWaveGestureLibrary/sam,sam/runs/UWaveGestureLibrary/sam/timing/result.json

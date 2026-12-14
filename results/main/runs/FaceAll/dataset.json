@@ -60,12 +60,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/FaceAll.zip",
-    "zip_sha256": "a83d38efac3c646a718d1d9bc27346e55c8b05e5543cf8f6bbe9eebbb8ff41e6",
-    "dataset": "FaceAll",
-    "archive": "UCR",
-    "zip_bytes": 4494252,
-    "etag": "\"4493ac-58fb0d4fe3980\"",
-    "last_modified": "Fri, 09 Aug 2019 15:28:54 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/FaceAll.zip"
   }
 }

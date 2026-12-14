@@ -3,11 +3,12 @@
 import json
 import os
 import sys
+from functools import cache
 from pathlib import Path
 from uuid import uuid4
 
+from tsbench.storage import REPO
 
-REPO = Path(__file__).resolve().parents[1]
 # A study worker and its training, backbone and timing subprocesses share this root.
 RESULTS = Path(os.environ.get("FIC_TSC_RESULTS", REPO / "results"))
 MAIN = "main/summary.csv"
@@ -33,17 +34,13 @@ DATASETS = {
 }
 
 
-def record_path(path):
-    """Use portable paths in the checkout and absolute paths for external outputs."""
-    return (path.relative_to(REPO) if path.is_relative_to(REPO) else path).as_posix()
-
-
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+@cache
 def main_runs():
-    return read_json(REPO / "configs/study.json")["datasets"]
+    return tuple(read_json(REPO / "configs/study.json")["datasets"])
 
 
 def condition_root(dataset, epsilon=None, *, sam=False):
@@ -92,10 +89,13 @@ def cached_timing(folder, epsilon=2):
     if not path.is_file():
         return None
     record = read_json(path)
-    # Legacy records without a threshold belonged to the default comparison.
-    fic = record.get("fic_epsilon")
-    comparison = record.get("comparison_epsilon", fic if fic is not None else 2)
-    if comparison != epsilon or (fic is not None and fic != epsilon):
+    group = folder.parent if folder.name == "timing" else folder
+    if (
+        record.get("dataset") != group.parent.name
+        or record.get("method") != group.name
+        or record.get("comparison_epsilon") != epsilon
+        or record.get("fic_epsilon") != (epsilon if group.name == "fic" else None)
+    ):
         return None
     return record
 

@@ -7,10 +7,11 @@ import torch
 from torch import nn
 
 from tsbench.models import build_torch_model
-from tsbench.runner import environment, save_json
+from tsbench.runner import environment
+from tsbench.storage import record_path, save_json
 from tsbench.training import _load_local_checkpoint
 
-from ..layout import DATASETS, record_path, RESULTS, condition_root
+from ..layout import DATASETS, RESULTS, condition_root
 from .sharpness import configure_fp32, load_training_data, open_run
 
 OUTPUT = RESULTS / "landscape/landscape"
@@ -52,7 +53,6 @@ def loss_surface(label, run, batches, sample_count, device):
         config["model"],
         record["n_channels"],
         record["n_classes"],
-        record["seq_len"],
         config["model_config"],
     )
     model.load_state_dict(checkpoint["model"])

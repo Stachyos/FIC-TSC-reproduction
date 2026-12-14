@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "106790200fc7",
   "protocol_id": "cd5df7a5308b",
   "protocol_variant": "custom",
   "n_train": 204,
@@ -32,75 +31,38 @@
       "final_epoch": 1500,
       "final_train_loss": 0.00017007236715917495,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 120.51696729999821,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 120.51696729999821
     },
     {
       "seed": 1,
       "final_epoch": 1500,
       "final_train_loss": 7.508211573996745e-05,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 99.87895280000521,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 99.87895280000521
     },
     {
       "seed": 2,
       "final_epoch": 1500,
       "final_train_loss": 0.0005513390469998597,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 99.1694720000014,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 99.1694720000014
     },
     {
       "seed": 3,
       "final_epoch": 1500,
       "final_train_loss": 0.007589245799417589,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 99.035627499994,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 99.035627499994
     },
     {
       "seed": 4,
       "final_epoch": 1500,
       "final_train_loss": 0.027324633471959948,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 99.5746941000034,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 99.5746941000034
     }
   ],
   "output_dir": "results/ablation/runs/Heartbeat/eps10",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "config.json": "5154778f1063ceb32ab60cf3d21a9e6db4f0962b7e890408c1c1ee3124da4aea",
-    "dataset.json": "13716c7b6f1c481eb276ab9fe776c61b36a2db6699b9d02c4a1bf48a5285d3b2",
-    "normalizer.npz": "80b71517eb7dcfff62d6e9d3b514094c2a69d6027216633890d487f55aa14e31",
-    "subset_indices.npz": "ed58461b08b27a4459bbb4890932a8e2fd76c3a9a0c19697b93d61ec06f15fda",
-    "split_indices.npz": "5544be5e5950edef910af046319f29b2abe8c8b8886389b91d14e864e0ab3ed5",
-    "member_0/best.pt": "f124ed0978f2c52ed7e2e8d6e13051e3f550a66cb1abb7bd071cbf5b2b813212",
-    "member_0/training_complete.json": "96e4ab7afbe48e93b52198261c32582b964ab12c3f90c0a9bb0b6ecd7a8a5619",
-    "member_1/best.pt": "15020a59182cfe55be40c7295d2d1f430edc8f8e65163474ed23c6e3dae522e1",
-    "member_1/training_complete.json": "84ea7bf1c81c8121386059aef485f706861c6458db49b6de1629c06318a0ee73",
-    "member_2/best.pt": "299ad5bee0aac2b23ce451c3c37c88240256d6a910de4b5891d3726a1d2360d5",
-    "member_2/training_complete.json": "bb91bd6d294940d583ba912b018c5e15e4b9047a33d6631ba41888bc3907d0a9",
-    "member_3/best.pt": "036c5a2b2a24db6a4ee4fee5fd0acdda86747a5d7e8cf17dd2341bdae6e0364b",
-    "member_3/training_complete.json": "9472548d910cbd8b4ad9653c17a24c79472e468956d98fc2bad7a2c372e52bab",
-    "member_4/best.pt": "295318b1dc5cb1475d7711249c4d4e546b679f185c9bb7660cc28102535f66a5",
-    "member_4/training_complete.json": "2b849f4dc3fe539eb67d8c6f9d188d55a57e1f02e20d0609dd12491271a24fd0"
-  }
+  "data_dir": "data"
 }

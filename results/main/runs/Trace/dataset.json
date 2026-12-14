@@ -50,12 +50,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/Trace.zip",
-    "zip_sha256": "46fdce1d24e8a1b823c8461b2b9f2b2333c01d4eb55af33e6a8bfd04e41c6a0f",
-    "dataset": "Trace",
-    "archive": "UCR",
-    "zip_bytes": 795844,
-    "etag": "\"c24c4-58fb0e3a7e300\"",
-    "last_modified": "Fri, 09 Aug 2019 15:33:00 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Trace.zip"
   }
 }

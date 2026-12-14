@@ -170,12 +170,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/Heartbeat.zip",
-    "zip_sha256": "7b325f03fb817030809afcb1d742f1d0159c580e121e2380b7b736bdd67b8830",
-    "dataset": "Heartbeat",
-    "archive": "UEA",
-    "zip_bytes": 54968378,
-    "etag": "\"346c03a-60918d541fa80\"",
-    "last_modified": "Wed, 01 Nov 2023 15:22:02 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Heartbeat.zip"
   }
 }

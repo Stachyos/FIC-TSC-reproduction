@@ -26,7 +26,6 @@
   "requested_batch_size": 64,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "Epilepsy",
   "archive": "UEA",
   "seed": 0,
@@ -46,10 +45,7 @@
       "RUNNING",
       "SAWING",
       "WALKING"
-    ],
-    "zip_sha256": "8e5ce818a4989e520aa620f3009621692f06c8e8e73d72ee98cc0dbdee7c10c9",
-    "train_sha256": "2d0d96f1bc8d841b54f83dd018dae1271ebe7701db16f78947979f09052c7ade",
-    "test_sha256": "c3778fb73f3b979905886f87a455783b9bbadb829b77a9129051f7efb36c5c18"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

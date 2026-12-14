@@ -4,7 +4,6 @@
   "archive": "UCR",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "final-528802a12319",
   "protocol_id": "final-b28f00ef8e45",
   "protocol_variant": "uni",
   "n_train": 500,
@@ -29,75 +28,41 @@
   "training": [
     {
       "seed": 0,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0011784589075822397,
       "final_val_loss": null,
-      "training_seconds": 505.14460190000136,
-      "source_sha256": "65bb864a0dd7607fe6d622324e8013bfd7f2ae876d072ff6235d5293196e389e"
+      "training_seconds": 505.14460190000136
     },
     {
       "seed": 1,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.0001473956308226292,
       "final_val_loss": null,
-      "training_seconds": 506.52316749999954,
-      "source_sha256": "0b08d11b3f7af68a405a6a185a20a29dc52248f98dbe889378c3dd833da3b5e5"
+      "training_seconds": 506.52316749999954
     },
     {
       "seed": 2,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.00041499347918508533,
       "final_val_loss": null,
-      "training_seconds": 515.8945831000001,
-      "source_sha256": "e338a7e9a5d1140664a17dee40791c944dff45c4e129ce80edc464d69ad6ab65"
+      "training_seconds": 515.8945831000001
     },
     {
       "seed": 3,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 2.8867605111585703e-05,
       "final_val_loss": null,
-      "training_seconds": 455.2056930999988,
-      "source_sha256": "7d60e9881fed56efe2f33ca7698b66a0a9c94b4632bea10bd4f82f696801d6cd"
+      "training_seconds": 455.2056930999988
     },
     {
       "seed": 4,
-      "epochs_trained": 1500,
-      "selection_metric": "final_epoch",
       "final_epoch": 1500,
       "final_train_loss": 0.00034091222777533404,
       "final_val_loss": null,
-      "training_seconds": 506.8559572000013,
-      "source_sha256": "d57f13c55eb1aea9b3e46143ef673b8ad2d38c4f1f6705b6c7bfd9587b0a5ecf"
+      "training_seconds": 506.8559572000013
     }
   ],
   "output_dir": "results/main/runs/SwedishLeaf",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "dataset.json": "15aa628c76c8e91b7830482c45bb09132fe31ab2e0106f37d9f8fc16a0f9b59b",
-    "normalizer.npz": "081b5e1bd27241e5afb2ffabce5d9d61c126e5015c80c6dfaac0a6815036bbfd",
-    "split_indices.npz": "833d0f41eb3ef902463d55eebd5f217f575e099973340e5e11dffe55515a3da2",
-    "subset_indices.npz": "44cf3c3d824b4c048b3a40b8545df65225852ec11f44c6079b4de8a0ea7f1f4e",
-    "environment.json": "840bdd45d6493a5f7b5fb32b2c228ae139ebb893fb77e0f80e9a05a5501f00d1",
-    "config.json": "bf6965ba36fca14fc606605f2c8e5d1d1ed8299aeb2ff6ff9d436f8bb4afb463",
-    "member_0/best.pt": "f4519a892e05b96e43a21c8cc3503b2ffeb5411aed5a2e0ee4d64890169ac0f9",
-    "member_0/training_complete.json": "f6095cd09f9fa8b34cd44096888e0c995111f34bdbf7670504d44c1825f5be84",
-    "member_1/best.pt": "75123cc54670c55dc658671c67379be51474e636d1f3932810aa3f41929b81dd",
-    "member_1/training_complete.json": "de2eea8171ea0394199f65ec65944133ebb7408c0e5c78c7b7930130ef8d1231",
-    "member_2/best.pt": "61df17089370731701aaf83cf9107642283e2118ade6cdbfeed750d11162c3e4",
-    "member_2/training_complete.json": "45957b8b21fabb4cc25b2e54a90c8d0d6ef8fe067093aabf43645aafc6a9e15d",
-    "member_3/best.pt": "359e71afd60900cfa6082145dfdc20ff075fa65076fa98b8fc83eb8cd537d6ed",
-    "member_3/training_complete.json": "9d023b87cd6642cd3b8a3a13b3e889b99ff2f7264f045b3979793a472988a8fa",
-    "member_4/best.pt": "642dc92862f3f3ab224b67c187a59c69f5a51c13038b03a20f831e3ae489f1b1",
-    "member_4/training_complete.json": "e755fe6689c97e41053a6739ac4991eb1284c26a21926f130c5599d062d0ac4d"
-  },
-  "source_training_sha256": "c62082071309367291cea1fc96341837f9625808508ef8af1a22955186a4c536"
+  "data_dir": "data"
 }

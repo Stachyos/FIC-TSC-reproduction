@@ -1,30 +1,17 @@
 {
-  "validated": true,
   "dataset": "JapaneseVowels",
   "method": "fic",
   "comparison_epsilon": 2.0,
   "fic_epsilon": 2.0,
   "sam_rho": null,
-  "accuracy": 0.9972972972972973,
-  "correct": 369,
-  "test_samples": 370,
   "mean_iteration_seconds": 0.013616942400331025,
-  "training_wall_seconds": 1894.4225906000029,
   "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
   "torch_version": "2.11.0+cu130",
-  "member_seeds": [
-    0,
-    1,
-    2,
-    3,
-    4
-  ],
   "members": [
     {
       "seed": 0,
       "accuracy": 0.9837837837837838,
       "final_epoch": 1500,
-      "training_seconds": 440.2893688000004,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.016693284000648418,
@@ -136,7 +123,6 @@
       "seed": 1,
       "accuracy": 0.9864864864864865,
       "final_epoch": 1500,
-      "training_seconds": 442.8968433000009,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.014201417000003857,
@@ -248,7 +234,6 @@
       "seed": 2,
       "accuracy": 0.9891891891891892,
       "final_epoch": 1500,
-      "training_seconds": 507.5390832000012,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.013042909000214422,
@@ -360,7 +345,6 @@
       "seed": 3,
       "accuracy": 0.9756756756756757,
       "final_epoch": 1500,
-      "training_seconds": 383.53831139999966,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.012913458000402897,
@@ -472,7 +456,6 @@
       "seed": 4,
       "accuracy": 0.9864864864864865,
       "final_epoch": 1500,
-      "training_seconds": 120.15898390000075,
       "warmup": 20,
       "iterations": 100,
       "mean_iteration_seconds": 0.011233644000385538,
@@ -582,9 +565,6 @@
     }
   ],
   "timing_protocol": "FP32, GPU-resident batch64, full fic/AdamW update; CUDA-synchronized wall time; 20 warmup + 100 measured iterations per member",
-  "evaluation": "mean probabilities of five final-epoch models",
-  "reused_training": true,
-  "training_revision": "4fbf556956a7667b",
-  "sam_repeated": false,
-  "output_dir": "results/ablation/runs/JapaneseVowels/eps2"
+  "output_dir": "results/ablation/runs/JapaneseVowels/eps2",
+  "started_at": "2026-12-13T19:21:44.090726+00:00"
 }

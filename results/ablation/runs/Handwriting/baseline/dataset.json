@@ -78,12 +78,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/Handwriting.zip",
-    "zip_sha256": "e8a19ce94c82ee76205d441c77928a08ec34f7dcbf3edc11f569055c6ed51a8b",
-    "dataset": "Handwriting",
-    "archive": "UEA",
-    "zip_bytes": 2810939,
-    "etag": "\"2ae43b-58fb1023ba540\"",
-    "last_modified": "Fri, 09 Aug 2019 15:41:33 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/Handwriting.zip"
   }
 }

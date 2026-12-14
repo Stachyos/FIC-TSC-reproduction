@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "3f9007610182",
   "protocol_id": "fb77bf629a92",
   "protocol_variant": "custom",
   "n_train": 150,
@@ -32,75 +31,38 @@
       "final_epoch": 1500,
       "final_train_loss": 0.0006317410819853345,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 85.68121200000314,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 85.68121200000314
     },
     {
       "seed": 1,
       "final_epoch": 1500,
       "final_train_loss": 2.523120141025477e-06,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 68.9012201000005,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 68.9012201000005
     },
     {
       "seed": 2,
       "final_epoch": 1500,
       "final_train_loss": 0.0646950833996137,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 50.562626400002046,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 50.562626400002046
     },
     {
       "seed": 3,
       "final_epoch": 1500,
       "final_train_loss": 1.3788490377919516e-06,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 50.2263288000031,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 50.2263288000031
     },
     {
       "seed": 4,
       "final_epoch": 1500,
       "final_train_loss": 8.08235475536397e-07,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 50.83736199999839,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 50.83736199999839
     }
   ],
   "output_dir": "results/ablation/runs/Handwriting/eps4",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "config.json": "1020529063766fd79348da0e76a4e979b5bb006f934108f43336ae9742075235",
-    "dataset.json": "a8bb8bc273902759eeffda77bdf8a71affe5bb0a05bf085af6ef47416b692a5b",
-    "normalizer.npz": "3a37bc694d475ad819ed3be7065d09756b9ed967f4362facc90a6eaf46f6d728",
-    "subset_indices.npz": "d885a05068dde27dfae39f7f94394bc5ba288c85107c03dda70cac6f5730b34e",
-    "split_indices.npz": "fd6c8a749135a7f4157f62d463282239f38d6865a9dd1c33c1196ff54d8fbeb3",
-    "member_0/best.pt": "078697459abaf7b84ccef65cedce6b9ae3c415bae1ca561435c9dac15567d8a1",
-    "member_0/training_complete.json": "2f77c132f682e395c81e27ab66ebb359f5b55b97651c97d9f73ad1561f780136",
-    "member_1/best.pt": "f25aa0ac961b8f75c2556e1db76835c53dc7d511b7ba83ce1eaecca0dc36c06a",
-    "member_1/training_complete.json": "5d668fa440670e95f6128d6a3091cb142792d7270e6276b0b64718be549ef145",
-    "member_2/best.pt": "bcf55f925246dd8d452c21eefdaedd7e089e56015d6b9d0b4239cde2b4a33a2d",
-    "member_2/training_complete.json": "9b294066d54fdafd22fc0e9e020585f392345aae4ce9bd3206cfd24f9f56ba34",
-    "member_3/best.pt": "a400ec60570af2a6f45b060b0370e1148023c233874b51fe75aad31a408cd678",
-    "member_3/training_complete.json": "7a4f20394f648a7bb05564cd18d1f398cfc139bfc1f7f6801758c93431595624",
-    "member_4/best.pt": "6a136c31cbe16d3e82a7e3051ca8a2dc2a1bb4281f508211537e738898eb6297",
-    "member_4/training_complete.json": "bc02fdc81b84c2c98dc10083575e337ce4981ebcbe2e2df6c0bcaab657a38268"
-  }
+  "data_dir": "data"
 }

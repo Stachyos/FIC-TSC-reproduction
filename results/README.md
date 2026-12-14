@@ -9,4 +9,6 @@
 | Landscape | [Handwriting](landscape/landscape.png) | [Loss grids](landscape/landscape.json) |
 | SAM | [Comparison](sam/summary.csv) | [Timings](sam/timings.csv) · [Runs](sam/runs/) |
 
-Run `python main.py study status` from the project root to check completion. [Execution log](queue.csv) · [Published results](../reports/README.md) · [Reproduction guide](../docs/reproduction.md)
+Shared runs are stored once. The `source` and `output_dir` columns point to the original runs relative to this directory.
+
+Run `python main.py study status` from the project root to check completion. [Reproduction guide](../README.md#quick-start)

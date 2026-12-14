@@ -4,7 +4,6 @@
   "archive": "UEA",
   "seed": 0,
   "profile": "benchmark",
-  "signature": "822733fc63f0",
   "protocol_id": "cc5f037ef0f5",
   "protocol_variant": "custom",
   "n_train": 120,
@@ -32,75 +31,38 @@
       "final_epoch": 1500,
       "final_train_loss": 1.6033577291333736e-06,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 64.33613540000079,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 64.33613540000079
     },
     {
       "seed": 1,
       "final_epoch": 1500,
       "final_train_loss": 6.854527858498235e-07,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 50.60466930000257,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 50.60466930000257
     },
     {
       "seed": 2,
       "final_epoch": 1500,
       "final_train_loss": 1.539785984050468e-07,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 52.750783199997386,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 52.750783199997386
     },
     {
       "seed": 3,
       "final_epoch": 1500,
       "final_train_loss": 1.0371190304188834e-06,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 53.49387140000181,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 53.49387140000181
     },
     {
       "seed": 4,
       "final_epoch": 1500,
       "final_train_loss": 2.870955105057268e-07,
       "final_val_loss": null,
-      "selection_metric": "final_epoch",
-      "epochs_trained": 1500,
-      "training_seconds": 47.32367410000006,
-      "resume_from_epoch": 0,
-      "skipped_completed": false
+      "training_seconds": 47.32367410000006
     }
   ],
   "output_dir": "results/ablation/runs/UWaveGestureLibrary/eps10",
   "training_only": true,
-  "data_dir": "data",
-  "file_sha256": {
-    "config.json": "d4c0342eca0e6985a89601aaafbd245e2475a61277749337ec77c9303d7d07fb",
-    "dataset.json": "8654f7c0e26b706b03f0856723acd34da765d0f088a843c37db91f4711cd383a",
-    "normalizer.npz": "0888f75c44c9d749a8de0e696dcbbef6a6843243733263cf95dc2889b8e4fc0c",
-    "subset_indices.npz": "f255d001b56f460d4c24b745dd2857b91ac0d61df6c42c10a3e97a1b534497c1",
-    "split_indices.npz": "da64ea39b744d17d13da2eff6b63c019dcbf4613e78c0cb1b22b1ab0ae80889e",
-    "member_0/best.pt": "84e19b3bcca5a885296fb969952cf6a745a086e5e6cdcd1ac0f97dcc35b64531",
-    "member_0/training_complete.json": "b23e9c3a569e5967a6c6910f25a2f05bc27418bee1b3adc247307d8654ebbb22",
-    "member_1/best.pt": "83a4eb3432c4b873cefafce04e16f1113a84a4b0c80f35ce0b76bc293a8d63b4",
-    "member_1/training_complete.json": "ff9b7a369ddd4753ed31a087dfcb5a15aa1bbb685cdbf301c08a50602200f8c5",
-    "member_2/best.pt": "772036fda49507d4283f8bd9213b8d2ef657b5336c06bb81399e0484ddbd2350",
-    "member_2/training_complete.json": "4d14c79cff9ec765f7d541135d784072f3a2ff46fbbcd5580d516088ae68aeb6",
-    "member_3/best.pt": "9cb59fe4a3afa908298d8de5bfb1f73527952e1a58a02fa63bf86a209b762944",
-    "member_3/training_complete.json": "be14887ccfcf0fdda7f414faf7cac050786dd20ef56efdff599fb0ec35d27e33",
-    "member_4/best.pt": "bc3472c56071db587f9bf4ed2050e4d93f019753745d39eb2b0cae802f2116e8",
-    "member_4/training_complete.json": "9c38d9343a38836154d04102be12696706018b673f1e2ed47f30c2c4b12906a2"
-  }
+  "data_dir": "data"
 }

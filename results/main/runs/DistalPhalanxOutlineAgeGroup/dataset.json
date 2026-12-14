@@ -49,12 +49,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/DistalPhalanxOutlineAgeGroup.zip",
-    "zip_sha256": "979be463cb0aa63e705c4e2298c53c7924837fc9ffa102d505cdf73cd0ea24c6",
-    "dataset": "DistalPhalanxOutlineAgeGroup",
-    "archive": "UCR",
-    "zip_bytes": 548729,
-    "etag": "\"85f79-58fb0d3cd0c80\"",
-    "last_modified": "Fri, 09 Aug 2019 15:28:34 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/DistalPhalanxOutlineAgeGroup.zip"
   }
 }

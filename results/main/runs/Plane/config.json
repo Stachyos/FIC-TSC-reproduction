@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "Plane",
   "archive": "UCR",
   "seed": 0,
@@ -49,10 +48,7 @@
       "5",
       "6",
       "7"
-    ],
-    "zip_sha256": "7689cc0f02e99c9bf50af573bb67db2b516150906bc4ac430223f73763c58101",
-    "train_sha256": "2de5badc116cf8124c8da4f7da38696f35103b6fb8ade358ed9230c56656d2b0",
-    "test_sha256": "203fd8fb5eca0087bc66af0323e56bdc37872d5dda5092a842b8cc8ad702febb"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

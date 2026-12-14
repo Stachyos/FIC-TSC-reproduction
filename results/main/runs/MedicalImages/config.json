@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "MedicalImages",
   "archive": "UCR",
   "seed": 0,
@@ -52,10 +51,7 @@
       "7",
       "8",
       "9"
-    ],
-    "zip_sha256": "dd58761619a92eabffc2691f22aa7639040f74a1840238a8512f766a05e2ead4",
-    "train_sha256": "c89a3b056ce2d97c829ce7651104cb9edc946af2d8c24b07c33b7b3776036e97",
-    "test_sha256": "89ae44c4bf4166eb7e3bd620b2e80ba26fe9f8086711b8bc62a3927e040ec1a7"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

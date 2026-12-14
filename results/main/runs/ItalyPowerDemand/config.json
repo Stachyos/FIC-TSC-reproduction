@@ -26,7 +26,6 @@
   "requested_batch_size": 16,
   "profile": "benchmark",
   "model_config": {},
-  "code_revision": "fb9d07968594a9ef",
   "dataset": "ItalyPowerDemand",
   "archive": "UCR",
   "seed": 0,
@@ -44,10 +43,7 @@
     "classes": [
       "1",
       "2"
-    ],
-    "zip_sha256": "4b68635dc79855fbdb7787d5dff5bac978fd0448afaa8eb7811dae52d43e5e46",
-    "train_sha256": "cee4b23cde35617fbfa46e8cfda34d159718a0ea14590408010a6fed2fe715c0",
-    "test_sha256": "86506b5cd10e5abd71f24b328a6f2b34ff87e866e3e185438cda757ae59b6105"
+    ]
   },
   "checkpoint_metric": "final_epoch",
   "protocol_variant": "uni"

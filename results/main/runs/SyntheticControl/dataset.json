@@ -52,12 +52,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/SyntheticControl.zip",
-    "zip_sha256": "cebfae7548078e1de26292fd3b12222a3f63812e03a88cdf48ff5e7cca3511e5",
-    "dataset": "SyntheticControl",
-    "archive": "UCR",
-    "zip_bytes": 552537,
-    "etag": "\"86e59-58fb0e398a0c0\"",
-    "last_modified": "Fri, 09 Aug 2019 15:32:59 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/SyntheticControl.zip"
   }
 }

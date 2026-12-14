@@ -4,10 +4,11 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .storage import record_path, save_json
+
 
 def prepare_plan(output_dir, names, seeds, options):
     from .catalog import get_datasets
-    from .runner import save_json
 
     names = get_datasets(list(names))
     seeds = list(seeds)
@@ -25,56 +26,53 @@ def prepare_plan(output_dir, names, seeds, options):
         ensemble_size=options["ensemble_size"],
         training={k: v for k, v in options.items() if k not in runtime},
     )
+    if "data_dir" in options:
+        spec["training"]["data_dir"] = record_path(options["data_dir"])
     path = Path(output_dir) / "run_plan.json"
-    if path.exists():
-        old = json.loads(path.read_text(encoding="utf-8"))
-        previous = old["training"]
-        settings = spec["training"]
-        if (
-            single != old.get("single_run", False)
-            or (single and names != old["datasets"])
-            or old["seeds"] != seeds
-            or any(
-                previous.get(k) != v for k, v in settings.items() if k not in {"device", "data_dir"}
-            )
-        ):
-            raise ValueError(
-                "This directory has a different experiment plan. Use another --output-dir."
-            )
-        changed = False
-        for name in names:
-            if name not in old["datasets"]:
-                old["datasets"].append(name)
-                changed = True
-            for seed in seeds:
-                key = f"{name}/seed_{seed}"
-                if key not in old["runs"]:
-                    old["runs"][key] = dict(dataset=name, seed=seed, state="pending")
-                    changed = True
-        if changed:
-            old["updated_at"] = datetime.now(timezone.utc).isoformat()
-            save_json(path, old)
-        return old
-    if single and path.parent.exists() and any(path.parent.iterdir()):
-        raise ValueError("A new single run needs an empty directory")
     plan = dict(
         single_run=single,
         datasets=names,
         **spec,
         created_at=datetime.now(timezone.utc).isoformat(),
-        runs={
-            f"{name}/seed_{seed}": dict(dataset=name, seed=seed, state="pending")
-            for name in names
-            for seed in seeds
-        },
+        runs={},
     )
+    if path.exists():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        compatible = (
+            single == old.get("single_run", False)
+            and (not single or names == old["datasets"])
+            and old["seeds"] == seeds
+            and all(
+                old["training"].get(k) == v
+                for k, v in spec["training"].items()
+                if k not in {"device", "data_dir"}
+            )
+        )
+        if compatible:
+            plan.update(datasets=old["datasets"], runs=old["runs"], created_at=old["created_at"])
+        elif not options.get("overwrite"):
+            raise ValueError(
+                "A different experiment plan exists. Use --overwrite or another --output-dir."
+            )
+
+    for name in names:
+        if name not in plan["datasets"]:
+            plan["datasets"].append(name)
+        for seed in seeds:
+            plan["runs"].setdefault(
+                f"{name}/seed_{seed}", dict(dataset=name, seed=seed, state="pending")
+            )
     save_json(path, plan)
     return plan
 
 
 def update_plan(output_root, plan, name, seed, state, **details):
-    from .runner import save_json
-
+    if "output_dir" in details:
+        folder = planned_folder(
+            output_root, details["output_dir"], plan_model(plan), name, seed, plan
+        )
+        if folder is not None:
+            details["output_dir"] = record_path(folder)
     plan["runs"][f"{name}/seed_{seed}"] = dict(
         dataset=name,
         seed=seed,
@@ -85,8 +83,10 @@ def update_plan(output_root, plan, name, seed, state, **details):
     save_json(Path(output_root) / "run_plan.json", plan)
 
 
-def _plan_model(plan):
-    return plan.get("training", {}).get("model", "itime")
+def plan_model(plan, default="itime"):
+    from .models import canonical_model
+
+    return canonical_model(plan.get("training", {}).get("model", default))
 
 
 def planned_folder(root, output, model, dataset, seed, plan):
@@ -120,7 +120,7 @@ def show_status(output_dir):
         print(f"No experiment plan in {root}; start python main.py train first.")
         return
     plan = json.loads(path.read_text(encoding="utf-8"))
-    model = _plan_model(plan)
+    model = plan_model(plan)
     runs = list(plan["runs"].values())
     done = failed = members = trained = 0
     for row in runs:

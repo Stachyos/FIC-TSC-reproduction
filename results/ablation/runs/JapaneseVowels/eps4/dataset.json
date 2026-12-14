@@ -77,12 +77,6 @@
     "test": "not timestamped"
   },
   "source": {
-    "url": "https://timeseriesclassification.com/aeon-toolkit/JapaneseVowels.zip",
-    "zip_sha256": "431b1f69a7298e2545fe7ce7ddddd44adc23f705983ad7a26d29cef27b956fef",
-    "dataset": "JapaneseVowels",
-    "archive": "UEA",
-    "zip_bytes": 2187082,
-    "etag": "\"215f4a-610df931a7500\"",
-    "last_modified": "Thu, 08 Feb 2024 14:24:52 GMT"
+    "url": "https://timeseriesclassification.com/aeon-toolkit/JapaneseVowels.zip"
   }
 }
