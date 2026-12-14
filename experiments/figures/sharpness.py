@@ -9,30 +9,33 @@ import torch
 from torch.nn.functional import cross_entropy
 
 from tsbench.data import load_dataset
-from tsbench.identity import dataset_identity, same_dataset
 from tsbench.models import build_torch_model
-from tsbench.runner import _file_digest, environment, save_json
+from tsbench.runner import environment, save_json
 from tsbench.training import _load_local_checkpoint
 
-from ..layout import DATASETS, REPO, RESULTS, checked_run, condition_root, read_json
+from ..layout import DATASETS, record_path, REPO, RESULTS, condition_root, read_json
 
 OUTPUT = RESULTS / "sharpness/sharpness"
 BATCH_SIZE = 16
-PREPROCESSING = ("normalizer.npz", "split_indices.npz", "subset_indices.npz")
 
 
-def open_run(root, dataset, epsilon):
-    folder, config = checked_run(root, dataset, epsilon)
-    record = read_json(folder / "training_result.json")
-    filenames = ["config.json", *PREPROCESSING]
-    filenames.extend(f"member_{member}/best.pt" for member in range(record["ensemble_size"]))
-    for filename in filenames:
-        if _file_digest(folder / filename) != record["file_sha256"][filename]:
-            raise ValueError(f"Saved artifact changed: {folder / filename}")
-    return folder, record, config
+def configure_fp32():
+    torch.backends.cudnn.deterministic = True
+    conv = getattr(torch.backends.cudnn, "conv", None)
+    matmul = torch.backends.cuda.matmul
+    if hasattr(conv, "fp32_precision") and hasattr(matmul, "fp32_precision"):
+        conv.fp32_precision = "ieee"
+        matmul.fp32_precision = "ieee"
+    else:
+        torch.backends.cudnn.allow_tf32 = False
+        matmul.allow_tf32 = False
 
 
-def load_training_data(dataset, folder, record, config):
+def open_run(folder):
+    return folder, read_json(folder / "training_result.json"), read_json(folder / "config.json")
+
+
+def load_training_data(dataset, folder, config):
     data = load_dataset(
         dataset,
         archive=config["archive"],
@@ -40,16 +43,6 @@ def load_training_data(dataset, folder, record, config):
         download=False,
         normalization="none",
     )
-    if not same_dataset(dataset_identity(data), config["dataset_identity"]):
-        raise ValueError(f"{dataset}: cached data differs from training data")
-    with np.load(folder / "subset_indices.npz", allow_pickle=False) as subsets:
-        train_subset = subsets["train"]
-    with np.load(folder / "split_indices.npz", allow_pickle=False) as splits:
-        train_indices = train_subset[splits["train"]]
-    if record["n_fit"] != len(data.y_train) or not np.array_equal(
-        train_indices, np.arange(len(data.y_train))
-    ):
-        raise ValueError(f"{dataset}: expected all official TRAIN samples")
     with np.load(folder / "normalizer.npz", allow_pickle=False) as normalizer:
         features = np.ascontiguousarray((data.X_train - normalizer["mean"]) / normalizer["std"])
     return torch.from_numpy(features), torch.from_numpy(data.y_train).long()
@@ -58,10 +51,6 @@ def load_training_data(dataset, folder, record, config):
 def evaluate_checkpoint(folder, member, record, config, features, labels, device, batch_size):
     path = folder / f"member_{member}" / "best.pt"
     checkpoint = _load_local_checkpoint(path)
-    if checkpoint["epoch"] != config["epochs"] or checkpoint["selection_metric"] != "final_epoch":
-        raise ValueError(f"Expected final checkpoint: {path}")
-    if checkpoint["config"]["seed"] != member:
-        raise ValueError(f"Member seed does not match the run: {path}")
     model = build_torch_model(
         config["model"],
         record["n_channels"],
@@ -98,42 +87,16 @@ def evaluate_checkpoint(folder, member, record, config, features, labels, device
         cross_entropy=mean_loss,
         gradient_norm_squared=norm_squared,
         sharpness_proxy=score,
-        checkpoint=path.relative_to(REPO).as_posix(),
+        checkpoint=record_path(path),
     )
 
 
 def evaluate_dataset(dataset, baseline, fic, device):
-    base_run = open_run(baseline, dataset, None)
-    fic_run = open_run(fic, dataset, 2)
-    base_folder, base_record, base_config = base_run
-    # Imported final weights can have a different training revision. Check the
-    # actual settings and the exact split and preprocessing hashes below.
-    ignored = {
-        "fic_enabled",
-        "fic_epsilon",
-        "protocol_variant",
-        "output_dir",
-        "data_dir",
-        "code_revision",
-        "dataset_identity",
-    }
-    if not same_dataset(base_config["dataset_identity"], fic_run[2]["dataset_identity"]):
-        raise ValueError(f"Training data differs for {dataset}")
-    if {key: value for key, value in base_config.items() if key not in ignored} != {
-        key: value for key, value in fic_run[2].items() if key not in ignored
-    }:
-        raise ValueError(f"Model training settings differ for {dataset}")
-    if any(
-        base_record["file_sha256"][name] != fic_run[1]["file_sha256"][name]
-        for name in PREPROCESSING
-    ):
-        raise ValueError(f"Data splits or normalizers differ for {dataset}")
-    members = base_record["ensemble_size"]
-    if members < 1 or members != fic_run[1]["ensemble_size"]:
-        raise ValueError(f"Unequal member counts for {dataset}")
-    features, labels = load_training_data(dataset, base_folder, base_record, base_config)
+    base_run, fic_run = open_run(baseline), open_run(fic)
     groups = {}
     for condition, (folder, record, config) in [("baseline", base_run), ("fic", fic_run)]:
+        features, labels = load_training_data(dataset, folder, config)
+        members = record["ensemble_size"]
         details = []
         for member in range(members):
             result = evaluate_checkpoint(
@@ -219,9 +182,7 @@ def plot(results, average):
 
 def main():
     device = torch.device("cuda")
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.conv.fp32_precision = "ieee"
-    torch.backends.cuda.matmul.fp32_precision = "ieee"
+    configure_fp32()
     results = {
         short: evaluate_dataset(name, condition_root(name, None), condition_root(name, 2), device)
         for short, name in DATASETS.items()

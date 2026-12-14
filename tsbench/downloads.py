@@ -8,7 +8,6 @@ Only a complete ZIP passing CRC and required-file checks replaces destination.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import re
@@ -100,11 +99,6 @@ def validate_archive(path, expected_filenames=None):
         bad_file = bundle.testzip()
         if bad_file:
             raise zipfile.BadZipFile(f"ZIP CRC check failed for {bad_file}")
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def _if_range(meta):
@@ -183,11 +177,10 @@ def _download_locked(
 ):
     if destination.is_file():
         try:
-            digest = validate_archive(destination, expected)
+            validate_archive(destination, expected)
             return dict(
                 url=url,
                 final_url=url,
-                sha256=digest,
                 total_bytes=destination.stat().st_size,
                 reused=True,
                 resumed=False,
@@ -231,7 +224,7 @@ def _download_locked(
         total = meta.get("total_bytes")
         if total is not None and offset == total:
             try:
-                digest = validate_archive(part, expected)
+                validate_archive(part, expected)
             except (OSError, ValueError, zipfile.BadZipFile) as exc:
                 failures += 1
                 invalid_archives += 1
@@ -257,7 +250,6 @@ def _download_locked(
                 final_url=meta.get("final_url", url),
                 etag=meta.get("etag"),
                 last_modified=meta.get("last_modified"),
-                sha256=digest,
                 total_bytes=total,
                 reused=False,
                 resumed=bool(initial_offset),

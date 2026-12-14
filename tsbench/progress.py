@@ -1,6 +1,5 @@
 """Durable experiment plan and user-readable completion counts."""
 
-import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -8,15 +7,15 @@ from pathlib import Path
 
 def prepare_plan(output_dir, names, seeds, options):
     from .catalog import get_datasets
-    from .runner import code_revision, save_json
+    from .runner import save_json
 
     names = get_datasets(list(names))
     seeds = list(seeds)
     if not names or not seeds:
         raise ValueError("An experiment plan needs at least one dataset and seed")
     single = options.get("single_run", False)
-    if single and (len(names) != 1 or seeds != [0]):
-        raise ValueError("--single-run requires exactly one dataset and seed 0")
+    if single and (len(names) != 1 or len(seeds) != 1):
+        raise ValueError("--single-run requires exactly one dataset and one seed")
     runtime = {"single_run", "output_dir", "overwrite", "resume", "checkpoint_every", "log_every"}
     # Dataset selection does not change an individual dataset's training protocol.
     # A later command can request a subset or append datasets to the same plan.
@@ -24,23 +23,25 @@ def prepare_plan(output_dir, names, seeds, options):
         seeds=seeds,
         epochs=options["epochs"],
         ensemble_size=options["ensemble_size"],
-        code_revision=code_revision(),
         training={k: v for k, v in options.items() if k not in runtime},
     )
-    plan_id = hashlib.sha256(json.dumps(spec, sort_keys=True, default=str).encode()).hexdigest()[
-        :16
-    ]
     path = Path(output_dir) / "run_plan.json"
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
-        if single != old.get("single_run", False) or (single and names != old["datasets"]):
-            raise ValueError("This output directory already has a different experiment plan")
-        if any(old.get(key) != value for key, value in spec.items()):
-            raise ValueError(
-                "This output directory already has a different experiment plan. "
-                "Keep training settings/code unchanged when resuming, or use a separate --output-dir."
+        previous = old["training"]
+        settings = spec["training"]
+        if (
+            single != old.get("single_run", False)
+            or (single and names != old["datasets"])
+            or old["seeds"] != seeds
+            or any(
+                previous.get(k) != v for k, v in settings.items() if k not in {"device", "data_dir"}
             )
-        changed = old.get("plan_id") != plan_id
+        ):
+            raise ValueError(
+                "This directory has a different experiment plan. Use another --output-dir."
+            )
+        changed = False
         for name in names:
             if name not in old["datasets"]:
                 old["datasets"].append(name)
@@ -51,7 +52,6 @@ def prepare_plan(output_dir, names, seeds, options):
                     old["runs"][key] = dict(dataset=name, seed=seed, state="pending")
                     changed = True
         if changed:
-            old["plan_id"] = plan_id
             old["updated_at"] = datetime.now(timezone.utc).isoformat()
             save_json(path, old)
         return old
@@ -59,7 +59,6 @@ def prepare_plan(output_dir, names, seeds, options):
         raise ValueError("A new single run needs an empty directory")
     plan = dict(
         single_run=single,
-        plan_id=plan_id,
         datasets=names,
         **spec,
         created_at=datetime.now(timezone.utc).isoformat(),
@@ -87,20 +86,24 @@ def update_plan(output_root, plan, name, seed, state, **details):
 
 
 def _plan_model(plan):
-    model = plan.get("training", {}).get("model") or "itime"
-    if model not in {"itime", "fic_tsc"}:
-        raise ValueError(f"Unsupported model in the experiment plan: {model}")
-    return model
+    return plan.get("training", {}).get("model", "itime")
 
 
 def planned_folder(root, output, model, dataset, seed, plan):
-    """Check a plan entry before reading metrics or weights from its directory."""
-    folder = Path(output).resolve()
+    """Rebase the recorded run on the current plan directory, even after a move."""
     root = Path(root).resolve()
+    saved = Path(str(output).replace("\\", "/"))
     if plan.get("single_run"):
-        valid = folder == root and plan["datasets"] == [dataset] and plan["seeds"] == [seed] == [0]
-        return folder if valid else None
-    expected = root / model / dataset / f"seed_{seed}"
+        if plan["datasets"] != [dataset] or plan["seeds"] != [seed]:
+            return None
+        return root if (root / "config.json").is_file() or saved.resolve() == root else None
+
+    # Retain the recorded configuration ID, never pick a sibling by timestamp.
+    suffix = Path(model) / dataset / f"seed_{seed}"
+    if saved.parent.parts[-3:] != suffix.parts:
+        return None
+    expected = root / suffix
+    folder = (expected / saved.name).resolve()
     return folder if folder.is_relative_to(root) and folder.parent == expected else None
 
 
@@ -122,24 +125,18 @@ def show_status(output_dir):
     done = failed = members = trained = 0
     for row in runs:
         folder = _run_folder(root, row, model, plan)
-        if row["state"] == "complete" and folder and (folder / "metrics.json").is_file():
-            done += 1
         failed += row["state"] == "failed"
         if not folder:
             continue
-        row_members = 0
-        for member in range(plan["ensemble_size"]):
-            marker = folder / f"member_{member}" / "training_complete.json"
-            if not marker.exists():
-                continue
-            try:
-                payload = json.loads(marker.read_text(encoding="utf-8"))
-                if payload.get("result", {}).get("epochs_trained", 0) > 0:
-                    members += 1
-                    row_members += 1
-            except (ValueError, OSError):
-                pass
-        trained += row_members == plan["ensemble_size"]
+        if (folder / "training_result.json").is_file():
+            members += plan["ensemble_size"]
+            trained += 1
+            done += row["state"] == "complete" and (folder / "metrics.json").is_file()
+        else:
+            members += sum(
+                (folder / f"member_{i}" / "training_complete.json").is_file()
+                for i in range(plan["ensemble_size"])
+            )
     expected = len(runs) * plan["ensemble_size"]
     print(
         f"Model: {model}; datasets: {len(plan['datasets'])}; repeats: {len(plan['seeds'])}; "

@@ -166,3 +166,25 @@ def test_cli_requires_explicit_sam_radius_and_disables_fic(tmp_path, monkeypatch
     )
     assert parsed.fic_epsilon is None and parsed.sam_rho == 0.05
     assert parsed.seeds == [0] and parsed.ensemble_size == 5
+
+
+def test_timing_batch_only_needs_train_split(tmp_path, monkeypatch):
+    from experiments import timing
+
+    monkeypatch.setattr(timing, "PROJECT", tmp_path)
+    data = tmp_path / "data/UEA/Heartbeat"
+    data.mkdir(parents=True)
+    (data / "Heartbeat_TRAIN.ts").write_text(
+        "@problemName Heartbeat\n@timestamps false\n@univariate true\n"
+        "@classLabel true a b\n@data\n1,3:b\n5,7:a\n"
+    )
+    np.savez(tmp_path / "normalizer.npz", mean=np.float32(1), std=np.float32(2))
+    cfg = dict(
+        dataset="Heartbeat",
+        archive="UEA",
+        batch_size=2,
+        dataset_identity=dict(train_shape=[2, 1, 2], classes=["a", "b"]),
+    )
+    x, y = timing.training_batch(tmp_path, cfg)
+    np.testing.assert_array_equal(x, [[[0, 1]], [[2, 3]]])
+    np.testing.assert_array_equal(y, [1, 0])

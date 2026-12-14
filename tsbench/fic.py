@@ -15,8 +15,6 @@ def _squared_norm(gradients):
     # Accumulate in float64 so a large finite float32 gradient cannot overflow
     # merely while computing its squared norm. All standard models use one device.
     parts = [gradient.detach().to(torch.float64).square().sum() for gradient in gradients]
-    if any(part.device != parts[0].device for part in parts):
-        raise ValueError("FIC requires all gradients on the same device")
     return float(torch.stack(parts).sum().item())
 
 

@@ -38,6 +38,11 @@ from typing import List, Tuple, Union
 
 import numpy as np
 
+from tsbench.catalog import resolve_dataset
+from tsbench.data import find_splits
+
+from ...layout import REPO
+
 Array = np.ndarray
 
 
@@ -114,7 +119,7 @@ def load_ts_file(path: Union[str, Path]) -> Tuple[Union[Array, List[Array]], Arr
     y : np.ndarray of string class labels (shape (N,))
     meta : dict with header metadata plus ``n_channels``
     """
-    with open(path, "r") as f:
+    with Path(path).open(encoding="utf-8-sig") as f:
         meta = _parse_header(f)
         X, y, n_channels = _parse_data(f, meta)
 
@@ -128,20 +133,17 @@ def load_ts_file(path: Union[str, Path]) -> Tuple[Union[Array, List[Array]], Arr
     return X, np.asarray(y), meta
 
 
-def load_dataset(name: str, data_dir: Union[str, Path]):
-    """Load train/test of a UEA dataset given its ``data_dir``.
-
-    Expects ``<data_dir>/<name>/<name>_TRAIN.ts`` and ``<name>_TEST.ts``.
-    """
-    data_dir = Path(data_dir)
-    folder = data_dir / name
-    train_file = folder / f"{name}_TRAIN.ts"
-    test_file = folder / f"{name}_TEST.ts"
-    if not train_file.exists() or not test_file.exists():
+def load_dataset(name: str, data_dir: str | Path | None = None):
+    """Resolve the archive from the catalog unless a dataset directory was supplied."""
+    name, archive = resolve_dataset(name)
+    folder = REPO / "data" if data_dir is None else Path(data_dir)
+    paths = find_splits(folder, name, archive)
+    if not paths:
         raise FileNotFoundError(
             f"Dataset '{name}' not found under {folder}. "
             f"From the repository root run `python main.py download --datasets {name}`."
         )
+    train_file, test_file = paths
     X_train, y_train, meta = load_ts_file(train_file)
     X_test, y_test, _ = load_ts_file(test_file)
     return X_train, y_train, X_test, y_test, meta

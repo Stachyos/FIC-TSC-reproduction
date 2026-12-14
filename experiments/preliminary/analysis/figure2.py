@@ -28,7 +28,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 
-from ..config import DATA_DIR, FIG_DIR
+from ..config import FIG_DIR
 from ..dataloader.tsfile import first_channel_values, load_dataset
 from ..utils.wasserstein import minmax_normalize, wasserstein1
 
@@ -78,7 +78,7 @@ def build_matrix(X_train, y_train, X_test, y_test, classes):
 def plot_panel(fig, spec, cfg):
     """Plot a single dataset panel (histogram + annotated matrix)."""
     name = cfg["name"]
-    Xtr, ytr, Xte, yte, meta = load_dataset(name, DATA_DIR)
+    Xtr, ytr, Xte, yte, meta = load_dataset(name)
     all_classes = np.unique(np.concatenate([ytr, yte]))
     classes = [str(c) for c in all_classes]  # normalize to string labels
 

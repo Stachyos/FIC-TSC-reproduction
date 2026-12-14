@@ -1,7 +1,6 @@
-"""InceptionTime training with validation checkpoint selection."""
+"""InceptionTime training, recovery and final-epoch evaluation."""
 
 import csv
-import hashlib
 import json
 import math
 import os
@@ -107,7 +106,6 @@ def predict_probabilities(model, X, device, batch_size=64):
 
 
 _CHECKPOINT_VERSION = 2
-_PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _atomic_torch_save(payload, path):
@@ -143,35 +141,6 @@ def _write_history(rows, path):
     replace_file(temporary, path)
 
 
-def _fingerprint(model, arrays, config, device):
-    # Runtime controls do not change training, so checkpoint frequency may change
-    # when restarting. Epoch budget, seed, preprocessing and architecture do.
-    ignored = {"output_dir", "overwrite", "resume", "checkpoint_every", "log_every"}
-    stable = {key: value for key, value in config.items() if key not in ignored}
-    specification = {
-        "format_version": _CHECKPOINT_VERSION,
-        "config": stable,
-        "effective_device": str(device),
-        "model_class": f"{type(model).__module__}.{type(model).__qualname__}",
-        "modules": [
-            (name, type(module).__module__, type(module).__qualname__, module.extra_repr())
-            for name, module in model.named_modules()
-        ],
-        "state_spec": [
-            (key, list(value.shape), str(value.dtype)) for key, value in model.state_dict().items()
-        ],
-    }
-    digest = hashlib.sha256(json.dumps(specification, sort_keys=True, default=str).encode())
-    for array in arrays:
-        array = np.asarray(array)
-        if array.dtype.hasobject:
-            raise TypeError("Training arrays must be numeric")
-        digest.update(json.dumps([list(array.shape), str(array.dtype)]).encode())
-        if array.size:
-            digest.update(memoryview(np.ascontiguousarray(array)).cast("B"))
-    return digest.hexdigest()
-
-
 def _capture_rng(loader):
     numpy_state = np.random.get_state()
     return {
@@ -204,31 +173,12 @@ def _restore_rng(state, loader):
         )
     )
     torch.set_rng_state(state["torch_cpu"].cpu())
-    if state["torch_cuda"]:
-        if not torch.cuda.is_available() or len(state["torch_cuda"]) != torch.cuda.device_count():
-            raise RuntimeError(
-                "Saved CUDA RNG device count differs; exact resume requires the original device setup"
-            )
-        torch.cuda.set_rng_state_all([value.cpu() for value in state["torch_cuda"]])
+    for index, rng in enumerate(state["torch_cuda"][: torch.cuda.device_count()]):
+        torch.cuda.set_rng_state(rng.cpu(), index)
     loader.generator.set_state(state["loader"].cpu())
 
 
-def _check_saved(saved, fingerprint, path):
-    if (
-        saved.get("format_version") != _CHECKPOINT_VERSION
-        or saved.get("fingerprint") != fingerprint
-    ):
-        raise ValueError(
-            f"Checkpoint fingerprint mismatch at {path}: model, data or training settings changed; use a separate output directory or overwrite explicitly"
-        )
-
-
 def _load_local_checkpoint(path):
-    # There is deliberately no remote/arbitrary checkpoint-file argument. Only
-    # fixed names in project output directories are accepted, including symlinks.
-    path = Path(path).resolve()
-    if not path.is_relative_to(_PROJECT_ROOT):
-        raise ValueError("Checkpoint loading is restricted to this project directory")
     return torch.load(path, map_location="cpu", weights_only=True)
 
 
@@ -237,26 +187,16 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
 
     latest.pt stores the last committed training state including optimizer and RNGs.
     The existing best.pt filename holds only the final epoch for new runs.
-    Validation metrics are diagnostic and never select weights.
+    Optional early stopping uses validation loss when available, otherwise train loss.
     """
-    if config.get("patience", 0) != 0:
-        raise ValueError("Fixed final-epoch training requires patience=0")
+    patience = int(config.get("patience", 0))
     session_started = time.perf_counter()
     out_dir = Path(out_dir).resolve()
-    if not out_dir.is_relative_to(_PROJECT_ROOT):
-        raise ValueError("Training checkpoints must be stored inside this project directory")
     out_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_every = int(config.get("checkpoint_every", 10))
-    if checkpoint_every < 1:
-        raise ValueError("checkpoint_every must be positive")
-    if int(config["epochs"]) < 1:
-        raise ValueError("epochs must be positive")
-    if len(X_val) != len(y_val):
-        raise ValueError("Validation values and labels must have equal lengths")
     has_validation = len(y_val) > 0
     selection_metric = "final_epoch"
     saved_config = json.loads(json.dumps(config, default=str))
-    fingerprint = _fingerprint(model, (X, y, X_val, y_val), config, device)
     complete_path = out_dir / "training_complete.json"
     latest_path = out_dir / "latest.pt"
     best_path = out_dir / "best.pt"
@@ -268,15 +208,9 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
             path.unlink(missing_ok=True)
     if resume and complete_path.exists():
         complete = json.loads(complete_path.read_text(encoding="utf-8"))
-        _check_saved(complete, fingerprint, complete_path)
-        best_saved = _load_local_checkpoint(best_path)
-        _check_saved(best_saved, fingerprint, best_path)
-        if (
-            best_saved["epoch"] != config["epochs"]
-            or complete["result"]["epochs_trained"] != config["epochs"]
-        ):
-            raise ValueError("Completed checkpoint does not match the configured final epoch")
-        model.load_state_dict(best_saved["model"])
+        if not patience and complete["result"]["epochs_trained"] != config["epochs"]:
+            raise ValueError("Saved run has a different final epoch")
+        model.load_state_dict(_load_local_checkpoint(best_path)["model"])
         model.eval()
         print(
             f"  already trained: {complete['result']['epochs_trained']} epochs -> {out_dir.name}",
@@ -289,15 +223,11 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         )
     loader = make_loader(X, y, config["batch_size"], True, config["seed"])
     optimizer_name = config.get("optimizer", "adam").lower()
-    if optimizer_name not in {"adam", "adamw"}:
-        raise ValueError("optimizer must be adam or adamw")
-    optimizer_class = torch.optim.AdamW if optimizer_name == "adamw" else torch.optim.Adam
+    optimizer_class = {"adamw": torch.optim.AdamW, "adam": torch.optim.Adam}[optimizer_name]
     optimizer = optimizer_class(
         model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"]
     )
     scheduler_name = config.get("scheduler", "plateau").lower()
-    if scheduler_name not in {"none", "plateau"}:
-        raise ValueError("scheduler must be none or plateau")
     scheduler = (
         torch.optim.lr_scheduler.ReduceLROnPlateau(
             optimizer, mode="min", factor=0.5, patience=50, min_lr=1e-4
@@ -306,30 +236,19 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         else None
     )
     fic_epsilon = config.get("fic_epsilon")
-    if fic_epsilon is not None:
-        fic_epsilon = float(fic_epsilon)
-        if not np.isfinite(fic_epsilon) or fic_epsilon <= 0:
-            raise ValueError("FIC epsilon must be finite and positive")
     sam_rho = config.get("sam_rho")
-    if sam_rho is not None and (
-        not math.isfinite(sam_rho) or sam_rho < 0 or fic_epsilon is not None
-    ):
-        raise ValueError("SAM requires nonnegative finite rho and FIC disabled")
+    if sam_rho is not None and fic_epsilon is not None:
+        raise ValueError("Choose either SAM or FIC")
     criterion = torch.nn.CrossEntropyLoss()
     resume_epoch = 0
     previous_seconds = 0.0
     rows = []
     if resume and latest_path.exists():
         latest = _load_local_checkpoint(latest_path)
-        _check_saved(latest, fingerprint, latest_path)
         model.load_state_dict(latest["model"])
         optimizer.load_state_dict(latest["optimizer"])
         if scheduler is not None:
-            if latest["scheduler"] is None:
-                raise ValueError("Saved scheduler does not match the requested scheduler")
             scheduler.load_state_dict(latest["scheduler"])
-        elif latest["scheduler"] is not None:
-            raise ValueError("Saved scheduler does not match the requested scheduler")
         resume_epoch = latest["epoch"]
         previous_seconds = latest["training_seconds"]
         rows = latest["history"]
@@ -339,7 +258,6 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
     def status(state, epoch):
         return dict(
             format_version=_CHECKPOINT_VERSION,
-            fingerprint=fingerprint,
             state=state,
             epoch=epoch,
             target_epochs=int(config["epochs"]),
@@ -351,7 +269,6 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
     def commit(epoch):
         snapshot = dict(
             format_version=_CHECKPOINT_VERSION,
-            fingerprint=fingerprint,
             epoch=epoch,
             next_epoch=epoch + 1,
             model=model.state_dict(),
@@ -367,8 +284,17 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         _write_history(rows, out_dir / "history.csv")
         _atomic_json(status("running", epoch), status_path)
 
+    # Derive the stopping state from the committed history, including after a restart.
+    loss_key = "val_loss" if has_validation else "train_loss"
+    best_loss, stale = math.inf, 0
+    for row in rows:
+        loss = row[loss_key]
+        stale = 0 if loss < best_loss else stale + 1
+        best_loss = min(best_loss, loss)
     _atomic_json(status("running", resume_epoch), status_path)
     for epoch in range(resume_epoch + 1, int(config["epochs"]) + 1):
+        if patience and stale >= patience:
+            break
         begin = time.perf_counter()
         model.train()
         total = 0.0
@@ -430,6 +356,8 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
                 fic_max_norm_after=fic_max_norm_after,
             )
         rows.append(row)
+        stale = 0 if row[loss_key] < best_loss else stale + 1
+        best_loss = min(best_loss, row[loss_key])
         log_every = max(1, int(config.get("log_every", 1)))
         if epoch % log_every == 0 or epoch == 1 or epoch == int(config["epochs"]):
             fic_log = (
@@ -442,17 +370,18 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
                 f"  epoch {epoch}/{config['epochs']}: loss={train_loss:.4f}{validation_log}{fic_log}",
                 flush=True,
             )
-        if epoch % checkpoint_every == 0 or epoch == config["epochs"]:
+        if (
+            epoch % checkpoint_every == 0
+            or epoch == config["epochs"]
+            or (patience and stale >= patience)
+        ):
             commit(epoch)
 
     # Recreate the inference file even if interrupted after the final latest.pt.
-    if len(rows) != config["epochs"] or rows[-1]["epoch"] != config["epochs"]:
-        raise RuntimeError("Missing final training epoch")
     model.eval()
     final = rows[-1]
     checkpoint = dict(
         format_version=_CHECKPOINT_VERSION,
-        fingerprint=fingerprint,
         model=model.state_dict(),
         epoch=final["epoch"],
         val_loss=final["val_loss"],
@@ -473,7 +402,7 @@ def fit_torch(model, X, y, X_val, y_val, out_dir, config, device):
         skipped_completed=False,
     )
     _atomic_json(
-        dict(format_version=_CHECKPOINT_VERSION, fingerprint=fingerprint, result=result),
+        dict(format_version=_CHECKPOINT_VERSION, result=result),
         complete_path,
     )
     _atomic_json(status("completed", len(rows)), status_path)

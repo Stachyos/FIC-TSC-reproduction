@@ -93,28 +93,6 @@ def test_timing_subdirectories_never_supply_training_runs(empty_study):
     assert str(root) in job.command and str(folder) not in job.command
 
 
-def test_wrong_checkpoint_rule_is_rejected(empty_study):
-    folder = empty_study
-    (empty_study / "run_plan.json").write_text(
-        json.dumps({"runs": {"Heartbeat/seed_0": {"state": "complete", "output_dir": str(folder)}}})
-    )
-    (folder / "config.json").write_text(
-        json.dumps(
-            dict(
-                dataset="Heartbeat",
-                archive="UEA",
-                model="fic_tsc",
-                seed=0,
-                epochs=1500,
-                ensemble_size=5,
-                checkpoint_metric="train_loss",
-            )
-        )
-    )
-    with pytest.raises(ValueError, match="checkpoint_metric"):
-        layout.checked_run(empty_study, "Heartbeat", 2)
-
-
 def test_single_run_plan_cannot_be_reused_for_another_dataset(tmp_path):
     from tsbench.progress import prepare_plan, planned_folder
 
@@ -147,7 +125,7 @@ def test_recover_evaluation_without_retraining(empty_study, state):
         marker.write_text("{}")
     jobs = [j for j in study.jobs() if j.dataset == "Heartbeat"]
     assert next(j for j in jobs if j.label == "eps2").command[2] == "test"
-    assert all(j.command for j in jobs if j.stage == "timing")
+    assert all(not j.command for j in jobs if j.stage == "timing")
 
 
 def test_failed_training_without_completed_weights_resumes_training(empty_study):
@@ -160,11 +138,14 @@ def test_failed_training_without_completed_weights_resumes_training(empty_study)
 def test_fresh_plan_ignores_included_results_without_starting_jobs(capfd):
     assert cli.main(["study", "plan", "--fresh"]) == 0
     output = capfd.readouterr().out
-    assert "62 pending tasks" in output
+    assert "67 pending tasks" in output
+    assert "distribution_discrepancy" in output and "figure2" in output
+    assert "instance_norm_illustration" in output and "revin_effectiveness" in output
+    assert "plots and diagnostics" in output
     assert "reuse " not in output
 
 
-def test_fresh_study_and_resume_use_same_isolated_root(tmp_path, monkeypatch):
+def test_fresh_study_and_resume_use_same_isolated_root(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(study, "REPO", tmp_path)
     root = tmp_path / "new"
     calls = []
@@ -178,7 +159,8 @@ def test_fresh_study_and_resume_use_same_isolated_root(tmp_path, monkeypatch):
 
     monkeypatch.setattr(study.subprocess, "run", worker)
     args = ["--results-dir", str(root)]
-    assert cli.main(["study", "run", "--fresh", *args]) == 0
+    assert cli.main(["study", "run", "--fresh", *args, "--tslib-python", "my python"]) == 0
+    assert '--tslib-python "my python"' in capsys.readouterr().out
     marker = root / "existing"
     marker.write_text("untouched")
     with pytest.raises(FileExistsError):
@@ -192,10 +174,63 @@ def test_fresh_study_and_resume_use_same_isolated_root(tmp_path, monkeypatch):
 
 def test_fresh_study_protects_published_and_unrelated_directories(tmp_path, monkeypatch):
     monkeypatch.setattr(study, "REPO", tmp_path)
-    for root in [tmp_path, tmp_path.parent, tmp_path / "results", tmp_path / "reports/subdir"]:
+    for root in [tmp_path, tmp_path / "results", tmp_path / "reports/subdir"]:
         with pytest.raises(ValueError, match="separate study directory"):
             study.execute("run", fresh=True, results_dir=root)
     with pytest.raises(FileNotFoundError, match="--fresh"):
         study.execute("run", results_dir=tmp_path / "missing")
     with pytest.raises(ValueError, match="only valid"):
         study.execute("export", fresh=True)
+
+
+def test_full_run_prepares_data_and_generates_figures_before_summary(empty_study, monkeypatch):
+    from tsbench import data
+    from experiments.preliminary import config
+
+    events = []
+    inputs = set()
+    monkeypatch.setattr(data, "download_dataset", lambda name, **kw: inputs.add(name))
+    monkeypatch.setattr(study.subprocess, "run", lambda args, **kw: events.append(args))
+    monkeypatch.setattr(reports, "build", lambda: events.append("summary"))
+    assert study.execute("run") == 0
+    assert inputs == {"ArrowHead", *config.DATASETS.values()}
+    assert [cmd[2].split(".")[-1] for cmd in events[:4]] == list(config.FIGURES)
+    assert events[-2][1:] == ("main.py", "study", "figures")
+    assert events[-1] == "summary"
+    assert len(events) == 68
+
+
+def test_full_plan_reuses_steps_with_all_files(empty_study, monkeypatch):
+    from experiments.preliminary import config
+
+    folder = empty_study / "preliminary/figures"
+    folder.mkdir(parents=True)
+    monkeypatch.setattr(study, "jobs", lambda _: [])
+    for name in ("figure2.png", "revin_effectiveness.png"):
+        (folder / name).touch()
+    pending = {job.dataset for job in study.full_plan() if job.command}
+    assert "figure2" not in pending
+    assert "revin_effectiveness" in pending
+    for name in config.FIGURES["revin_effectiveness"]:
+        (folder / name).touch()
+    assert all(job.dataset != "revin_effectiveness" or not job.command for job in study.full_plan())
+
+
+def test_status_does_not_scan_artifacts(monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("status performed a full check")
+
+    monkeypatch.setattr(reports, "score", forbidden)
+    monkeypatch.setattr(reports, "pair_row", forbidden)
+    monkeypatch.setattr(reports, "timing_row", forbidden)
+    assert study.execute("status") == 0
+
+
+def test_external_study_directory_is_supported(tmp_path, monkeypatch):
+    monkeypatch.setattr(study, "REPO", tmp_path / "repo")
+    output = tmp_path / "external"
+    monkeypatch.setattr(
+        study.subprocess, "run", lambda *a, **kw: study.subprocess.CompletedProcess(a, 0)
+    )
+    assert study.execute("run", fresh=True, results_dir=output) == 0
+    assert output.is_dir()

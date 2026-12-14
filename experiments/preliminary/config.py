@@ -7,7 +7,7 @@ Section 3 has two parts:
 
 from ..layout import REPO, RESULTS
 
-DATA_DIR = REPO / "data" / "UEA"
+DATA_DIR = REPO / "data"
 OUTPUT_DIR = RESULTS / "preliminary"
 FIG_DIR = OUTPUT_DIR / "figures"
 
@@ -45,3 +45,14 @@ SEED = 0
 # Number of InceptionTime blocks / filters per branch (4 * n_filters = 128 channels).
 N_BLOCKS = 3
 N_FILTERS = 32
+
+# Outputs shared by the study planner and portable export.
+FIGURES = {
+    "distribution_discrepancy": [
+        "distribution_discrepancy_summary.csv",
+        *(f"{dataset}_distribution_discrepancy.png" for dataset in DATASETS.values()),
+    ],
+    "figure2": ["figure2.png"],
+    "instance_norm_illustration": ["SelfRegulationSCP1_instance_norm_illustration.png"],
+    "revin_effectiveness": ["revin_effectiveness_summary.csv", "revin_effectiveness.png"],
+}

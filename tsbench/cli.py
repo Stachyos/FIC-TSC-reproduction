@@ -18,9 +18,7 @@ def parser():
     sub.add_parser("list")
     sub.add_parser("doctor")
     study = sub.add_parser("study", help="Plan, run or report the complete 24-dataset study")
-    study.add_argument(
-        "action", choices=["plan", "status", "run", "report", "figures", "verify", "export"]
-    )
+    study.add_argument("action", choices=["plan", "status", "run", "report", "figures", "export"])
     study.add_argument(
         "--fresh", action="store_true", help="Plan or start a new study without reusing results"
     )
@@ -51,7 +49,9 @@ def parser():
         )
         r.add_argument("--datasets", nargs="+")
         r.add_argument("--suite", choices=list(SUITES))
-        r.add_argument("--seeds", nargs="+", type=int, default=[0], help="Fixed experiment seed 0")
+        r.add_argument(
+            "--seeds", nargs="+", type=int, default=[0], help="Experiment seeds (default: 0)"
+        )
         r.add_argument("--epochs", type=int, default=2 if command == "smoke" else 1500)
         r.add_argument("--batch-size", type=int, help="Default Uni. batches: UEA=64, UCR=16")
         r.add_argument("--optimizer", choices=["adamw", "adam"])
@@ -69,7 +69,12 @@ def parser():
             "--fic-epsilon", type=float, help="Fisher squared-gradient bound; Uni. default 2"
         )
         r.add_argument("--sam-rho", type=float, help="Standard L2 SAM radius; requires --no-fic")
-        r.add_argument("--patience", type=int, default=0, help="Must be 0 for final-epoch training")
+        r.add_argument(
+            "--patience",
+            type=int,
+            default=0,
+            help="Stop after this many epochs without loss improvement (0 disables)",
+        )
         r.add_argument(
             "--val-fraction",
             type=float,
@@ -85,7 +90,9 @@ def parser():
             action="store_true",
             help="Store a single dataset directly in its own output directory",
         )
-        r.add_argument("--ensemble-size", type=int, default=5, help="Fixed member seeds 0 to 4")
+        r.add_argument(
+            "--ensemble-size", type=int, default=5, help="Models per ensemble (default: 5)"
+        )
         r.add_argument("--max-train", type=int, default=24 if command == "smoke" else None)
         r.add_argument("--max-test", type=int, default=16 if command == "smoke" else None)
         r.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True)
@@ -195,11 +202,7 @@ def _test_saved_plan(args):
         if args.datasets or args.suite
         else list(plan["datasets"])
     )
-    seeds = list(plan["seeds"]) if args.seeds is None else args.seeds
-    if seeds != [0] or plan.get("seeds") != [0]:
-        raise ValueError("Evaluation requires a single experiment with seed 0")
-    if plan.get("training", {}).get("checkpoint_metric") != "final_epoch":
-        raise ValueError("Evaluation requires a final-epoch plan")
+    seeds = list(dict.fromkeys(args.seeds or plan["seeds"]))
     if set(names) - set(plan["datasets"]) or set(seeds) - set(plan["seeds"]):
         raise ValueError("Test datasets/seeds must be part of the saved experiment plan")
     import torch
@@ -229,25 +232,16 @@ def _test_saved_plan(args):
                         raise ValueError(
                             "Saved run directory does not match this dataset/seed in the experiment plan"
                         )
+                    details["output_dir"] = str(folder)
                     if not reevaluating:
                         update_plan(root, plan, name, seed, "testing", **details)
                     print(f"TEST {label} / {name} seed={seed}", flush=True)
-                    result = test_experiment(
+                    test_experiment(
                         folder,
                         data_dir=args.data_dir,
                         device=args.device,
                         batch_size=args.batch_size,
                     )
-                    if result.get("dataset") != name or result.get("seed") != seed:
-                        raise ValueError(
-                            "Saved model result does not match the planned dataset/seed"
-                        )
-                    if result.get("model", model) != model:
-                        raise ValueError(
-                            "Saved model result does not match the model in the experiment plan"
-                        )
-                    if Path(result["output_dir"]).resolve() != folder:
-                        raise ValueError("Test results must remain in the saved ensemble directory")
                     if not reevaluating:
                         update_plan(root, plan, name, seed, "complete", **details)
                     complete += 1
@@ -371,14 +365,13 @@ def main(argv=None):
         raise ValueError(
             "val-fraction must be in [0, 1); checkpoint/log intervals must be positive"
         )
-    if args.fic_epsilon is not None and (
-        not math.isfinite(args.fic_epsilon) or args.fic_epsilon <= 0
-    ):
-        raise ValueError("fic-epsilon must be finite and positive")
     if args.sam_rho is not None and (
         not math.isfinite(args.sam_rho) or args.sam_rho < 0 or args.fic_enabled
     ):
         raise ValueError("sam-rho must be nonnegative and finite, with --no-fic")
+    args.seeds = list(dict.fromkeys(args.seeds))
+    if min(args.seeds) < 0 or (max(args.seeds) + 1) * args.ensemble_size > 2**32:
+        raise ValueError("Member seeds must fit in an unsigned 32-bit integer")
     if args.model == "fic_tsc" and args.auto_batch:
         raise ValueError(
             "FIC-TSC uses its configured physical batches; --auto-batch is supported only for the itime baseline"
@@ -388,7 +381,7 @@ def main(argv=None):
     import torch
 
     torch.set_num_threads(args.threads)
-    from .progress import prepare_plan, update_plan
+    from .progress import planned_folder, prepare_plan, update_plan
     from .runner import run_experiment, save_json
 
     cfg = vars(args).copy()
@@ -453,12 +446,16 @@ def main(argv=None):
                             args.output_dir, plan, name, seed, "running", output_dir=str(out)
                         )
 
+                    previous_run = planned_folder(
+                        args.output_dir, details.get("output_dir", ""), args.model, name, seed, plan
+                    )
+                    options = dict(cfg, previous_run=str(previous_run)) if previous_run else cfg
                     if args.command == "train":
                         result = run_experiment(
-                            ds, args.model, seed, cfg, on_start=on_start, stage="train"
+                            ds, args.model, seed, options, on_start=on_start, stage="train"
                         )
                     else:
-                        result = run_experiment(ds, args.model, seed, cfg, on_start=on_start)
+                        result = run_experiment(ds, args.model, seed, options, on_start=on_start)
                     state = "trained" if result.get("training_only") else "complete"
                     update_plan(
                         args.output_dir, plan, name, seed, state, output_dir=result["output_dir"]

@@ -1,9 +1,10 @@
 """Export a portable snapshot of the completed study without retraining."""
 
 import csv
-import hashlib
 import json
+from pathlib import Path
 from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 from . import reports
 from .layout import (
@@ -20,11 +21,6 @@ from .layout import (
     condition_root,
     read_json,
 )
-
-
-def sha256(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def table(path):
@@ -49,10 +45,6 @@ def copy_ensemble(src, dest, target, diagnostic):
     """Keep all test predictions and histories, plus the 40 diagnostic checkpoints."""
     cfg = read_json(src / "config.json")
     metrics = read_json(src / "metrics.json")
-    record = read_json(src / "training_result.json")
-    for name, digest in record["file_sha256"].items():
-        if sha256(src / name) != digest:
-            raise ValueError(f"Modified training artifact: {src / name}")
     dest.mkdir(parents=True)
     label = dest.relative_to(target).as_posix()
     cfg.update(data_dir="data", output_dir=label)
@@ -69,7 +61,7 @@ def copy_ensemble(src, dest, target, diagnostic):
         for filename in ("split_indices.npz", "subset_indices.npz", "normalizer.npz"):
             copyfile(src / filename, dest / filename)
 
-    for seed in range(5):
+    for seed in range(cfg["ensemble_size"]):
         name = f"member_{seed}"
         folder = dest / name
         folder.mkdir()
@@ -79,16 +71,13 @@ def copy_ensemble(src, dest, target, diagnostic):
             import torch
 
             checkpoint = torch.load(src / name / "best.pt", map_location="cpu", weights_only=True)
-            if checkpoint["epoch"] != 1500 or checkpoint["config"]["seed"] != seed:
-                raise ValueError(f"Invalid checkpoint in {src / name}")
             # Keep the model tensors intact and omit machine-specific recovery paths.
             torch.save(
                 dict(
                     model=checkpoint["model"],
-                    config=dict(cfg, seed=seed),
-                    epoch=1500,
+                    config=dict(cfg, seed=checkpoint["config"]["seed"]),
+                    epoch=checkpoint["epoch"],
                     selection_metric="final_epoch",
-                    source_sha256=record["file_sha256"][f"{name}/best.pt"],
                 ),
                 folder / "final.pt",
             )
@@ -130,17 +119,11 @@ def copy_diagnostics(target):
     for code, dataset in DATASETS.items():
         for method, label in (("baseline", "baseline"), ("fic", "eps2")):
             for member in sharp["datasets"][code][method]["members"]:
-                src = REPO / member["checkpoint"]
-                source = condition_root(dataset, None if method == "baseline" else 2)
-                if src != source / f"member_{member['member']}" / "best.pt":
-                    raise ValueError(f"Unexpected diagnostic checkpoint {src}")
-                path = target / "ablation/runs" / dataset / label / src.parent.name / "final.pt"
-                member["checkpoint"] = path.relative_to(target).as_posix()
+                name = f"member_{member['member']}"
+                member["checkpoint"] = f"ablation/runs/{dataset}/{label}/{name}/final.pt"
                 if dataset == "Handwriting" and member["member"] == 0:
-                    original = landscape[method]
-                    if original["checkpoint_sha256"] != sha256(src):
-                        raise ValueError("Handwriting landscape and source weights disagree")
-                    original.update(checkpoint=member["checkpoint"], checkpoint_sha256=sha256(path))
+                    landscape[method]["checkpoint"] = member["checkpoint"]
+                    landscape[method].pop("checkpoint_sha256", None)
     save_table(target / SHARPNESS, list(reports.sharpness_rows(sharp)))
     save_json(target / "sharpness/sharpness.json", sharp)
     save_json(target / "landscape/landscape.json", landscape)
@@ -148,10 +131,21 @@ def copy_diagnostics(target):
 
 def export(target):
     """Export each comparison with its own evidence, using shared training sources."""
+
     if target.exists():
         raise FileExistsError(f"Choose a new export directory: {target}")
     reports.build()
-    target.mkdir(parents=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as temp:
+        staged = Path(temp) / "snapshot"
+        write_snapshot(staged)
+        staged.rename(target)
+    print(f"Exported study to {target}")
+    return 0
+
+
+def write_snapshot(target):
+    target.mkdir()
     for filename in (MAIN, ABLATION, BACKBONES, TIMINGS):
         rows = table(RESULTS / filename)
         for row in rows:
@@ -175,12 +169,15 @@ def export(target):
         save_table(target / filename, rows)
     copyfile(RESULTS / SAM, target / SAM)
     copy_diagnostics(target)
+    if (RESULTS / "preliminary/figures").is_dir():
+        from .preliminary.config import FIGURES
+
+        figures = target / "preliminary/figures"
+        figures.mkdir(parents=True)
+        for files in FIGURES.values():
+            for name in files:
+                source = RESULTS / "preliminary/figures" / name
+                if source.is_file():
+                    copyfile(source, figures / name)
     (target / ".gitignore").write_text("!**/*.pt\n!**/*.npz\n!**/*.npy\n", encoding="utf-8")
     (target / ".gitattributes").write_text("**/* -text\n*.md text eol=lf\n", encoding="utf-8")
-    files = {
-        f.relative_to(target).as_posix(): sha256(f)
-        for f in sorted(target.rglob("*"))
-        if f.is_file() and not f.name.startswith(".")
-    }
-    save_json(target / "sha256.json", files)
-    print(f"Exported {len(files)} study files to {target}")

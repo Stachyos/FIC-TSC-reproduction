@@ -186,7 +186,14 @@ def main() -> None:
     summary = pd.DataFrame(rows)
     summary.loc["Avg."] = {"dataset": "Avg.", "baseline": np.mean(base), "in": np.mean(in_acc)}
     csv_path = fig_dir / "revin_effectiveness_summary.csv"
-    summary.to_csv(csv_path, index=False)
+    summary.assign(
+        padding="fixed",
+        seed=args.seed,
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        weight_decay=args.weight_decay,
+    ).to_csv(csv_path, index=False)
 
     p = wilcoxon_signed_rank(base, in_acc)
     print("\n=== Summary (Fig. 4) ===")

@@ -23,13 +23,12 @@ Run from the repository root with Python 3.11 or later. [requirements.txt](requi
 
 ```bash
 python -m pip install -r requirements.txt
-python main.py study verify
 python main.py study status
 ```
 
-`verify` checks the published snapshot offline. `status` inspects the included training records. A full clone should show 62 completed tasks. Neither command needs downloaded datasets, CUDA or the optional backbone checkouts.
+A full clone should show 62 completed tasks. Status reads the run plans and looks for output files. It works offline without a GPU or the optional backbone checkouts.
 
-After [setup](docs/reproduction.md#setup), `python main.py study run --fresh` starts all 62 tasks in a new directory and preserves the included results. Use `python main.py study plan --fresh` to preview the tasks without training.
+After [setup](docs/reproduction.md#setup), run `python main.py study run --fresh` for the full study in a separate directory. The 67 tasks include four preliminary analyses, the 62 core tasks and one step that generates the plots, sharpness estimates and loss landscapes. Summary tables are written automatically. Preview the plan with `python main.py study plan --fresh`.
 
 For a small training run, use `python main.py smoke --datasets CBF`. See the [full workflow](docs/reproduction.md) before launching the complete study.
 
@@ -44,6 +43,6 @@ For a small training run, use `python main.py smoke --datasets CBF`. See the [fu
 | [results](results/) | Full training records, weights, optimizer snapshots, predictions and logs |
 | [tests](tests/) | Offline tests, run with `python -m pytest -q` |
 
-Datasets are downloaded to `data/` on demand. Only fresh TimesNet and PatchTST training requires the [optional setup](docs/backbones.md) in `.local/`. To train independently, follow the [reproduction guide](docs/reproduction.md).
+Datasets are downloaded to `data/` on demand. Training or recomputing predictions for TimesNet and PatchTST requires the [optional setup](docs/backbones.md) in `.local/`. Existing comparison tables can be read offline. To train independently, follow the [reproduction guide](docs/reproduction.md).
 
 [GPL-3.0](LICENSE) · [Source attribution](licenses/SOURCE.json) · [InceptionTime](https://github.com/hfawaz/InceptionTime)

@@ -2,7 +2,7 @@
 
 import subprocess
 
-from .run_pair import UPSTREAMS, ensure_upstream
+from .run_pair import UPSTREAMS
 
 UPSTREAM_URL = "https://github.com/thuml/Time-Series-Library.git"
 
@@ -21,9 +21,9 @@ def prepare(model):
         raise ValueError(f"Expected {revision} at {path}. Existing checkout left untouched.")
     # Only patch clean trees. A working installation already has local changes.
     if subprocess.run([*git, "diff", "--quiet", "HEAD"]).returncode == 0:
-        subprocess.run([*git, "apply", "--check", str(patch)], check=True)
         subprocess.run([*git, "apply", str(patch)], check=True)
-    ensure_upstream(model)
+    else:
+        subprocess.run([*git, "apply", "--reverse", "--check", str(patch)], check=True)
     print(f"{model} ready at {revision[:12]}")
 
 

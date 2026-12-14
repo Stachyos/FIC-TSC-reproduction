@@ -38,32 +38,19 @@ def _planned_records(root, plan, profile):
                     errors.append(f"seed {seed}: {run['error']}")
                 continue
             try:
-                if run.get("dataset") != dataset or run.get("seed") != seed:
-                    raise ValueError("run identity does not match its plan entry")
-                if not run.get("output_dir"):
-                    raise ValueError("completed run has no output_dir")
                 directory = planned_folder(root, run["output_dir"], model, dataset, seed, plan)
                 if directory is None:
                     raise ValueError("output_dir is not this planned dataset/repeat")
                 path = directory / "metrics.json"
                 row = json.loads(path.read_text(encoding="utf-8"))
-                if (
-                    row.get("dataset") != dataset
-                    or row.get("seed") != seed
-                    or row.get("model") != model
-                ):
-                    raise ValueError("metrics do not match the planned dataset/repeat/model")
-                if row.get("archive") != _dataset_archive(dataset):
-                    raise ValueError("metrics archive does not match the planned dataset")
-                if row.get("profile") != plan_profile:
-                    raise ValueError("metrics profile does not match the plan")
-                if "ensemble_size" in row and row["ensemble_size"] != plan["ensemble_size"]:
-                    raise ValueError("metrics ensemble size does not match the plan")
-                if not row.get("protocol_id") or any(metric not in row for metric in METRICS):
-                    raise ValueError("metrics are missing protocol or scores")
+                if (row["dataset"], row["seed"], row["model"]) != (dataset, seed, model):
+                    raise ValueError("metrics do not match the planned dataset, seed or model")
+                if any(key not in row for key in (*KEYS, *METRICS)):
+                    raise ValueError("missing scores")
                 if profile != "all" and row["profile"] != profile:
                     states[-1] = "profile_mismatch"
                     continue
+                row["output_dir"] = str(directory)
                 valid.append(_scalar_record(row))
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 states[-1] = "invalid_metrics"

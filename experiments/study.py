@@ -6,7 +6,7 @@ import sys
 from dataclasses import dataclass
 from uuid import uuid4
 
-from . import reports
+from . import layout
 from .layout import (
     DATASETS,
     EPSILONS,
@@ -25,7 +25,7 @@ class Job:
     stage: str
     dataset: str
     label: str
-    # Empty commands represent verified existing results.
+    # Empty commands represent existing outputs.
     command: tuple = ()
 
 
@@ -34,14 +34,12 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
     plan_file = root / "run_plan.json"
     if plan_file.exists():
         entry = read_json(plan_file)["runs"].get(f"{dataset}/seed_0", {})
-        if entry.get("state") == "complete":
-            reports.score(root, dataset, epsilon, sam=sam)
-            return Job(stage, dataset, label)
-        # Older plans can mark an evaluation failure as a training failure.
-        if entry.get("state") in {"trained", "testing"} or (
-            entry.get("state") in {"failed", "interrupted", "running"}
-            and (entry.get("stage") == "test" or (root / "training_result.json").is_file())
-        ):
+        state = entry.get("state")
+        if state == "complete":
+            files = ("metrics.json", "probabilities.npy", "test_predictions.csv")
+            if all((root / name).is_file() for name in files):
+                return Job(stage, dataset, label)
+        if state in {"complete", "trained", "testing"} or (root / "training_result.json").is_file():
             return Job(
                 stage,
                 dataset,
@@ -94,20 +92,12 @@ def training_jobs():
 
 
 def jobs(tslib_python=None):
-    pending_training = set()
-    for job in training_jobs():
-        if job.command:
-            pending_training.add((job.dataset, job.label))
-        yield job
+    yield from training_jobs()
 
-    if not tslib_python:
-        venv = REPO / ".local" / "tslib-env"
-        binary = venv / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-        tslib_python = str(binary) if binary.is_file() else sys.executable
+    tslib_python = tslib_python or layout.backbone_python()
     for model in MODELS:
         for dataset in DATASETS.values():
-            if (pair_root(dataset, model) / "comparison.csv").is_file():
-                reports.pair_row(dataset, model)
+            if layout.pair_ready(pair_root(dataset, model)):
                 yield Job("backbones", dataset, model)
             else:
                 yield Job(
@@ -130,16 +120,8 @@ def jobs(tslib_python=None):
                 )
 
     for dataset in DATASETS.values():
-        # SAM must be checked against the FIC measurement after its dependencies finish.
-        pending_timing = False
         for method in ("fic", "sam"):
-            label = "SAM" if method == "sam" else "eps2"
-            if (dataset, label) in pending_training or not (
-                timing_root(dataset, method) / "result.json"
-            ).is_file():
-                pending_timing = True
-            if not pending_timing:
-                reports.timing_row(dataset, method)
+            if layout.timing_ready(timing_root(dataset, method)):
                 yield Job("timing", dataset, method)
             else:
                 source = (
@@ -165,6 +147,32 @@ def jobs(tslib_python=None):
                 )
 
 
+def full_plan(tslib_python=None):
+    core = list(jobs(tslib_python))
+    from .preliminary.config import FIGURES
+
+    packaged = layout.RESULTS == REPO / "results"
+    plan = []
+    for name in () if packaged else FIGURES:
+        command = ()
+        if not all((layout.RESULTS / "preliminary/figures" / f).is_file() for f in FIGURES[name]):
+            command = (sys.executable, "-m", f"experiments.preliminary.analysis.{name}")
+            if name == "revin_effectiveness":
+                command += ("--device", "cuda")
+        plan.append(Job("preliminary", name, "", command))
+
+    plan.extend(core)
+    expected = [f"{plot}.{ext}" for plot in layout.PLOTS for ext in ("png", "svg")]
+    expected += ["sharpness/sharpness.json", "landscape/landscape.json"]
+    redraw = any(job.command for job in core) or any(
+        not (layout.RESULTS / name).is_file() for name in expected
+    )
+    if not packaged or redraw:
+        command = (sys.executable, "main.py", "study", "figures") if redraw else ()
+        plan.append(Job("figures", "plots and diagnostics", "", command))
+    return plan
+
+
 def figures():
     from .figures import ablation, backbones, landscape, sharpness
 
@@ -176,19 +184,13 @@ def isolated_study(action, fresh, results_dir, tslib_python, destination):
     """Start the CLI with one results root, without changing the parent process."""
     if fresh and action not in {"plan", "run"}:
         raise ValueError("--fresh is only valid for study plan or study run")
-    if action == "verify":
-        raise ValueError(
-            "study verify checks the published snapshot. Use study export for a new run."
-        )
     if results_dir is None:
         results_dir = REPO / ".local/studies" / uuid4().hex[:12]
     root = results_dir.resolve()
-    if (
-        not root.is_relative_to(REPO)
-        or root == REPO
-        or any(root.is_relative_to(REPO / name) for name in ("results", "reports", "data", ".git"))
+    if root == REPO or any(
+        root.is_relative_to(REPO / name) for name in ("results", "reports", "data", ".git")
     ):
-        raise ValueError("Choose a separate study directory inside the project, e.g. .local/trial")
+        raise ValueError("Choose a separate study directory, e.g. .local/trial")
     if fresh:
         if root.exists() and (not root.is_dir() or any(root.iterdir())):
             raise FileExistsError(f"Fresh studies need a new or empty directory: {root}")
@@ -205,10 +207,10 @@ def isolated_study(action, fresh, results_dir, tslib_python, destination):
         command.extend(["--destination", str(destination.resolve())])
     print(f"Study results: {root}", flush=True)
     if action == "run":
-        print(
-            f'Continue with: python main.py study run --results-dir "{root.relative_to(REPO)}"',
-            flush=True,
-        )
+        resume = f'python main.py study run --results-dir "{layout.record_path(root)}"'
+        if tslib_python:
+            resume += f' --tslib-python "{tslib_python}"'
+        print(f"Continue with: {resume}", flush=True)
     worker = subprocess.run(command, cwd=REPO, env=dict(os.environ, FIC_TSC_RESULTS=str(root)))
     return worker.returncode
 
@@ -220,24 +222,20 @@ def execute(action, tslib_python=None, destination=None, *, fresh=False, results
         return isolated_study(action, fresh, results_dir, tslib_python, destination)
     if action == "export":
         from .records import export
-        from .verify import verify
 
         if destination is None:
             raise ValueError("Use --destination with a new directory for study export")
-        export(destination.resolve())
-        return verify(destination.resolve())
-    if action == "verify":
-        from .verify import verify
-
-        return verify()
+        return export(destination.resolve())
     if action == "report":
+        from . import reports
+
         reports.build()
         return 0
     if action == "figures":
         figures()
         return 0
 
-    plan = list(jobs(tslib_python))
+    plan = full_plan(tslib_python)
     pending = [job for job in plan if job.command]
     for stage in dict.fromkeys(j.stage for j in plan):
         group = [j for j in plan if j.stage == stage]
@@ -249,8 +247,23 @@ def execute(action, tslib_python=None, destination=None, *, fresh=False, results
             print(f"{status:8} {job.stage:12} {job.dataset:22} {job.label}")
         return 0
 
+    from . import reports
+
     if not pending:
-        print("All results verified. Rebuilding summaries. Use study run --fresh to retrain.")
+        print("Reusing existing results. Use study run --fresh to retrain.")
+    if any(job.stage in {"preliminary", "figures"} for job in pending):
+        from tsbench.data import download_dataset
+
+        from .preliminary import config
+
+        datasets = set(DATASETS.values())
+        for job in pending:
+            if job.stage == "preliminary":
+                datasets.update(config.DATASETS.values())
+                if job.dataset == "figure2":
+                    datasets.add("ArrowHead")
+        for name in sorted(datasets):
+            download_dataset(name, data_dir=REPO / "data")
     for job in pending:
         print(f"Running {job.stage} / {job.dataset} / {job.label}", flush=True)
         subprocess.run(job.command, cwd=REPO, check=True)

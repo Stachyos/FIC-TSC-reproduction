@@ -103,16 +103,10 @@ All four comparisons use ε = 2 for FIC and ρ = 0.05 for SAM. Timing uses an NV
 
 FIC averaged 0.48 percentage points higher accuracy and 51.24% less time per iteration. SAM had higher accuracy on UWaveGestureLibrary.
 
-## Verification
+## Reading the records
 
-Run this command from the repository root with the project dependencies installed.
+Paths in the tables and diagnostics are relative to this directory.
 
-```bash
-python main.py study verify
-```
-
-The check reads the [file manifest](sha256.json) and the following portable records. All paths in the tables and diagnostics are relative to this directory.
-
-The [main](main/runs/), [ablation](ablation/runs/) and [SAM](sam/runs/) folders contain 46 unique ensembles. Shared predictions appear in every experiment that uses them. Verification checks that these copies match. The ablation folder includes 40 final checkpoints for the two TRAIN diagnostics.
+The [main](main/runs/), [ablation](ablation/runs/) and [SAM](sam/runs/) folders contain 46 unique ensembles. Shared predictions appear in every experiment that uses them. The ablation folder includes 40 final checkpoints for the two TRAIN diagnostics.
 
 The [backbone runs](backbones/runs/) include the paired predictions and logs. The [SAM runs](sam/runs/) include all 4,000 timing measurements. See the [reproduction guide](../docs/reproduction.md) to export an independent snapshot.

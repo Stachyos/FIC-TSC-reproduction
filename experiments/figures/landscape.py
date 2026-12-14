@@ -6,13 +6,12 @@ import numpy as np
 import torch
 from torch import nn
 
-from tsbench.identity import same_dataset
 from tsbench.models import build_torch_model
 from tsbench.runner import environment, save_json
 from tsbench.training import _load_local_checkpoint
 
-from ..layout import DATASETS, REPO, RESULTS, condition_root
-from .sharpness import PREPROCESSING, load_training_data, open_run
+from ..layout import DATASETS, record_path, RESULTS, condition_root
+from .sharpness import configure_fp32, load_training_data, open_run
 
 OUTPUT = RESULTS / "landscape/landscape"
 GRID = np.linspace(-0.5, 0.5, 21)
@@ -49,10 +48,6 @@ def loss_surface(label, run, batches, sample_count, device):
     checkpoint_name = f"member_{MEMBER}/best.pt"
     checkpoint_path = folder / checkpoint_name
     checkpoint = _load_local_checkpoint(checkpoint_path)
-    if checkpoint["epoch"] != config["epochs"] or checkpoint["selection_metric"] != "final_epoch":
-        raise ValueError(f"Expected final checkpoint: {checkpoint_path}")
-    if checkpoint["config"]["seed"] != MEMBER:
-        raise ValueError(f"Wrong paired member: {checkpoint_path}")
     model = build_torch_model(
         config["model"],
         record["n_channels"],
@@ -90,8 +85,7 @@ def loss_surface(label, run, batches, sample_count, device):
         flush=True,
     )
     return dict(
-        checkpoint=checkpoint_path.relative_to(REPO).as_posix(),
-        checkpoint_sha256=record["file_sha256"][checkpoint_name],
+        checkpoint=record_path(checkpoint_path),
         center_loss=float(surface[midpoint, midpoint]),
         mean_cross_entropy=surface.tolist(),
     )
@@ -143,30 +137,19 @@ def plot(report):
 
 def main():
     device = torch.device("cuda")
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.conv.fp32_precision = "ieee"
-    torch.backends.cuda.matmul.fp32_precision = "ieee"
+    configure_fp32()
     dataset = DATASETS["HW"]
-    baseline_run = open_run(condition_root(dataset, None), dataset, None)
-    fic_run = open_run(condition_root(dataset, 2), dataset, 2)
-    baseline_folder, baseline_record, baseline_config = baseline_run
-    if not same_dataset(baseline_config["dataset_identity"], fic_run[2]["dataset_identity"]):
-        raise ValueError("Baseline and FIC use different training data")
-    for key in ("checkpoint_metric", "epochs", "seed", "ensemble_size"):
-        if baseline_config[key] != fic_run[2][key]:
-            raise ValueError(f"Baseline and FIC differ in {key}")
-    if any(
-        baseline_record["file_sha256"][name] != fic_run[1]["file_sha256"][name]
-        for name in PREPROCESSING
-    ):
-        raise ValueError("Baseline and FIC must use the same data splits and normalizer")
-    features, labels = load_training_data(
-        dataset, baseline_folder, baseline_record, baseline_config
-    )
-    batches = list(zip(features.to(device).split(BATCH_SIZE), labels.to(device).split(BATCH_SIZE)))
-    baseline_result = loss_surface("Baseline", baseline_run, batches, len(labels), device)
-    fic_result = loss_surface("FIC", fic_run, batches, len(labels), device)
 
+    def evaluate(label, epsilon):
+        run = open_run(condition_root(dataset, epsilon))
+        features, labels = load_training_data(dataset, run[0], run[2])
+        batches = list(
+            zip(features.to(device).split(BATCH_SIZE), labels.to(device).split(BATCH_SIZE))
+        )
+        return loss_surface(label, run, batches, len(labels), device), len(labels)
+
+    baseline_result, count = evaluate("Baseline", None)
+    fic_result, _ = evaluate("FIC", 2)
     surfaces = np.array([result["mean_cross_entropy"] for result in (baseline_result, fic_result)])
     # Use the same logarithmically spaced loss thresholds in both panels.
     candidates = 10.0 ** np.arange(-5.0, 2.0, 0.5)
@@ -176,7 +159,7 @@ def main():
     report = dict(
         dataset=dataset,
         split="official TRAIN",
-        train_samples=len(labels),
+        train_samples=count,
         fic_epsilon=2,
         model="InceptionTime with two-layer MLP",
         member=MEMBER,

@@ -1,18 +1,19 @@
 """PyTorch Dataset / DataLoader helpers for UEA ``.ts`` data.
 
 Thin wrappers over :mod:`dataloader.tsfile` that turn the parsed arrays into
-tensors. Unequal-length datasets are padded to the batch maximum in the
-collate function (this mirrors the padding done for JapaneseVowels /
-SpokenArabicDigits in the paper, Appendix C).
+tensors. Both splits use the same fixed length, independent of batch composition.
 """
 
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
+
+from tsbench.data import FIXED_LENGTHS
 
 from .tsfile import load_dataset
 
@@ -35,19 +36,18 @@ class UeaDataset(Dataset):
         return len(self.y)
 
     def __getitem__(self, i):
-        x = self.X[i] if isinstance(self.X, list) else self.X[i]
+        x = self.X[i]
         return torch.as_tensor(np.asarray(x, dtype=np.float32)), torch.as_tensor(self.y[i])
 
 
-def collate_varlen(batch):
-    """Pad a batch of variable-length series to the batch's maximum length."""
+def collate_varlen(batch, *, length):
+    """Right-pad or truncate all samples to the study length."""
     xs, ys = zip(*batch)
     ys = torch.stack(ys)
-    max_len = max(x.shape[-1] for x in xs)
     n_channels = xs[0].shape[0]
-    padded = torch.zeros(len(xs), n_channels, max_len)
+    padded = torch.zeros(len(xs), n_channels, length)
     for i, x in enumerate(xs):
-        padded[i, :, : x.shape[-1]] = x
+        padded[i, :, : x.shape[-1]] = x[:, :length]
     return padded, ys
 
 
@@ -65,7 +65,10 @@ def build_loaders(
     train_ds = UeaDataset(X_train, y_train, class_to_idx)
     test_ds = UeaDataset(X_test, y_test, class_to_idx)
 
-    collate = None if meta["equallength"] else collate_varlen
+    collate = None
+    if not meta["equallength"]:
+        length = FIXED_LENGTHS.get(name) or max(x.shape[-1] for x in X_train)
+        collate = partial(collate_varlen, length=length)
     train_loader = DataLoader(
         train_ds,
         batch_size=batch_size,

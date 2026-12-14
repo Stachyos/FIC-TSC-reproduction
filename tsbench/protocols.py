@@ -1,5 +1,7 @@
 """Resolve the paper's Uni. hyperparameters and explicit user overrides."""
 
+import math
+
 from .models import canonical_model
 
 
@@ -16,13 +18,9 @@ def resolve_training_options(model, archive, options):
         raise ValueError("archive must be UEA or UCR")
     cfg = dict(options)
     cfg["model"] = name
-    if cfg.get("seeds", [0]) != [0]:
-        raise ValueError("Use exactly one experiment seed: --seeds 0")
-    if cfg.get("ensemble_size", 5) != 5:
-        raise ValueError("InceptionTime requires five members with seeds 0 through 4")
-    if cfg.get("patience", 0) != 0:
-        raise ValueError("Fixed final-epoch training requires --patience 0")
-    cfg.update(ensemble_size=5, patience=0, checkpoint_metric="final_epoch")
+    cfg.setdefault("ensemble_size", 5)
+    cfg.setdefault("patience", 0)
+    cfg["checkpoint_metric"] = "final_epoch"
     constrained = name == "fic_tsc"
     defaults = dict(
         optimizer="adamw" if constrained else "adam",
@@ -36,15 +34,12 @@ def resolve_training_options(model, archive, options):
             cfg[key] = default
     if cfg.get("fic_enabled") is None:
         cfg["fic_enabled"] = constrained
-    if not isinstance(cfg["fic_enabled"], bool):
-        raise ValueError("fic_enabled must be true or false")
-    cfg["fic_epsilon"] = (
-        (2.0 if cfg.get("fic_epsilon") is None else cfg["fic_epsilon"])
-        if cfg["fic_enabled"]
-        else None
-    )
-    if cfg["fic_epsilon"] is not None and cfg["fic_epsilon"] <= 0:
-        raise ValueError("fic-epsilon must be positive")
+    if not cfg["fic_enabled"]:
+        cfg["fic_epsilon"] = None
+    elif cfg.get("fic_epsilon") is None:
+        cfg["fic_epsilon"] = 2.0
+    elif not math.isfinite(cfg["fic_epsilon"]) or cfg["fic_epsilon"] <= 0:
+        raise ValueError("fic-epsilon must be finite and positive")
     batch = cfg.get("batch_size")
     paper_policy = constrained and (
         batch is None or cfg.get("batch_size_policy") == "fic_uni_by_archive"

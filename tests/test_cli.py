@@ -45,7 +45,6 @@ def execution(monkeypatch, tmp_path):
 
     monkeypatch.setattr(data, "load_dataset", load)
     monkeypatch.setattr(runner, "run_experiment", run)
-    monkeypatch.setattr(runner, "code_revision", lambda: "cli-test-code")
     monkeypatch.setattr(runner.torch, "set_num_threads", lambda count: None)
     monkeypatch.setattr(report, "make_report", lambda *args: state.reports.append(args))
     state.output = tmp_path / "results"
@@ -232,13 +231,11 @@ def test_subset_options_mark_run_and_report_as_smoke(execution):
 @pytest.mark.parametrize(
     "arguments",
     [
-        ["--seeds", "0", "0"],
         ["--seeds", "-1"],
         ["--batch-size", "1"],
-        ["--seeds", "1"],
-        ["--seeds", "0", "1"],
-        ["--ensemble-size", "2"],
-        ["--patience", "2"],
+        ["--seeds", "4294967296"],
+        ["--ensemble-size", "0"],
+        ["--patience", "-1"],
         ["--epochs", "0"],
         ["--val-fraction", "1"],
         ["--max-train", "0"],
@@ -252,6 +249,31 @@ def test_invalid_experiments_fail_before_loading_any_dataset(execution, argument
         cli.main(["run", "--output-dir", str(execution.output), *arguments])
     assert execution.loads == [] and execution.runs == []
     assert not execution.output.exists()
+
+
+def test_smoke_accepts_custom_repeats_and_size(execution):
+    assert (
+        cli.main(
+            [
+                "smoke",
+                "--datasets",
+                "CBF",
+                "--seeds",
+                "1",
+                "8",
+                "8",
+                "--ensemble-size",
+                "1",
+                "--patience",
+                "2",
+                "--output-dir",
+                str(execution.output),
+            ]
+        )
+        == 0
+    )
+    assert [row[2] for row in execution.runs] == [1, 8]
+    assert all(row[3]["ensemble_size"] == 1 and row[3]["patience"] == 2 for row in execution.runs)
 
 
 def test_unknown_json_option_is_rejected(tmp_path):
@@ -316,7 +338,7 @@ def test_train_uses_the_same_plan_settings_as_run_but_does_not_report(execution,
     )
     assert execution.reports == [] and shown == [str(execution.output)]
     assert cli.main(["run", *arguments]) == 0
-    assert read_plan(execution.output)["plan_id"] == trained_plan["plan_id"]
+    assert read_plan(execution.output)["training"] == trained_plan["training"]
     assert execution.stages[-2:] == ["run", "run"]
 
 
@@ -375,7 +397,6 @@ def evaluation(execution, monkeypatch):
     monkeypatch.setattr(runner, "run_experiment", forbidden)
     monkeypatch.setattr(data, "load_dataset", forbidden)
     monkeypatch.setattr(progress, "prepare_plan", forbidden)
-    monkeypatch.setattr(runner, "code_revision", forbidden)
     return SimpleNamespace(execution=execution, calls=calls, errors=errors, interrupts=interrupts)
 
 
@@ -389,7 +410,7 @@ def test_test_command_evaluates_saved_members_without_training_or_new_plan(evalu
         for _, options in evaluation.calls
     )
     after = read_plan(execution.output)
-    assert before["plan_id"] == after["plan_id"]
+    assert before["training"] == after["training"]
     assert all(row["state"] == "complete" for row in after["runs"].values())
     assert len(execution.runs) == 2 and len(execution.loads) == 2
     assert execution.reports == [(str(execution.output), "benchmark")]
@@ -397,6 +418,19 @@ def test_test_command_evaluates_saved_members_without_training_or_new_plan(evalu
     # Repeating test recomputes predictions from the same weights; it never trains.
     assert cli.main(["test", "--output-dir", str(execution.output)]) == 0
     assert len(evaluation.calls) == 4 and len(execution.runs) == 2
+
+
+def test_copied_plan_evaluates_only_inside_the_copy(evaluation, tmp_path):
+    from shutil import copytree
+
+    source = evaluation.execution.output
+    destination = tmp_path / "copy"
+    copytree(source, destination)
+    assert cli.main(["test", "--output-dir", str(destination)]) == 0
+    assert [folder for folder, _ in evaluation.calls] == [
+        destination / "fic_tsc" / name / "seed_0" / "mock" for name in ("Coffee", "Beef")
+    ]
+    assert all(r["state"] == "trained" for r in read_plan(source)["runs"].values())
 
 
 def test_test_selection_and_inference_options_use_saved_plan(evaluation):
@@ -465,7 +499,6 @@ def test_test_interruption_keeps_checkpoint_location_for_restart(evaluation):
     [
         ["--datasets", "Fish"],
         ["--seeds", "1"],
-        ["--seeds", "0", "0"],
         ["--seeds", "-1"],
         ["--batch-size", "0"],
         ["--threads", "0"],

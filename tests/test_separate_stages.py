@@ -1,7 +1,6 @@
 """Separate train/test checks using mocked fitting and prediction only."""
 
 import json
-from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -120,7 +119,6 @@ def staged(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "build_torch_model", build)
     monkeypatch.setattr(runner, "fit_torch", fit)
     monkeypatch.setattr(runner, "predict_probabilities", predict)
-    monkeypatch.setattr(runner, "code_revision", lambda: "separate-stage-tests")
     monkeypatch.setattr(runner, "environment", lambda: {"test_fixture": True})
     monkeypatch.setattr(runner.torch.cuda, "is_available", lambda: False)
     monkeypatch.setattr(data, "load_dataset", load)
@@ -168,7 +166,6 @@ def test_test_only_loads_best_members_and_saved_scaling_without_training(staged,
         expected_values = (staged.dataset.X_test - saved["mean"]) / saved["std"]
     forbid_training(monkeypatch)
     # Testing can use current code/device settings while retaining training identity.
-    monkeypatch.setattr(runner, "code_revision", lambda: "later-test-only-code")
     result = runner.test_experiment(folder, device="cpu", batch_size=1)
     assert len(staged.fitted) == 5 and len(staged.predicted) == 5
     assert result["signature"] == trained["signature"]
@@ -190,44 +187,22 @@ def test_test_only_loads_best_members_and_saved_scaling_without_training(staged,
     assert all(path.read_bytes() == original for path, original in preserved.items())
 
 
-@pytest.mark.parametrize("missing", ["best.pt", "training_complete.json"])
-def test_missing_member_fails_before_any_prediction(staged, monkeypatch, missing):
+def test_missing_weights_never_publish_partial_predictions(staged, monkeypatch):
     _, folder = train_fixture(staged)
-    (folder / "member_1" / missing).unlink()
+    (folder / "member_1/best.pt").unlink()
     forbid_training(monkeypatch)
-    with pytest.raises((FileNotFoundError, ValueError, RuntimeError)):
+    with pytest.raises(FileNotFoundError):
         runner.test_experiment(folder, device="cpu")
-    assert staged.predicted == []
     assert not (folder / "metrics.json").exists()
 
 
-@pytest.mark.parametrize("changed", ["X_train", "X_test", "y_test"])
-def test_same_shape_but_changed_dataset_is_rejected(staged, monkeypatch, changed):
+def test_evaluation_only_needs_weights_and_preprocessing(staged, monkeypatch):
     _, folder = train_fixture(staged)
-    staged.dataset = deepcopy(staged.dataset)
-    values = getattr(staged.dataset, changed)
-    if changed.startswith("y_"):
-        values[0] = 1 - values[0]
-    else:
-        values.flat[0] += 7
+    (folder / "member_1/training_complete.json").unlink()
+    (folder / "split_indices.npz").unlink()
+    (folder / "dataset.json").unlink()
     forbid_training(monkeypatch)
-    with pytest.raises(ValueError):
-        runner.test_experiment(folder, device="cpu")
-    assert staged.predicted == []
-    assert not (folder / "metrics.json").exists()
-
-
-def test_changed_normalizer_is_rejected_without_refitting(staged, monkeypatch):
-    _, folder = train_fixture(staged)
-    np.savez_compressed(
-        folder / "normalizer.npz",
-        mean=np.full((1, 1, 1), 1000.0, np.float32),
-        std=np.ones((1, 1, 1), np.float32),
-    )
-    forbid_training(monkeypatch)
-    with pytest.raises(ValueError):
-        runner.test_experiment(folder, device="cpu")
-    assert staged.predicted == []
+    assert runner.test_experiment(folder, device="cpu")["n_test"] == 4
 
 
 def test_combined_run_still_trains_then_averages_member_predictions(staged):
@@ -235,6 +210,28 @@ def test_combined_run_still_trains_then_averages_member_predictions(staged):
     assert len(staged.fitted) == len(staged.predicted) == 5
     assert result["ensemble_size"] == 5 and result["n_test"] == 4
     assert (Path(result["output_dir"]) / "metrics.json").is_file()
+
+
+@pytest.mark.parametrize("missing", ["probabilities.npy", "test_predictions.csv", "metrics.json"])
+def test_run_repairs_missing_predictions_from_final_weights_only(staged, monkeypatch, missing):
+    result = runner.run_experiment(staged.dataset, "itime", 0, staged.config)
+    folder = Path(result["output_dir"])
+    (folder / missing).unlink()
+    forbid_training(monkeypatch)
+    restored = runner.run_experiment(staged.dataset, "itime", 0, staged.config)
+    assert (folder / missing).is_file()
+    assert restored["test_source"] == "saved_final_checkpoints"
+    assert restored["accuracy"] == result["accuracy"]
+
+
+def test_run_reuses_metrics_without_reading_weights(staged):
+    result = runner.run_experiment(staged.dataset, "itime", 0, staged.config)
+    (Path(result["output_dir"]) / "member_0/best.pt").unlink()
+    assert (
+        runner.run_experiment(staged.dataset, "itime", 0, staged.config)["accuracy"]
+        == result["accuracy"]
+    )
+    assert len(staged.fitted) == 5
 
 
 def test_single_run_writes_directly_and_checks_identity(staged):
@@ -248,8 +245,8 @@ def test_single_run_writes_directly_and_checks_identity(staged):
         runner.run_experiment(staged.dataset, "itime", 0, staged.config)["accuracy"]
         == result["accuracy"]
     )
-    staged.dataset.X_train[0, 0, 0] += 1
-    with pytest.raises(ValueError, match="Single-run settings or data changed"):
+    staged.config["ensemble_size"] = 2
+    with pytest.raises(ValueError, match="Run settings changed"):
         runner.run_experiment(staged.dataset, "itime", 0, staged.config)
 
 
@@ -282,20 +279,10 @@ def test_missing_archive_metadata_accepts_identical_manual_splits(staged, monkey
     assert result["n_test"] == len(staged.dataset.y_test)
 
 
-@pytest.mark.parametrize("change", ["train", "label", "classes", "archive"])
-def test_missing_metadata_cannot_hide_changed_samples_or_labels(staged, change):
+def test_class_mapping_must_match_model_outputs(staged):
     _, folder = train_fixture(staged)
-    ds = staged.dataset
-    ds.metadata.pop("source")
-    if change == "train":
-        ds.X_train[0, 0, 0] += 1
-    elif change == "label":
-        ds.y_test[0] = 1 - ds.y_test[0]
-    elif change == "classes":
-        ds.metadata["classes"].reverse()
-    else:
-        ds.metadata["source"] = {"zip_sha256": "different-archive"}
-    with pytest.raises(ValueError, match="Dataset contents"):
+    staged.dataset.metadata["classes"].reverse()
+    with pytest.raises(ValueError, match="Class mapping"):
         runner.test_experiment(folder, device="cpu")
     assert not staged.predicted
 
@@ -308,3 +295,18 @@ def test_missing_metadata_reuses_matching_training(staged, single):
     repeated = runner.run_experiment(staged.dataset, "itime", 0, staged.config)
     assert result["output_dir"] == repeated["output_dir"]
     assert len(staged.fitted) == 5
+
+
+def test_seeded_ensemble_and_repacked_data_can_be_evaluated(staged, monkeypatch):
+    staged.config.update(ensemble_size=2)
+    result = runner.run_experiment(staged.dataset, "itime", 3, staged.config)
+    assert [m["seed"] for m in result["training"]] == [6, 7]
+    folder = Path(result["output_dir"])
+    expected = np.load(folder / "probabilities.npy")
+    staged.dataset.metadata["source"]["zip_sha256"] = "repacked"
+    forbid_training(monkeypatch)
+    repeated = runner.run_experiment(staged.dataset, "itime", 3, staged.config)
+    assert repeated["output_dir"] == str(folder)
+    tested = runner.test_experiment(folder, device="cpu")
+    assert tested["seed"] == 3 and tested["ensemble_size"] == 2
+    np.testing.assert_array_equal(np.load(folder / "probabilities.npy"), expected)

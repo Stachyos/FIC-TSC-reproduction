@@ -205,15 +205,6 @@ def test_fic_adamw_without_scheduler_resumes_identically(tmp_path, monkeypatch, 
     assert a.fic_squared_norm_after.le(2.0 + 1e-6).all()
 
 
-def test_fic_configuration_changes_cannot_reuse_saved_member(tmp_path, cpu_thread):
-    directory = tmp_path / "fingerprint"
-    training.fit_torch(fresh_model(), *samples(), directory, config(epochs=1), "cpu")
-    with pytest.raises(ValueError, match="fingerprint mismatch"):
-        training.fit_torch(
-            fresh_model(), *samples(), directory, config(epochs=1, fic_epsilon=4.0), "cpu"
-        )
-
-
 def test_disabling_fic_preserves_legacy_history_schema(tmp_path, cpu_thread):
     directory = tmp_path / "unconstrained"
     training.fit_torch(

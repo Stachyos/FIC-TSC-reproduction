@@ -14,7 +14,6 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import torch
 
-from .identity import dataset_identity, same_dataset
 from .metrics import classification_metrics
 from .models import build_torch_model, canonical_model
 from .protocols import resolve_training_options
@@ -56,20 +55,12 @@ def environment():
     )
 
 
-def code_revision():
-    digest = hashlib.sha256()
-    for file in sorted(Path(__file__).parent.rglob("*.py")):
-        digest.update(str(file.relative_to(Path(__file__).parent)).encode())
-        digest.update(file.read_bytes())
-    return digest.hexdigest()[:16]
-
-
-def _file_digest(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+def _dataset_info(dataset):
+    return dict(
+        train_shape=list(dataset.X_train.shape),
+        test_shape=list(dataset.X_test.shape),
+        classes=dataset.metadata["classes"],
+    )
 
 
 def _write_evaluation(
@@ -110,19 +101,17 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     if stage not in {"run", "train"}:
         raise ValueError("stage must be run or train")
     model_name = canonical_model(model_name)
-    if seed != 0:
-        raise ValueError("Use seed 0 for the single five-member experiment")
     cfg = resolve_training_options(model_name, dataset.archive, options)
     single_run = cfg.pop("single_run", False)
+    previous = cfg.pop("previous_run", None)
     cfg.update(
-        code_revision=code_revision(),
         model=model_name,
         dataset=dataset.name,
         archive=dataset.archive,
         seed=int(seed),
     )
     cfg.setdefault("model_config", {})
-    cfg["dataset_identity"] = dataset_identity(dataset)
+    cfg["dataset_identity"] = _dataset_info(dataset)
     device = torch.device(
         "cuda"
         if cfg["device"] == "auto" and torch.cuda.is_available()
@@ -144,10 +133,12 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
         else dataset.X_test[test_selection]
     )
     y_test = dataset.y_test[test_selection]
-    if cfg["val_fraction"] == 0:
-        train_idx, val_idx = np.arange(len(y)), np.empty(0, dtype=np.int64)
-    else:
-        train_idx, val_idx = validation_indices(y, cfg["val_fraction"], seed)
+
+    def training_split():
+        if cfg["val_fraction"] == 0:
+            return np.arange(len(y)), np.empty(0, dtype=np.int64)
+        return validation_indices(y, cfg["val_fraction"], seed)
+
     if model_name == "fic_tsc":
         specified_uni = (
             cfg["optimizer"] == "adamw"
@@ -162,6 +153,7 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     else:
         cfg["protocol_variant"] = "baseline"
     batch_plan = None
+    split = None
     if cfg.get("auto_batch", False):
         if model_name == "fic_tsc":
             raise ValueError(
@@ -169,12 +161,12 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
             )
         from .resources import plan_batch_size
 
+        split = training_split()
         plan_spec = dict(
-            code_revision=cfg["code_revision"],
             dataset=dataset.name,
             shape=list(X.shape[1:]),
             n_classes=dataset.n_classes,
-            n_fit=len(train_idx),
+            n_fit=len(split[0]),
             requested=cfg["batch_size"],
             device=str(device),
             gpu=torch.cuda.get_device_name(device) if device.type == "cuda" else None,
@@ -191,7 +183,7 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
                 int(dataset.n_classes),
                 int(cfg["batch_size"]),
                 device,
-                max_samples=len(train_idx),
+                max_samples=len(split[0]),
             )
             batch_plan["plan_spec"] = plan_spec
             save_json(plan_path, batch_plan)
@@ -202,10 +194,8 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
         )
     ignored = {"overwrite", "output_dir", "resume", "checkpoint_every", "log_every"}
     stable = {k: v for k, v in cfg.items() if k not in ignored}
-    # Packaging metadata must not change the run directory for identical samples.
-    content = {k: v for k, v in cfg["dataset_identity"].items() if k != "zip_sha256"}
     signature = hashlib.sha256(
-        json.dumps(dict(stable, dataset_identity=content), sort_keys=True, default=str).encode()
+        json.dumps(stable, sort_keys=True, default=str).encode()
     ).hexdigest()[:12]
     protocol = {
         k: v
@@ -223,22 +213,35 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     ).hexdigest()[:12]
     out = Path(cfg["output_dir"])
     if not single_run:
-        out = out / model_name / dataset.name / f"seed_{seed}" / signature
+        parent = out / model_name / dataset.name / f"seed_{seed}"
+        out = parent / signature
+        # Older plans used a directory name incorporating the source revision.
+        if previous and Path(previous).resolve().parent == parent.resolve():
+            out = Path(previous)
     if (out / "config.json").exists():
         saved = json.loads((out / "config.json").read_text(encoding="utf-8"))
-        if not same_dataset(saved.get("dataset_identity", {}), cfg["dataset_identity"]):
-            message = "Single-run settings or data changed" if single_run else "Dataset changed"
-            raise ValueError(f"{message} in {out}")
-        # Keep the identity stored in the member checkpoints when resuming.
-        cfg["dataset_identity"] = saved["dataset_identity"]
-        if single_run and any(saved.get(k) != cfg[k] for k in stable):
-            raise ValueError(f"Single-run settings or data changed in {out}")
+        # Reusing a directory must not mix datasets or training conditions.
+        keys = ("model", "dataset", "seed", "ensemble_size", "epochs", "fic_epsilon", "sam_rho")
+        if any(saved.get(k) != cfg.get(k) for k in keys):
+            raise ValueError(f"Run settings changed in {out}. Use another output directory.")
     out.mkdir(parents=True, exist_ok=True)
     if on_start is not None:
         on_start(out.resolve())
-    if (out / "metrics.json").exists() and not cfg.get("overwrite", False):
-        print(f"Already completed: {out}", flush=True)
-        return json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    record = out / "training_result.json"
+    if not cfg.get("overwrite") and record.is_file():
+        if all(
+            (out / f).is_file()
+            for f in ("metrics.json", "probabilities.npy", "test_predictions.csv")
+        ):
+            print(f"Already completed: {out}", flush=True)
+            result = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+        elif stage == "train":
+            result = json.loads(record.read_text(encoding="utf-8"))
+        else:
+            return test_experiment(out, data_dir=cfg.get("data_dir"), device=str(device))
+        result["output_dir"] = str(out.resolve())
+        return result
+    train_idx, val_idx = split or training_split()
     if cfg.get("overwrite", False):
         for filename in [
             "metrics.json",
@@ -270,7 +273,7 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     train_seconds = prediction_seconds = 0.0
     train_details = []
     for member in range(members):
-        member_seed = member
+        member_seed = seed * members + member
         seed_everything(member_seed)
         model = build_torch_model(
             model_name, X.shape[1], dataset.n_classes, X.shape[2], cfg["model_config"]
@@ -336,19 +339,6 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     )
     if cfg.get("sam_rho") is not None:
         result["sam_rho"] = cfg["sam_rho"]
-    artifacts = [
-        "config.json",
-        "dataset.json",
-        "normalizer.npz",
-        "subset_indices.npz",
-        "split_indices.npz",
-    ]
-    artifacts.extend(
-        f"member_{member}/{filename}"
-        for member in range(members)
-        for filename in ["best.pt", "training_complete.json"]
-    )
-    result["file_sha256"] = {filename: _file_digest(out / filename) for filename in artifacts}
     save_json(out / "training_result.json", result)
     if stage == "train":
         print(
@@ -367,27 +357,9 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
     from .data import load_dataset
 
     out = Path(run_dir).resolve()
-    project_root = Path(__file__).resolve().parents[1]
-    if not out.is_relative_to(project_root):
-        raise ValueError("Saved experiments must be inside this project directory")
     cfg = json.loads((out / "config.json").read_text(encoding="utf-8"))
-    if cfg.get("checkpoint_metric") != "final_epoch" or cfg.get("seed") != 0:
-        raise ValueError("Expected a final-epoch ensemble with experiment seed 0")
-    record = out / "training_result.json"
-    if not record.is_file():
-        raise FileNotFoundError(f"No completed training record in {out}; finish training first")
-    base = json.loads(record.read_text(encoding="utf-8"))
-    for filename, expected in base["file_sha256"].items():
-        path = (out / filename).resolve()
-        if not path.is_relative_to(out) or _file_digest(path) != expected:
-            raise ValueError(f"Saved training artifact changed: {filename}")
-    model_name = canonical_model(cfg["model"])
-    if (
-        base["dataset"] != cfg["dataset"]
-        or base["seed"] != cfg["seed"]
-        or base["model"] != model_name
-    ):
-        raise ValueError("Training record does not match the saved configuration")
+    base = json.loads((out / "training_result.json").read_text(encoding="utf-8"))
+    model_name = cfg["model"]
     dataset = load_dataset(
         cfg["dataset"],
         archive=cfg["archive"],
@@ -395,8 +367,8 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
         download=False,
         normalization="none",
     )
-    if not same_dataset(dataset_identity(dataset), cfg["dataset_identity"]):
-        raise ValueError("Dataset contents, class mapping or shape changed since training")
+    if dataset.metadata["classes"] != cfg["dataset_identity"]["classes"]:
+        raise ValueError("Class mapping changed since training")
     device = torch.device(
         "cuda"
         if device == "auto" and torch.cuda.is_available()
@@ -409,64 +381,16 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
         raise ValueError("Inference batch size must be positive")
     with np.load(out / "normalizer.npz", allow_pickle=False) as statistics:
         mean, std = statistics["mean"].copy(), statistics["std"].copy()
-    shape = (1, dataset.X_test.shape[1], 1)
-    if (
-        mean.shape != shape
-        or std.shape != shape
-        or not np.isfinite(mean).all()
-        or not np.isfinite(std).all()
-        or (std <= 0).any()
-    ):
-        raise ValueError("Saved normalizer has invalid shape or values")
+    if (std <= 0).any():
+        raise ValueError("Invalid normalization scale")
     with np.load(out / "subset_indices.npz", allow_pickle=False) as subsets:
         selection = subsets["test"].copy()
-    if (
-        selection.ndim != 1
-        or selection.dtype.kind not in "iu"
-        or len(selection) < 1
-        or len(np.unique(selection)) != len(selection)
-        or (selection < 0).any()
-        or (selection >= len(dataset.y_test)).any()
-    ):
-        raise ValueError("Saved test indices are invalid")
-    if cfg.get("max_test") is None and not np.array_equal(
-        selection, np.arange(len(dataset.y_test))
-    ):
-        raise ValueError("Full-dataset testing requires all official TEST samples")
     X_test = np.ascontiguousarray((dataset.X_test[selection] - mean) / std)
     y_test = dataset.y_test[selection]
-    members = int(base["ensemble_size"])
-    if members != cfg["ensemble_size"] or members != 5:
-        raise ValueError("Saved ensemble size does not match the configuration")
-    saved_members = []
-    for member in range(members):
-        folder = out / f"member_{member}"
-        complete = json.loads((folder / "training_complete.json").read_text(encoding="utf-8"))
-        saved = _load_local_checkpoint(folder / "best.pt")
-        expected_seed = member
-        if (
-            not complete.get("fingerprint")
-            or complete.get("fingerprint") != saved.get("fingerprint")
-            or complete.get("format_version") != saved.get("format_version")
-            or complete.get("result", {}).get("seed") != expected_seed
-            or saved.get("config", {}).get("seed") != expected_seed
-        ):
-            raise ValueError(f"Member {member} completion and best checkpoint do not match")
-        member_cfg = dict(cfg, seed=expected_seed)
-        ignored = {"output_dir", "overwrite", "resume", "checkpoint_every", "log_every"}
-        if {key: value for key, value in saved["config"].items() if key not in ignored} != {
-            key: value for key, value in member_cfg.items() if key not in ignored
-        }:
-            raise ValueError(f"Member {member} was trained with a different configuration")
-        epochs = complete["result"].get("epochs_trained", 0)
-        if epochs != cfg["epochs"]:
-            raise ValueError(f"Member {member} has not completed the requested training")
-        if saved.get("epoch") != cfg["epochs"]:
-            raise ValueError(f"Member {member} checkpoint is not from the final epoch")
-        saved_members.append(saved)
     probabilities = []
     seconds = 0.0
-    for saved in saved_members:
+    for member in range(cfg["ensemble_size"]):
+        saved = _load_local_checkpoint(out / f"member_{member}" / "best.pt")
         model = build_torch_model(
             model_name, base["n_channels"], base["n_classes"], base["seq_len"], cfg["model_config"]
         )
@@ -484,12 +408,10 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
     evaluation = dict(
         evaluation_device=str(device),
         evaluation_batch_size=effective_batch,
-        evaluation_code_revision=code_revision(),
         test_source="saved_final_checkpoints",
     )
     # The training record can predate a move to a new checkout.
-    if Path(base["output_dir"]).resolve() != out:
-        base["output_dir"] = str(out)
+    base["output_dir"] = str(out)
     with TemporaryDirectory(dir=out) as temp:
         staged = Path(temp)
         save_json(staged / "test_environment.json", dict(environment(), **evaluation))

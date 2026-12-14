@@ -10,7 +10,7 @@ For the full study, install a compatible [CUDA build of PyTorch](https://pytorch
 
 ## Full study
 
-The repository includes the complete [training outputs](../results/README.md) and [portable snapshot](../reports/README.md). Use `python main.py study verify` and `python main.py study status` to inspect them offline. The default `study run` validates and reuses completed tasks.
+The repository includes the complete [training outputs](../results/README.md) and [portable snapshot](../reports/README.md). Run `python main.py study status` to list missing tasks. The default `study run` reuses finished work based on the plan and the presence of the expected output files.
 
 After setup, start an independent study with `python main.py study run --fresh`. It creates a unique directory under `.local/studies/` and prints the resume command. Keep the original `results/` in place. To choose your own directory, use the following workflow.
 
@@ -18,16 +18,14 @@ After setup, start an independent study with `python main.py study run --fresh`.
 python main.py study plan --fresh --results-dir .local/trial
 python main.py study run --fresh --results-dir .local/trial
 python main.py study status --results-dir .local/trial
-python main.py study figures --results-dir .local/trial
-python main.py study report --results-dir .local/trial
 python main.py study export --results-dir .local/trial --destination .local/snapshot
 ```
 
-The plan command only previews the tasks. Fresh runs refuse nonempty directories. To continue an interrupted run, use `python main.py study run --results-dir .local/trial`. Use the same root for all follow-up commands. Choose a separate directory inside the checkout, outside `results/`, `reports/`, `data/` and `.git/`. Export writes a new snapshot and verifies it. Individual training commands use `--output-dir`.
+The plan command only previews the tasks. Fresh runs refuse nonempty directories. To continue an interrupted run, use `python main.py study run --results-dir .local/trial`. Use the same root for all follow-up commands. Choose a separate directory outside `results/`, `reports/`, `data/` and `.git/`. Export writes the tables, figures and supporting records to a new directory. Individual training commands use `--output-dir`.
 
 ### Downloaded and manual data
 
-Training downloads missing datasets automatically. For offline use, place both `<dataset>_TRAIN.ts` and `<dataset>_TEST.ts` in `data/<archive>/<dataset>/`, for example `data/UCR/CBF/`. Manual copies can omit `source.json`. When reusing weights, the evaluator checks the training and test arrays, labels, shapes and class mapping against the saved run. When both copies have archive hashes, those must match too. Keep the original split files for TimesNet and PatchTST, which also check the file hashes.
+Training downloads missing datasets automatically. For offline use, keep `<dataset>_TRAIN.ts` and `<dataset>_TEST.ts` together. Training, analysis and backbone comparisons look first in `data/<archive>/<dataset>/` (for example `data/UCR/CBF/`), then in `data/<dataset>/` and finally in `data/`. Manual copies can omit `source.json`. Reuse the original splits when evaluating saved weights. The evaluator uses the saved preprocessing and checks the class order. It does not compare file contents. After changing data, code or experiment settings, use a new output directory to avoid mixing results.
 
 To reevaluate an existing run or compute diagnostics without training, supply the data first. The four comparison datasets can be downloaded together.
 
@@ -35,13 +33,13 @@ To reevaluate an existing run or compute diagnostics without training, supply th
 python main.py download --datasets Handwriting Heartbeat JapaneseVowels UWaveGestureLibrary
 ```
 
-The [study configuration](../configs/study.json) lists all 24 main datasets. The comparison datasets are Handwriting, Heartbeat, JapaneseVowels and UWaveGestureLibrary. The 62 tasks cover 24 main ensembles, 18 additional ablation conditions, four SAM ensembles, eight backbone pairs and eight timing jobs. The two diagnostics reuse existing training weights.
+The [study configuration](../configs/study.json) lists all 24 main datasets. The comparison datasets are Handwriting, Heartbeat, JapaneseVowels and UWaveGestureLibrary. The 62 core tasks cover 24 main ensembles, 18 additional ablation conditions, four SAM ensembles, eight backbone pairs and eight timing jobs. Fresh studies add four preliminary analyses and one figure generation step, for 67 tasks in total. A single run downloads missing inputs, measures both TRAIN diagnostics using the saved weights, creates all figures and writes the summaries. To regenerate only the plots or summaries, use `study figures` or `study report` with the same `--results-dir`.
 
-The runner skips completed tasks and evaluates trained ensembles. It checks the protocol before reusing scores. A changed training revision needs a separate directory for new training. The report command rebuilds the local summaries without retraining. Export requires a new destination and verifies the snapshot before returning.
+If predictions or scores are missing, repeat the same command to evaluate the saved ensemble again. The printed resume command includes any custom `--tslib-python` path. Use `study report` to rebuild summaries from the saved metrics without loading weights.
 
 ## Reading the files
 
-The repository includes the full outputs in [results/](../results/) and a portable copy of each experiment in [reports/](../reports/). Paths in a CSV start at the corresponding root. Study runs keep the dataset, condition and model in the directory hierarchy. The plan and settings files record seeds, epochs, dates and revisions.
+The repository includes the full outputs in [results/](../results/) and a portable copy of each experiment in [reports/](../reports/). Paths in a CSV start at the corresponding root. Study runs keep the dataset, condition and model in the directory hierarchy. The plan and settings files record seeds, epochs and dates.
 
 | Experiment | Files within the experiment |
 | --- | --- |
@@ -52,15 +50,18 @@ The repository includes the full outputs in [results/](../results/) and a portab
 | Landscape | `landscape.json` and `landscape.png` |
 | SAM | `summary.csv`, `timings.csv` and `runs/<dataset>/<method>/` |
 
-The local training plan stores the original weights once. The report writer copies shared predictions, settings and metrics to the relevant comparisons. The exported ablation runs include the 40 final checkpoints for the TRAIN diagnostics. These diagnostic paths start at the snapshot root. All plots include SVG versions.
+The local training plan stores the original weights once. The report writer copies shared predictions, settings and metrics to the relevant comparisons. The exported ablation runs include the 40 final checkpoints for the TRAIN diagnostics. These diagnostic paths start at the snapshot root. The five core plots include SVG versions. Exports also include preliminary PNGs and CSVs when present.
 
 ## Timing
 
-The study measures FIC before SAM on the same GPU. Each member contributes 100 timed updates after 20 warm-up steps. The four datasets use ε = 2 and ρ = 0.05 throughout. The default commands reuse validated records offline. For a fresh comparison, download the dataset and run both commands on the same GPU with the same code, PyTorch version and output root. Each record goes under `<output-dir>/<dataset>/<method>/`. Repeating the commands checks and reuses the saved measurements. Choose a new root for another measurement.
+Timing uses a single TRAIN batch, the saved normalizer and the final weights. The standalone command accepts trained or evaluated ensembles. It never runs inference on TEST or compares predictions, probabilities or accuracy. Timings go to `sam/timings.csv`. The accuracy columns in `sam/summary.csv` come from separate model evaluations. Older timing files may contain accuracy fields which the timer ignores.
+
+Each member contributes 100 timed updates after 20 warm-up steps. The study uses ε = 2 and ρ = 0.05. FIC and SAM can run independently. For comparable timings, run both commands on the same GPU with the same software environment. The timer reuses a record only for the requested comparison threshold. The default path is `<output-dir>/<dataset>/<method>/result.json`. A new measurement with `--epsilon 4` goes under `<output-dir>/eps4/` for both methods. Choose a new root to repeat the same measurement.
 
 ```bash
 python -m experiments.timing --dataset Heartbeat --method fic --reuse-training results/main/runs/Heartbeat --output-dir .local/repeats/timing
 python -m experiments.timing --dataset Heartbeat --method sam --reuse-training results/sam/runs/Heartbeat/sam --output-dir .local/repeats/timing
+python -m experiments.timing --dataset Heartbeat --method fic --epsilon 4 --reuse-training results/ablation/runs/Heartbeat/eps4 --output-dir .local/repeats/timing
 ```
 
 ## Train and test a single plan
@@ -87,9 +88,11 @@ python main.py run --datasets UWaveGestureLibrary Heartbeat FaceAll
 python main.py run --suite selected8
 ```
 
-New plans use `results/custom/`. Testing requires a final-epoch plan with experiment seed 0. Recovery checkpoints are specific to their training protocol and training code revision. Use a separate output directory for new training after a code change.
+New plans use `results/custom/`. With the same training settings you can append datasets to a plan. Completed runs are reused. The `test` command uses the saved weights and preprocessing for the selected datasets and seeds in the plan.
 
-With unchanged training settings and source code, a later command can add datasets to the same experiment plan. Completed members/runs are reused. `test` only evaluates saved weights; it does not train or refit preprocessing. Its dataset selection must belong to the saved plan.
+After copying or moving an experiment, point `--output-dir` at the new directory containing `run_plan.json`. Keep the folders beneath it together. Testing uses the copy's weights and writes its predictions there, even if the original directory still exists. Use `--data-dir` if the dataset cache has also moved.
+
+For custom experiments, set `--seeds` and `--ensemble-size`. Member seeds start at the experiment seed multiplied by the ensemble size. For example, `--seeds 7 8 --ensemble-size 1` trains two individual models. Optional `--patience N` stops after N epochs without improvement in validation loss, or training loss when there is no validation split. Evaluation uses the last completed epoch.
 
 If a new evaluation fails, the study runner retries evaluation from completed training records. If you repeat a completed evaluation, a failed attempt preserves the previous predictions, metrics and completion status. Check the command's exit status and `test_failures.json` for errors.
 
@@ -128,7 +131,7 @@ Each update computes two gradients on the same batch. The first sets the weight
 perturbation. The second updates the restored weights with the base optimizer.
 BatchNorm retains the running statistics from the first pass.
 
-The paper does not fully specify the epoch budget, scheduler, checkpoint selection, preprocessing, seeds or FIC ensemble size. This repository explicitly uses:
+The paper does not fully specify the epoch budget, scheduler, checkpoint selection, preprocessing, seeds or FIC ensemble size. The default study uses the following settings.
 
 - **1,500 epochs per member**, fixed learning rate and no early stopping.
 - **One ensemble per dataset**. FIC-TSC, InceptionTime and the SAM benchmark average the predicted probabilities of five members seeded 0, 1, 2, 3 and 4. The experiment ID is seed 0. Each member uses the same training split.
@@ -151,12 +154,12 @@ Default output: `results/custom/fic_tsc/<dataset>/seed_0/<configuration-id>/`. I
 | --- | --- |
 | `member_*/best.pt`, `latest.pt` | Final evaluation weights and resumable training state, respectively |
 | `member_*/history.csv` | Epoch losses, learning rate and FIC diagnostics |
-| `training_result.json` | Training completion and artifact checksums |
+| `training_result.json` | Training completion and per-member results |
 | `metrics.json` | Accuracy, balanced accuracy, macro-F1/precision/recall, confusion matrix and timing |
 | `probabilities.npy`, `test_predictions.csv` | Ensemble probabilities and sample predictions |
 | `config.json`, `environment.json`, `normalizer.npz` | Effective settings, environment and saved normalization |
 
-The output root contains `run_plan.json` and coverage, per-run, per-dataset and summary CSV reports. Archive averages weight datasets equally; incomplete coverage is marked explicitly. Testing verifies all members and saved data/preprocessing identities before evaluation.
+The output root contains `run_plan.json` and coverage, per-run, per-dataset and summary CSV reports. Archive averages weight datasets equally; incomplete coverage is marked explicitly.
 
 Use a new output directory after changing training settings or source code, and pass it to testing too:
 
@@ -169,10 +172,15 @@ python main.py test --output-dir results/another_run
 
 ## Preliminary analysis
 
-These optional commands reproduce the paper’s distribution shift and instance normalization analyses. The outputs go to `results/preliminary/figures/`. The [configuration](../experiments/preliminary/config.py) lists the dataset keys.
+The full study writes its preliminary results under `<study-dir>/preliminary/figures/`. Figure 2 uses ArrowHead from UCR and the remaining datasets from UEA. The instance normalization comparison uses seed 0 and 100 epochs by default. Both conditions use 29 time steps for JapaneseVowels and 93 for SpokenArabicDigits. Padding and truncation are independent of the other samples in a batch.
+
+To run these steps separately, use the commands below. They write to `results/preliminary/figures/`. The [configuration](../experiments/preliminary/config.py) lists the dataset keys.
 
 ```bash
 python main.py download --suite analysis10
+python main.py download --datasets ArrowHead
 python -m experiments.preliminary.analysis.distribution_discrepancy
-python -m experiments.preliminary.analysis.revin_effectiveness
+python -m experiments.preliminary.analysis.figure2
+python -m experiments.preliminary.analysis.instance_norm_illustration
+python -m experiments.preliminary.analysis.revin_effectiveness --device cuda
 ```

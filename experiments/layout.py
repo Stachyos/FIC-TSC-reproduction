@@ -1,13 +1,15 @@
-"""Shared study protocol, portable result discovery and checkpoint validation."""
+"""Study paths and output locations."""
 
 import json
 import os
+import sys
 from pathlib import Path
+from uuid import uuid4
+
 
 REPO = Path(__file__).resolve().parents[1]
 # A study worker and its training, backbone and timing subprocesses share this root.
 RESULTS = Path(os.environ.get("FIC_TSC_RESULTS", REPO / "results"))
-ARCHIVE = REPO / "reports"
 MAIN = "main/summary.csv"
 ABLATION = "ablation/summary.csv"
 BACKBONES = "backbones/summary.csv"
@@ -31,6 +33,11 @@ DATASETS = {
 }
 
 
+def record_path(path):
+    """Use portable paths in the checkout and absolute paths for external outputs."""
+    return (path.relative_to(REPO) if path.is_relative_to(REPO) else path).as_posix()
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
@@ -49,6 +56,12 @@ def condition_root(dataset, epsilon=None, *, sam=False):
     return RESULTS / "ablation/runs" / dataset / label
 
 
+def backbone_python():
+    venv = REPO / ".local" / "tslib-env"
+    binary = venv / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    return str(binary) if binary.is_file() else sys.executable
+
+
 def pair_root(dataset, model):
     return RESULTS / "backbones/runs" / model / dataset
 
@@ -57,50 +70,55 @@ def timing_root(dataset, method):
     return RESULTS / "sam/runs" / dataset / method / "timing"
 
 
-def checked_run(root, dataset, epsilon, *, sam=False):
-    plan = read_json(root / "run_plan.json")
-    entry = plan["runs"][f"{dataset}/seed_0"]
-    folder = (REPO / entry["output_dir"]).resolve()
-    if entry["state"] != "complete" or folder != root.resolve():
-        raise ValueError(f"Expected a complete local run for {dataset} in {root}")
-    return folder, checked_training(folder, dataset, epsilon, sam=sam)
+PREDICTIONS = "test_results/run/test_predictions.npz"
+CHECKPOINT = "checkpoints/run/checkpoint.pth"
+GROUPS = ("baseline", "fic")
 
 
-def checked_training(folder, dataset, epsilon, *, sam=False):
-    """Check the same training protocol for reports and timing measurements."""
-    cfg = read_json(folder / "config.json")
-    expected = dict(
-        dataset=dataset,
-        seed=0,
-        model="fic_tsc",
-        epochs=1500,
-        ensemble_size=5,
-        checkpoint_metric="final_epoch",
-        fic_epsilon=epsilon,
-        fic_enabled=epsilon is not None,
-        sam_rho=0.05 if sam else None,
-        val_fraction=0,
-        normalization="train",
-        patience=0,
-        optimizer="adamw",
-        lr=0.005,
-        weight_decay=0.0001,
-        scheduler="none",
-        batch_size=64 if cfg["archive"] == "UEA" else 16,
-        profile="benchmark",
+def pair_ready(folder):
+    table = folder / "comparison.csv"
+    return (
+        table.is_file()
+        and table.stat().st_size > 0
+        and all(
+            (folder / g / PREDICTIONS).is_file() or not (folder / g / CHECKPOINT).is_file()
+            for g in GROUPS
+        )
     )
-    for key, value in expected.items():
-        if cfg.get(key) != value:
-            raise ValueError(f"{folder}: {key} should be {value}, got {cfg.get(key)}")
-    cfg.setdefault("sam_rho", None)
-    for index in range(5):
-        member = folder / f"member_{index}"
-        info = read_json(member / "training_complete.json")["result"]
-        if (
-            info["seed"] != index
-            or info["selection_metric"] != "final_epoch"
-            or info["final_epoch"] != 1500
-            or not (member / "best.pt").is_file()
-        ):
-            raise ValueError(f"Missing or incompatible final checkpoint in {member}")
-    return cfg
+
+
+def cached_timing(folder, epsilon=2):
+    path = folder / "result.json"
+    if not path.is_file():
+        return None
+    record = read_json(path)
+    # Legacy records without a threshold belonged to the default comparison.
+    fic = record.get("fic_epsilon")
+    comparison = record.get("comparison_epsilon", fic if fic is not None else 2)
+    if comparison != epsilon or (fic is not None and fic != epsilon):
+        return None
+    return record
+
+
+def timing_ready(folder):
+    return cached_timing(folder) is not None
+
+
+def publish_run(staged, output):
+    """Keep an interrupted attempt until its replacement is ready."""
+    if not output.exists():
+        staged.rename(output)
+        return
+    if not output.is_dir() or output.is_symlink():
+        raise FileExistsError(output)
+    previous = output.with_name(f"{output.name}.incomplete-{uuid4().hex[:8]}")
+    output.rename(previous)
+    try:
+        staged.rename(output)
+    except BaseException:
+        previous.rename(output)
+        raise
+    if any(previous.iterdir()):
+        print(f"Previous incomplete output preserved at {previous}")
+    else:
+        previous.rmdir()

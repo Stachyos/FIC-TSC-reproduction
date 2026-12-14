@@ -131,7 +131,7 @@ def test_interrupted_training_replays_exactly_and_restores_all_rngs(tmp_path, mo
     assert json.loads((resumed_dir / "training_status.json").read_text())["state"] == "completed"
 
 
-def test_completed_member_is_skipped_but_settings_and_data_are_verified(tmp_path, monkeypatch):
+def test_completed_member_is_skipped_without_retraining(tmp_path, monkeypatch):
     directory = tmp_path / "complete"
     args = samples()
     result = training.fit_torch(fresh_model(), *args, directory, config(epochs=2), "cpu")
@@ -146,12 +146,8 @@ def test_completed_member_is_skipped_but_settings_and_data_are_verified(tmp_path
     assert skipped["skipped_completed"] is True
     assert skipped["final_epoch"] == result["final_epoch"]
     assert_equal_state(expected, completed_model.state_dict())
-    with pytest.raises(ValueError, match="fingerprint mismatch"):
+    with pytest.raises(ValueError, match="final epoch"):
         training.fit_torch(fresh_model(), *args, directory, config(epochs=3), "cpu")
-    changed = list(args)
-    changed[0] = changed[0] + 1
-    with pytest.raises(ValueError, match="fingerprint mismatch"):
-        training.fit_torch(fresh_model(), *changed, directory, config(epochs=2), "cpu")
 
 
 def test_crash_after_final_checkpoint_only_finishes_completion_marker(tmp_path, monkeypatch):
@@ -182,10 +178,35 @@ def test_overwrite_restarts_instead_of_loading_complete_member(tmp_path):
     assert result["skipped_completed"] is False
 
 
-def test_checkpoints_outside_project_are_not_loaded(tmp_path):
-    outside = training._PROJECT_ROOT.parent / "not-a-project-checkpoint.pt"
-    with pytest.raises(ValueError, match="restricted to this project"):
-        training._load_local_checkpoint(outside)
+def test_checkpoint_loader_uses_safe_torch_options(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(torch, "load", lambda path, **kw: seen.update(kw))
+    training._load_local_checkpoint(tmp_path / "best.pt")
+    assert seen == {"weights_only": True, "map_location": "cpu"}
+
+
+def test_early_stop_and_resume_use_last_actual_epoch(tmp_path):
+    X = np.ones((8, 1, 2), dtype=np.float32)
+    y = np.zeros(8, dtype=np.int64)
+
+    def run(revision):
+        model = nn.Sequential(nn.Flatten(), nn.Linear(2, 2))
+        return training.fit_torch(
+            model,
+            X,
+            y,
+            X,
+            1 - y,
+            tmp_path,
+            config(epochs=10, patience=2, code_revision=revision, checkpoint_every=10),
+            "cpu",
+        )
+
+    assert run("original")["epochs_trained"] == 3
+    assert read_checkpoint(tmp_path / "latest.pt")["epoch"] == 3
+    assert run("edited")["skipped_completed"]
+    (tmp_path / "training_complete.json").unlink()
+    assert run("edited")["epochs_trained"] == 3
 
 
 def test_final_epoch_export_even_when_validation_loss_rises(tmp_path):

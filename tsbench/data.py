@@ -24,6 +24,8 @@ from .catalog import resolve_dataset
 from .downloads import DownloadError, download_archive
 from .storage import replace_file
 
+FIXED_LENGTHS = {"JapaneseVowels": 29, "SpokenArabicDigits": 93}
+
 
 @dataclass
 class DatasetSplit:
@@ -40,11 +42,22 @@ class DatasetSplit:
         return len(self.metadata["classes"])
 
 
-def _find_split(folder: Path, name: str, split: str) -> Path | None:
-    expected = f"{name}_{split}.ts".lower()
-    for file in folder.rglob("*"):
-        if file.is_file() and file.name.lower() == expected:
-            return file
+def find_splits(data_dir, name, archive, splits=("TRAIN", "TEST")):
+    """Find a complete set in one directory, preferring the archive layout."""
+    root = Path(data_dir)
+    expected = [f"{name}_{split}.ts" for split in splits]
+    for folder in (root / archive / name, root / name, root):
+        paths = tuple(folder / filename for filename in expected)
+        if all(path.is_file() for path in paths):
+            return paths
+        if not folder.is_dir():
+            continue
+        # Some manually extracted archives have an extra directory or lowercase suffixes.
+        for path in folder.glob("*" if folder == root else "**/*"):
+            if path.name.lower() == expected[0].lower() and path.is_file():
+                files = {p.name.lower(): p for p in path.parent.iterdir() if p.is_file()}
+                if all(filename.lower() in files for filename in expected):
+                    return tuple(files[filename.lower()] for filename in expected)
     return None
 
 
@@ -87,12 +100,9 @@ def download_dataset(name: str, archive: str = "auto", data_dir: str | Path = "d
     name, archive = resolve_dataset(name, archive)
     root = Path(data_dir)
     target = root / archive / name
-    if target.exists() and all(_find_split(target, name, s) for s in ("TRAIN", "TEST")):
-        return target
-    # Accept conventional local layouts, enabling fully offline evaluation.
-    for folder in (root / name, root):
-        if folder.exists() and all((folder / f"{name}_{s}.ts").exists() for s in ("TRAIN", "TEST")):
-            return folder
+    cached = find_splits(root, name, archive)
+    if cached:
+        return cached[0].parent
     cache = root / "archives" / archive
     cache.mkdir(parents=True, exist_ok=True)
     zip_path = cache / f"{name}.zip"
@@ -113,7 +123,6 @@ def download_dataset(name: str, archive: str = "auto", data_dir: str | Path = "d
         json.dumps(
             {
                 "url": downloaded.get("final_url", primary),
-                "zip_sha256": downloaded["sha256"],
                 "dataset": name,
                 "archive": archive,
                 "zip_bytes": downloaded["total_bytes"],
@@ -261,17 +270,14 @@ def load_dataset(
     """
     name, archive = resolve_dataset(name, archive)
     root = Path(data_dir)
-    folder = None
-    for candidate in (root / archive / name, root / name, root):
-        if candidate.exists() and all(_find_split(candidate, name, s) for s in ("TRAIN", "TEST")):
-            folder = candidate
-            break
-    if folder is None:
+    paths = find_splits(root, name, archive)
+    if paths is None:
         if not download:
             raise FileNotFoundError(f"No local TRAIN/TEST .ts files for {name} in {root}")
         folder = download_dataset(name, archive, root)
-    train_file = _find_split(folder, name, "TRAIN")
-    test_file = _find_split(folder, name, "TEST")
+        paths = (folder / f"{name}_TRAIN.ts", folder / f"{name}_TEST.ts")
+    train_file, test_file = paths
+    folder = train_file.parent
     train, train_labels, train_meta = read_ts(train_file)
     test, test_labels, test_meta = read_ts(test_file)
     if len(train[0]) != len(test[0]):
@@ -281,9 +287,7 @@ def load_dataset(
     if unknown:
         raise ValueError(f"TEST labels unseen in TRAIN for {name}: {sorted(unknown)}")
     class_to_int = {label: i for i, label in enumerate(classes)}
-    length = {"JapaneseVowels": 29, "SpokenArabicDigits": 93}.get(
-        name, max(len(s) for case in train for s in case)
-    )
+    length = FIXED_LENGTHS.get(name, max(len(s) for case in train for s in case))
     if length <= 0:
         raise ValueError(f"All TRAIN series are empty for {name}")
     channels = len(train[0])

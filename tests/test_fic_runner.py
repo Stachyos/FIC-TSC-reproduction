@@ -20,7 +20,6 @@ def deterministic_cpu(monkeypatch):
     torch.set_num_threads(1)
     monkeypatch.setattr(runner.torch.cuda, "is_available", lambda: False)
     monkeypatch.setattr(runner, "environment", lambda: {"synthetic_cpu_fixture": True})
-    monkeypatch.setattr(runner, "code_revision", lambda: "fic-runner-fixture")
     yield
     torch.set_num_threads(previous)
 
