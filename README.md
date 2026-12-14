@@ -19,7 +19,7 @@ The four comparison datasets use ε = 2 for FIC and ρ = 0.05 for SAM. Inception
 
 ## Quick start
 
-Run from the repository root with Python 3.11 or later.
+Run from the repository root. The reference interpreter is [CPython 3.13.9](.python-version). The following commands install the core packages and check the existing results.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -28,6 +28,8 @@ python main.py study status
 ```
 
 `verify` checks the published snapshot offline. `status` inspects the included training records. A full clone should show 62 completed tasks. Neither command needs downloaded datasets, CUDA or the optional backbone checkouts.
+
+For the full Windows GPU environment, use the [hash-locked installation](docs/reproduction.md#reference-environment). After setup, `python main.py study run --fresh` starts all 62 tasks in a new directory and preserves the included results. Use `python main.py study plan --fresh` to preview the tasks without training.
 
 For a small training run, use `python main.py smoke --datasets CBF`. See the [full workflow](docs/reproduction.md) before launching the complete study.
 

@@ -155,3 +155,47 @@ def test_failed_training_without_completed_weights_resumes_training(empty_study)
         json.dumps({"runs": {"Heartbeat/seed_0": {"state": "failed"}}})
     )
     assert study.ensemble("main", "Heartbeat", empty_study, 2).command[2] == "run"
+
+
+def test_fresh_plan_ignores_included_results_without_starting_jobs(capfd):
+    assert cli.main(["study", "plan", "--fresh"]) == 0
+    output = capfd.readouterr().out
+    assert "62 pending tasks" in output
+    assert "reuse " not in output
+
+
+def test_fresh_study_and_resume_use_same_isolated_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(study, "REPO", tmp_path)
+    root = tmp_path / "new"
+    calls = []
+
+    def worker(command, cwd, env):
+        assert cwd == tmp_path
+        assert env["FIC_TSC_RESULTS"] == str(root)
+        assert root.is_dir()
+        calls.append(command[4])
+        return study.subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(study.subprocess, "run", worker)
+    args = ["--results-dir", str(root)]
+    assert cli.main(["study", "run", "--fresh", *args]) == 0
+    marker = root / "existing"
+    marker.write_text("untouched")
+    with pytest.raises(FileExistsError):
+        cli.main(["study", "run", "--fresh", *args])
+    for action in ["status", "run", "report", "figures"]:
+        assert cli.main(["study", action, *args]) == 0
+    assert cli.main(["study", "export", *args, "--destination", str(tmp_path / "snapshot")]) == 0
+    assert marker.read_text() == "untouched"
+    assert calls == ["run", "status", "run", "report", "figures", "export"]
+
+
+def test_fresh_study_protects_published_and_unrelated_directories(tmp_path, monkeypatch):
+    monkeypatch.setattr(study, "REPO", tmp_path)
+    for root in [tmp_path, tmp_path.parent, tmp_path / "results", tmp_path / "reports/subdir"]:
+        with pytest.raises(ValueError, match="separate study directory"):
+            study.execute("run", fresh=True, results_dir=root)
+    with pytest.raises(FileNotFoundError, match="--fresh"):
+        study.execute("run", results_dir=tmp_path / "missing")
+    with pytest.raises(ValueError, match="only valid"):
+        study.execute("export", fresh=True)

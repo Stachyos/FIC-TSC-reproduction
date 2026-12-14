@@ -5,6 +5,8 @@ from math import isclose, isfinite
 from shutil import copyfile
 from statistics import fmean
 
+from tsbench.identity import same_dataset
+
 from .layout import (
     ABLATION,
     BACKBONES,
@@ -79,7 +81,7 @@ def ablation_rows():
             identity = read_json(RESULTS / row["output_dir"] / "config.json")["dataset_identity"]
             if eps is None:
                 base, reference = row["accuracy"], identity
-            if identity != reference:
+            if not same_dataset(identity, reference):
                 raise ValueError(f"Dataset changed during the {dataset} ablation")
             rows.append(
                 dict(
@@ -168,7 +170,9 @@ def check_pair(fic_path, sam_path):
         raise FileNotFoundError(f"Missing matching FIC timing at {fic_path}")
     fic, sam = (read_json(p / "result.json") for p in (fic_path, sam_path))
     left, right = (read_json(REPO / r["output_dir"] / "config.json") for r in (fic, sam))
-    if any(left[k] != right[k] for k in ("dataset_identity", "model_config")):
+    if left["model_config"] != right["model_config"] or not same_dataset(
+        left["dataset_identity"], right["dataset_identity"]
+    ):
         raise ValueError("FIC and SAM used different data or model settings")
     if any(fic[k] != sam[k] for k in ("gpu", "torch_version", "dataset", "comparison_epsilon")) or (
         read_json(fic_path / "launch.json")["source_sha256"]

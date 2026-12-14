@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import torch
 
+from .identity import dataset_identity, same_dataset
 from .metrics import classification_metrics
 from .models import build_torch_model, canonical_model
 from .protocols import resolve_training_options
@@ -61,26 +62,6 @@ def code_revision():
         digest.update(str(file.relative_to(Path(__file__).parent)).encode())
         digest.update(file.read_bytes())
     return digest.hexdigest()[:16]
-
-
-def _array_digest(*arrays):
-    digest = hashlib.sha256()
-    for array in arrays:
-        array = np.ascontiguousarray(array)
-        digest.update(json.dumps([list(array.shape), str(array.dtype)]).encode())
-        digest.update(memoryview(array).cast("B"))
-    return digest.hexdigest()
-
-
-def _dataset_identity(dataset):
-    return dict(
-        train_shape=list(dataset.X_train.shape),
-        test_shape=list(dataset.X_test.shape),
-        classes=dataset.metadata["classes"],
-        zip_sha256=dataset.metadata.get("source", {}).get("zip_sha256"),
-        train_sha256=_array_digest(dataset.X_train, dataset.y_train),
-        test_sha256=_array_digest(dataset.X_test, dataset.y_test),
-    )
 
 
 def _file_digest(path):
@@ -141,7 +122,7 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
         seed=int(seed),
     )
     cfg.setdefault("model_config", {})
-    cfg["dataset_identity"] = _dataset_identity(dataset)
+    cfg["dataset_identity"] = dataset_identity(dataset)
     device = torch.device(
         "cuda"
         if cfg["device"] == "auto" and torch.cuda.is_available()
@@ -221,8 +202,10 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
         )
     ignored = {"overwrite", "output_dir", "resume", "checkpoint_every", "log_every"}
     stable = {k: v for k, v in cfg.items() if k not in ignored}
+    # Packaging metadata must not change the run directory for identical samples.
+    content = {k: v for k, v in cfg["dataset_identity"].items() if k != "zip_sha256"}
     signature = hashlib.sha256(
-        json.dumps(stable, sort_keys=True, default=str).encode()
+        json.dumps(dict(stable, dataset_identity=content), sort_keys=True, default=str).encode()
     ).hexdigest()[:12]
     protocol = {
         k: v
@@ -241,9 +224,14 @@ def run_experiment(dataset, model_name, seed, options, on_start=None, stage="run
     out = Path(cfg["output_dir"])
     if not single_run:
         out = out / model_name / dataset.name / f"seed_{seed}" / signature
-    elif (out / "config.json").exists():
+    if (out / "config.json").exists():
         saved = json.loads((out / "config.json").read_text(encoding="utf-8"))
-        if any(saved.get(k) != v for k, v in stable.items()):
+        if not same_dataset(saved.get("dataset_identity", {}), cfg["dataset_identity"]):
+            message = "Single-run settings or data changed" if single_run else "Dataset changed"
+            raise ValueError(f"{message} in {out}")
+        # Keep the identity stored in the member checkpoints when resuming.
+        cfg["dataset_identity"] = saved["dataset_identity"]
+        if single_run and any(saved.get(k) != cfg[k] for k in stable):
             raise ValueError(f"Single-run settings or data changed in {out}")
     out.mkdir(parents=True, exist_ok=True)
     if on_start is not None:
@@ -407,7 +395,7 @@ def test_experiment(run_dir, data_dir=None, device="auto", batch_size=None):
         download=False,
         normalization="none",
     )
-    if _dataset_identity(dataset) != cfg["dataset_identity"]:
+    if not same_dataset(dataset_identity(dataset), cfg["dataset_identity"]):
         raise ValueError("Dataset contents, class mapping or shape changed since training")
     device = torch.device(
         "cuda"

@@ -6,6 +6,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from tsbench.identity import same_dataset
 from tsbench.models import build_torch_model
 from tsbench.runner import environment, save_json
 from tsbench.training import _load_local_checkpoint
@@ -149,6 +150,8 @@ def main():
     baseline_run = open_run(condition_root(dataset, None), dataset, None)
     fic_run = open_run(condition_root(dataset, 2), dataset, 2)
     baseline_folder, baseline_record, baseline_config = baseline_run
+    if not same_dataset(baseline_config["dataset_identity"], fic_run[2]["dataset_identity"]):
+        raise ValueError("Baseline and FIC use different training data")
     for key in ("checkpoint_metric", "epochs", "seed", "ensemble_size"):
         if baseline_config[key] != fic_run[2][key]:
             raise ValueError(f"Baseline and FIC differ in {key}")

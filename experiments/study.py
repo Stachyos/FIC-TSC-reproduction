@@ -1,8 +1,10 @@
 """Plan missing work without changing existing weights or choosing by TEST score."""
 
+import os
 import subprocess
 import sys
 from dataclasses import dataclass
+from uuid import uuid4
 
 from . import reports
 from .layout import (
@@ -170,7 +172,52 @@ def figures():
         plot.main()
 
 
-def execute(action, tslib_python=None, destination=None):
+def isolated_study(action, fresh, results_dir, tslib_python, destination):
+    """Start the CLI with one results root, without changing the parent process."""
+    if fresh and action not in {"plan", "run"}:
+        raise ValueError("--fresh is only valid for study plan or study run")
+    if action == "verify":
+        raise ValueError(
+            "study verify checks the published snapshot. Use study export for a new run."
+        )
+    if results_dir is None:
+        results_dir = REPO / ".local/studies" / uuid4().hex[:12]
+    root = results_dir.resolve()
+    if (
+        not root.is_relative_to(REPO)
+        or root == REPO
+        or any(root.is_relative_to(REPO / name) for name in ("results", "reports", "data", ".git"))
+    ):
+        raise ValueError("Choose a separate study directory inside the project, e.g. .local/trial")
+    if fresh:
+        if root.exists() and (not root.is_dir() or any(root.iterdir())):
+            raise FileExistsError(f"Fresh studies need a new or empty directory: {root}")
+        if action == "run":
+            root.mkdir(parents=True, exist_ok=True)
+    elif not root.is_dir():
+        raise FileNotFoundError(f"No study in {root}. Use --fresh to start one.")
+
+    # Import all path-dependent modules in the worker only after setting the root.
+    command = [sys.executable, "-B", "main.py", "study", action]
+    if tslib_python:
+        command.extend(["--tslib-python", tslib_python])
+    if destination:
+        command.extend(["--destination", str(destination.resolve())])
+    print(f"Study results: {root}", flush=True)
+    if action == "run":
+        print(
+            f'Continue with: python main.py study run --results-dir "{root.relative_to(REPO)}"',
+            flush=True,
+        )
+    worker = subprocess.run(command, cwd=REPO, env=dict(os.environ, FIC_TSC_RESULTS=str(root)))
+    return worker.returncode
+
+
+def execute(action, tslib_python=None, destination=None, *, fresh=False, results_dir=None):
+    if destination is not None and action != "export":
+        raise ValueError("--destination is only valid for study export")
+    if fresh or results_dir is not None:
+        return isolated_study(action, fresh, results_dir, tslib_python, destination)
     if action == "export":
         from .records import export
         from .verify import verify
@@ -179,8 +226,6 @@ def execute(action, tslib_python=None, destination=None):
             raise ValueError("Use --destination with a new directory for study export")
         export(destination.resolve())
         return verify(destination.resolve())
-    if destination is not None:
-        raise ValueError("--destination is only valid for study export")
     if action == "verify":
         from .verify import verify
 
@@ -204,6 +249,8 @@ def execute(action, tslib_python=None, destination=None):
             print(f"{status:8} {job.stage:12} {job.dataset:22} {job.label}")
         return 0
 
+    if not pending:
+        print("All results verified. Rebuilding summaries. Use study run --fresh to retrain.")
     for job in pending:
         print(f"Running {job.stage} / {job.dataset} / {job.label}", flush=True)
         subprocess.run(job.command, cwd=REPO, check=True)

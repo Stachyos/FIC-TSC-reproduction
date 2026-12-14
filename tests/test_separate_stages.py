@@ -272,3 +272,39 @@ def test_failed_publish_restores_previous_evaluation(staged, monkeypatch, capsys
         runner.test_experiment(folder, device="cpu")
     assert "DONE" not in capsys.readouterr().out
     assert {name: (folder / name).read_bytes() for name in names} == before
+
+
+def test_missing_archive_metadata_accepts_identical_manual_splits(staged, monkeypatch):
+    _, folder = train_fixture(staged)
+    staged.dataset.metadata.pop("source")
+    forbid_training(monkeypatch)
+    result = runner.test_experiment(folder, device="cpu")
+    assert result["n_test"] == len(staged.dataset.y_test)
+
+
+@pytest.mark.parametrize("change", ["train", "label", "classes", "archive"])
+def test_missing_metadata_cannot_hide_changed_samples_or_labels(staged, change):
+    _, folder = train_fixture(staged)
+    ds = staged.dataset
+    ds.metadata.pop("source")
+    if change == "train":
+        ds.X_train[0, 0, 0] += 1
+    elif change == "label":
+        ds.y_test[0] = 1 - ds.y_test[0]
+    elif change == "classes":
+        ds.metadata["classes"].reverse()
+    else:
+        ds.metadata["source"] = {"zip_sha256": "different-archive"}
+    with pytest.raises(ValueError, match="Dataset contents"):
+        runner.test_experiment(folder, device="cpu")
+    assert not staged.predicted
+
+
+@pytest.mark.parametrize("single", [True, False])
+def test_missing_metadata_reuses_matching_training(staged, single):
+    staged.config["single_run"] = single
+    result = runner.run_experiment(staged.dataset, "itime", 0, staged.config)
+    staged.dataset.metadata.pop("source")
+    repeated = runner.run_experiment(staged.dataset, "itime", 0, staged.config)
+    assert result["output_dir"] == repeated["output_dir"]
+    assert len(staged.fitted) == 5

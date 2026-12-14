@@ -2,28 +2,48 @@
 
 [Project](../README.md) · [Results](../reports/README.md) · [Backbone setup](backbones.md)
 
+## Reference environment
+
+The [Windows x86-64 lock](../requirements-cu130.lock) pins the full study environment, including the CUDA 13.0 build of PyTorch 2.11.0, the two optional backbones and transitive dependencies. The hashes select wheels for [CPython 3.13.9](../.python-version). Start with that interpreter and a compatible NVIDIA driver. Run these commands in PowerShell from the repository root.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-cu130.lock
+python main.py doctor --locked
+python main.py doctor
+python -m experiments.backbones.setup
+```
+
+`doctor --locked` checks the active interpreter and package versions. `doctor` reports the GPU and CUDA availability. Setup uses Git to fetch the pinned model code. The study uses `.local/tslib-env` for backbone jobs if it exists. Pass `--tslib-python .venv/Scripts/python.exe` to use the new environment for those jobs too.
+
+For offline result checks or a different platform, use [requirements.txt](../requirements.txt) for the pinned core packages. Other platforms need their own compatible [PyTorch build](https://pytorch.org/get-started/locally/) and [backbone setup](backbones.md) for full training. Hardware and library differences can affect training and timing.
+
 ## Full study
 
-The repository includes the complete [training outputs](../results/README.md) and [portable snapshot](../reports/README.md). Run `python main.py study verify` and `python main.py study status` to inspect them offline. For a fresh run, use a separate checkout and move its existing `results/` folder outside the checkout first. The runner reuses completed tasks and checks saved protocols. Individual experiments can use a separate `--output-dir`.
+The repository includes the complete [training outputs](../results/README.md) and [portable snapshot](../reports/README.md). Use `python main.py study verify` and `python main.py study status` to inspect them offline. The default `study run` validates and reuses completed tasks.
 
-Training downloads the requested datasets automatically. To reevaluate a saved run or compute diagnostics without training, download the required datasets first.
+After setup, start an independent study with `python main.py study run --fresh`. It creates a unique directory under `.local/studies/` and prints the resume command. Keep the original `results/` in place. To choose your own directory, use the following workflow.
+
+```bash
+python main.py study plan --fresh --results-dir .local/trial
+python main.py study run --fresh --results-dir .local/trial
+python main.py study status --results-dir .local/trial
+python main.py study figures --results-dir .local/trial
+python main.py study report --results-dir .local/trial
+python main.py study export --results-dir .local/trial --destination .local/snapshot
+```
+
+The plan command only previews the tasks. Fresh runs refuse nonempty directories. To continue an interrupted run, use `python main.py study run --results-dir .local/trial`. Use the same root for all follow-up commands. Choose a separate directory inside the checkout, outside `results/`, `reports/`, `data/` and `.git/`. Export writes a new snapshot and verifies it. Individual training commands use `--output-dir`.
+
+### Downloaded and manual data
+
+Training downloads missing datasets automatically. For offline use, place both `<dataset>_TRAIN.ts` and `<dataset>_TEST.ts` in `data/<archive>/<dataset>/`, for example `data/UCR/CBF/`. Manual copies can omit `source.json`. When reusing weights, the evaluator checks the training and test arrays, labels, shapes and class mapping against the saved run. When both copies have archive hashes, those must match too. Keep the original split files for TimesNet and PatchTST, which also check the file hashes.
+
+To reevaluate an existing run or compute diagnostics without training, supply the data first. The four comparison datasets can be downloaded together.
 
 ```bash
 python main.py download --datasets Handwriting Heartbeat JapaneseVowels UWaveGestureLibrary
-```
-
-Use Python 3.11 or later. Install the [CUDA build of PyTorch](https://pytorch.org/get-started/locally/) that matches your machine for timing and gradient diagnostics. Install the optional [backbone dependencies](backbones.md) before starting a full run. The study uses the interpreter in `.local/tslib-env` if present. Override it with `study run --tslib-python PATH`.
-
-Run the following from the project root. The plan and status commands only inspect local files.
-
-```bash
-python main.py doctor
-python main.py study plan
-python main.py study status
-python main.py study run
-python main.py study figures
-python main.py study report
-python main.py study export --destination .local/snapshot
 ```
 
 The [study configuration](../configs/study.json) lists all 24 main datasets. The comparison datasets are Handwriting, Heartbeat, JapaneseVowels and UWaveGestureLibrary. The 62 tasks cover 24 main ensembles, 18 additional ablation conditions, four SAM ensembles, eight backbone pairs and eight timing jobs. The two diagnostics reuse existing training weights.

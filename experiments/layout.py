@@ -1,10 +1,12 @@
 """Shared study protocol, portable result discovery and checkpoint validation."""
 
 import json
+import os
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-RESULTS = REPO / "results"
+# A study worker and its training, backbone and timing subprocesses share this root.
+RESULTS = Path(os.environ.get("FIC_TSC_RESULTS", REPO / "results"))
 ARCHIVE = REPO / "reports"
 MAIN = "main/summary.csv"
 ABLATION = "ablation/summary.csv"

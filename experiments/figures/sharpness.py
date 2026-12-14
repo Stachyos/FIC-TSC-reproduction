@@ -9,8 +9,9 @@ import torch
 from torch.nn.functional import cross_entropy
 
 from tsbench.data import load_dataset
+from tsbench.identity import dataset_identity, same_dataset
 from tsbench.models import build_torch_model
-from tsbench.runner import _dataset_identity, _file_digest, environment, save_json
+from tsbench.runner import _file_digest, environment, save_json
 from tsbench.training import _load_local_checkpoint
 
 from ..layout import DATASETS, REPO, RESULTS, checked_run, condition_root, read_json
@@ -39,7 +40,7 @@ def load_training_data(dataset, folder, record, config):
         download=False,
         normalization="none",
     )
-    if _dataset_identity(data) != config["dataset_identity"]:
+    if not same_dataset(dataset_identity(data), config["dataset_identity"]):
         raise ValueError(f"{dataset}: cached data differs from training data")
     with np.load(folder / "subset_indices.npz", allow_pickle=False) as subsets:
         train_subset = subsets["train"]
@@ -114,7 +115,10 @@ def evaluate_dataset(dataset, baseline, fic, device):
         "output_dir",
         "data_dir",
         "code_revision",
+        "dataset_identity",
     }
+    if not same_dataset(base_config["dataset_identity"], fic_run[2]["dataset_identity"]):
+        raise ValueError(f"Training data differs for {dataset}")
     if {key: value for key, value in base_config.items() if key not in ignored} != {
         key: value for key, value in fic_run[2].items() if key not in ignored
     }:

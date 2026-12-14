@@ -9,9 +9,11 @@ UWaveGestureLibrary. PatchTST supports the same four datasets using the settings
 
 You can read the included pairs with the commands below without setting up Time-Series-Library, downloading datasets or using a GPU. The runner verifies the recorded settings, logs and predictions. It accepts historical source hashes only for protocols matching the published checksum manifest. When the raw data is present, it also checks the split hashes.
 
-Run these commands from the repository root. The original runs used Python 3.13
-and PyTorch 2.10 with CUDA. Use a CUDA-enabled PyTorch installation for your
-machine.
+The original backbone runs used Python 3.13 and PyTorch 2.10 with CUDA. The
+[current reference environment](reproduction.md#reference-environment) pins
+Python 3.13.9 and PyTorch 2.11.0+cu130 for the full project. If you installed
+that lock, the backbone packages are already included. Otherwise install them
+with the first command below. Run setup and download from the repository root.
 
 ```sh
 python -m pip install -r experiments/backbones/requirements.txt

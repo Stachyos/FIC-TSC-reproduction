@@ -15,9 +15,9 @@ import torch
 
 from tsbench.data import load_dataset
 from tsbench.fic import apply_fisher_constraint
+from tsbench.identity import dataset_identity, same_dataset
 from tsbench.models import build_torch_model
 from tsbench.protocols import resolve_training_options
-from tsbench.runner import _dataset_identity
 from tsbench.sam import sam_second_backward
 from tsbench.training import fit_normalizer, predict_probabilities, seed_everything
 
@@ -106,9 +106,10 @@ def main(method, dataset_name, epsilon, reuse_training=None, output_dir=None):
         raise ValueError("Timing requires the study's UEA training protocol")
     if sam:
         ours_cfg = json.loads((fic_folder / "config.json").read_text(encoding="utf-8"))
-        for key in ("model_config", "dataset_identity"):
-            if cfg[key] != ours_cfg[key]:
-                raise ValueError(f"FIC and SAM use different {key}")
+        if cfg["model_config"] != ours_cfg["model_config"] or not same_dataset(
+            cfg["dataset_identity"], ours_cfg["dataset_identity"]
+        ):
+            raise ValueError("FIC and SAM use different data or model settings")
     started = datetime.now(timezone.utc).isoformat()
     result = measure(method, dataset_name, epsilon, folder, cfg, reused, sources)
     if folder.is_relative_to(PROJECT):
@@ -156,7 +157,7 @@ def measure(method, dataset_name, epsilon, folder, cfg, reused, sources):
     data = load_dataset(
         dataset_name, data_dir=PROJECT / "data", download=False, normalization="none"
     )
-    if _dataset_identity(data) != cfg["dataset_identity"]:
+    if not same_dataset(dataset_identity(data), cfg["dataset_identity"]):
         raise ValueError("Dataset changed since training")
     if (metrics["n_fit"], metrics["n_val"], metrics["n_test"]) != (
         len(data.y_train),
