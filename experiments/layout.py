@@ -17,6 +17,7 @@ BACKBONES = "backbones/summary.csv"
 SAM = "sam/summary.csv"
 TIMINGS = "sam/timings.csv"
 SHARPNESS = "sharpness/summary.csv"
+FLATNESS = "flatness/summary.csv"
 PLOTS = (
     "ablation/ablation",
     "backbones/timesnet",

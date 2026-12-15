@@ -8,6 +8,7 @@ from .layout import (
     BACKBONES,
     DATASETS,
     EPSILONS,
+    FLATNESS,
     MAIN,
     MODELS,
     RESULTS,
@@ -134,6 +135,58 @@ def sharpness_rows(sharp):
         )
 
 
+def flatness_pairs(members, proxies):
+    """The study uses member indices 0–4 as seeds in both conditions."""
+    paired = {}
+    for member in members:
+        pair = paired.setdefault(member["seed"], {})
+        pair[member["condition"]] = member["search"]
+    for condition in ("baseline", "fic"):
+        for member in proxies[condition]["members"]:
+            paired[member["member"]][condition + "_q"] = member["sharpness_proxy"]
+    for pair in paired.values():
+        yield pair["baseline"], pair["fic"], pair["fic_q"] - pair["baseline_q"]
+
+
+def flatness_rows(report, proxies):
+    """Compare strict within-seed orderings before averaging or rounding."""
+    steps = report["evaluation"]["steps"]
+    budgets = [(steps // 2, "halfway_increase"), (steps, "relative_increase")]
+    for code, data in report["datasets"].items():
+        pairs = list(flatness_pairs(data["members"], proxies[code]))
+        proxy_lower = sum(delta_q < 0 for _, _, delta_q in pairs)
+        for index, radius in enumerate(report["evaluation"]["radii"]):
+            for budget, field in budgets:
+                baseline, fic = [], []
+                lower = agreement = 0
+                for base, clipped, delta_q in pairs:
+                    baseline.append(base[index][field])
+                    fic.append(clipped[index][field])
+                    delta = clipped[index][field] - base[index][field]
+                    if delta < 0:
+                        lower += 1
+                    if delta_q * delta > 0:
+                        agreement += 1
+                yield dict(
+                    dataset=DATASETS[code],
+                    radius=radius,
+                    steps=budget,
+                    baseline_mean=fmean(baseline),
+                    fic_mean=fmean(fic),
+                    fic_lower=lower,
+                    proxy_lower=proxy_lower,
+                    agreement=agreement,
+                    pairs=len(pairs),
+                )
+
+
+def write_flatness_summary(report, extended, proxies):
+    rows = list(flatness_rows(report, proxies))
+    rows.extend(flatness_rows(extended, proxies))
+    write_csv(FLATNESS, rows)
+    return rows
+
+
 def build():
     main = [score(condition_root(d, 2), d, 2, include_training=True) for d in main_runs()]
     ablation = ablation_rows()
@@ -167,4 +220,9 @@ def build():
     write_csv(SAM, paired)
     sharp = RESULTS / "sharpness/sharpness.json"
     if sharp.exists():
-        write_csv(SHARPNESS, list(sharpness_rows(read_json(sharp))))
+        proxy = read_json(sharp)
+        write_csv(SHARPNESS, list(sharpness_rows(proxy)))
+        flatness = RESULTS / "flatness/flatness.json"
+        extended = RESULTS / "flatness/uw_48.json"
+        if flatness.exists() and extended.exists():
+            write_flatness_summary(read_json(flatness), read_json(extended), proxy["datasets"])
