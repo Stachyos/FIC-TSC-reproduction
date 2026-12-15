@@ -32,6 +32,7 @@ For offline use, place the original TRAIN and TEST files together in `data/<arch
 | `python main.py study status` | Show completed and pending tasks. |
 | `python main.py study report` | Rebuild the CSV tables from saved metrics. |
 | `python main.py study figures` | Redraw plots and recompute sharpness and loss landscapes with CUDA. |
+| `python -m experiments.figures.flatness` | Measure [TRAIN loss increases](results/README.md#parameter-perturbations) on the four paired datasets. |
 | `python main.py smoke --datasets CBF` | Try two training epochs on a small sample. |
 | `python main.py study run` | Complete missing experiments and refresh the tables. |
 | `python main.py study run --fresh` | Train from scratch, including preliminary analyses, under `.local/studies/`. |
