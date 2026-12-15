@@ -57,7 +57,13 @@ def plot_normalization():
         label = f"{value:+.2f}" if value else "0.00"
         for x, text in [(-0.04, name), (1.26, label.replace("-", "−"))]:
             ax.text(
-                x, y, text, ha="right", va="center", weight=weight, transform=ax.get_yaxis_transform()
+                x,
+                y,
+                text,
+                ha="right",
+                va="center",
+                weight=weight,
+                transform=ax.get_yaxis_transform(),
             )
     fig.savefig(OUTPUT / "instance-normalization.pdf", metadata={"CreationDate": None})
     plt.close(fig)
@@ -80,7 +86,9 @@ def plot_sharpness():
             y = [baseline[seed], member["sharpness_proxy"]]
             ax.plot(x, y, color="#899da9", lw=0.65)
             ax.scatter(x[0], y[0], s=10, color=BLUE, edgecolor="white", lw=0.4, zorder=3)
-            ax.scatter(x[1], y[1], s=10, marker="D", color=ORANGE, edgecolor="white", lw=0.4, zorder=3)
+            ax.scatter(
+                x[1], y[1], s=10, marker="D", color=ORANGE, edgecolor="white", lw=0.4, zorder=3
+            )
     ax.set_yscale("log")
     ax.set_yticks([10.0**k for k in range(-12, 4, 3)])
     ax.set_ylim(1e-12, 1e3)
@@ -105,7 +113,9 @@ def plot_handwriting():
     coordinates = np.asarray(report["coordinates"])
     x, y = np.meshgrid(coordinates, coordinates)
     fig, axes = plt.subplots(1, 2, figsize=(3.26389, 1.90278), sharey=True)
-    fig.subplots_adjust(left=30/235, right=234/235, bottom=24/137, top=120/137, wspace=12/96)
+    fig.subplots_adjust(
+        left=30 / 235, right=234 / 235, bottom=24 / 137, top=120 / 137, wspace=12 / 96
+    )
     axes[0].set_ylabel("Direction 2")
     panels = [("a", "baseline", BLUE, "Baseline"), ("b", "fic", ORANGE, "FIC (ε = 2)")]
     for ax, (letter, name, color, title) in zip(axes, panels):
@@ -132,18 +142,21 @@ def plot_handwriting():
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({
-        "font.sans-serif": ["Arial", "DejaVu Sans"],
-        "font.size": 7,
-        "pdf.fonttype": 42,
-        "text.color": INK,
-        "axes.labelcolor": INK,
-        "axes.edgecolor": "#557083",
-        "axes.linewidth": 0.6,
-        "axes.labelpad": 2.5,
-        "xtick.color": INK,
-        "ytick.color": INK,
-    })
+    plt.rcdefaults()
+    plt.rcParams.update(
+        {
+            "font.sans-serif": ["Arial", "DejaVu Sans"],
+            "font.size": 7,
+            "pdf.fonttype": 42,
+            "text.color": INK,
+            "axes.labelcolor": INK,
+            "axes.edgecolor": "#557083",
+            "axes.linewidth": 0.6,
+            "axes.labelpad": 2.5,
+            "xtick.color": INK,
+            "ytick.color": INK,
+        }
+    )
     plot_normalization()
     plot_sharpness()
     plot_handwriting()

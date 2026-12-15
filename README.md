@@ -31,7 +31,7 @@ For offline use, place the original TRAIN and TEST files together in `data/<arch
 | --- | --- |
 | `python main.py study status` | Show completed and pending tasks. |
 | `python main.py study report` | Rebuild the CSV tables from saved metrics. |
-| `python main.py study figures` | Recompute sharpness, loss landscapes and flatness with CUDA and redraw all six plots. |
+| `python main.py study figures` | Recompute sharpness, loss landscapes and flatness with CUDA, measure Heartbeat Fisher traces on CPU and redraw six study plots and three manuscript figures. |
 | `python -m experiments.figures.flatness` | Recompute only the [parameter perturbation experiment](results/README.md#parameter-perturbations) on four datasets. Add `--reuse` to keep existing measurements and rebuild the table and plot. |
 | `python main.py smoke --datasets CBF` | Try two training epochs on a small sample. |
 | `python main.py study run` | Complete missing experiments and refresh the tables. |
@@ -62,7 +62,7 @@ python -m experiments.figures.fisher
 python -m unittest discover -s tests
 ```
 
-These commands replace the corresponding figures and Fisher CSV. They leave model weights and predictions unchanged. Run the two manuscript modules separately after a fresh study, with `FIC_TSC_RESULTS` set to that study's results directory.
+These commands replace the corresponding figures and Fisher CSV and leave model weights and predictions unchanged. A fresh study runs both modules automatically. Use `python main.py study run` to fill in missing outputs in an existing study.
 
 ## Preliminary analysis
 

@@ -115,8 +115,15 @@ def plot_panel(fig, spec, cfg):
     ax_hist.set_ylabel("Density")
     ax_hist.tick_params(labelsize=8)
     ax_hist.legend(
-        fontsize=7, loc="lower left", bbox_to_anchor=(1.03, 1.01), frameon=False,
-        ncol=4, columnspacing=1, handlelength=1.3, handletextpad=0.4, borderaxespad=0,
+        fontsize=7,
+        loc="lower left",
+        bbox_to_anchor=(1.03, 1.01),
+        frameon=False,
+        ncol=4,
+        columnspacing=1,
+        handlelength=1.3,
+        handletextpad=0.4,
+        borderaxespad=0,
     )
 
     # --- dissimilarity matrix (right) --------------------------------------
@@ -183,8 +190,12 @@ def main() -> None:
             if p["name"] == "PEMS-SF":
                 p["matrix"] = p["hist"]
 
-    fig = plt.figure(figsize=(15, 6.6))
-    outer = fig.add_gridspec(2, 2, wspace=0.32, hspace=0.42)
+    # Reserve space for the legends without font-dependent tight cropping.
+    dpi = 200
+    fig = plt.figure(figsize=(2650 / dpi, 1161 / dpi))
+    outer = fig.add_gridspec(
+        2, 2, left=0.043, right=0.91, bottom=0.072, top=0.947, wspace=0.32, hspace=0.42
+    )
 
     for idx, cfg in enumerate(panels):
         r, c = divmod(idx, 2)
@@ -192,7 +203,7 @@ def main() -> None:
 
     out = Path(args.fig_dir) / f"{args.output}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=200, bbox_inches="tight")
+    fig.savefig(out, dpi=dpi)
     plt.close(fig)
     print(f"saved -> {out}")
 

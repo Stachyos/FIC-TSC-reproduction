@@ -188,6 +188,10 @@ def full_plan(tslib_python=None):
     plan.extend(core)
     changed = [job for job in core if job.command]
     refresh_plots = {
+        "fisher": any(
+            job.stage in {"main", "ablation"} and job.dataset == "Heartbeat" for job in changed
+        ),
+        "paper": any(job.dataset == "revin_effectiveness" and job.command for job in plan),
         "backbones": any(job.stage == "backbones" for job in changed),
         "ablation": any(
             job.stage in {"main", "ablation"} and job.dataset in DATASETS.values()
@@ -200,10 +204,14 @@ def full_plan(tslib_python=None):
         command = ()
         if refresh or any(not (layout.RESULTS / f).is_file() for f in files):
             command = (sys.executable, "-m", f"experiments.figures.{name}")
+            if name in {"sharpness", "landscape"}:
+                refresh_plots["paper"] = True
             if name == "flatness" and not refresh:
                 command += ("--reuse",)
         if name == "flatness":
             plan.append(Job("flatness", "parameter search", "", command))
+        elif name == "fisher":
+            plan.append(Job("fisher", "Heartbeat", "", command))
         else:
             plan.append(Job("figures", name, "", command))
     return plan

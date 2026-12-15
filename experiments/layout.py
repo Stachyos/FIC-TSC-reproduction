@@ -17,6 +17,7 @@ BACKBONES = "backbones/summary.csv"
 SAM = "sam/summary.csv"
 TIMINGS = "sam/timings.csv"
 SHARPNESS = "sharpness/summary.csv"
+FISHER = "fisher/heartbeat.csv"
 FLATNESS = "flatness/summary.csv"
 FLATNESS_RUN = "flatness/flatness.json"
 FLATNESS_UW = "flatness/uw_48.json"
@@ -33,6 +34,8 @@ FIGURE_OUTPUTS = {
     "sharpness": (*_plots("sharpness/sharpness"), "sharpness/sharpness.json"),
     "landscape": (*_plots("landscape/landscape"), "landscape/landscape.json"),
     "flatness": (*_plots("flatness/flatness"), FLATNESS_RUN, FLATNESS_UW, FLATNESS),
+    "fisher": (FISHER,),
+    "paper": ("paper/instance-normalization.pdf", "paper/sharpness.png", "paper/handwriting.png"),
 }
 EPSILONS = (2, 4, 10, 20)
 MODELS = ("TimesNet", "PatchTST")

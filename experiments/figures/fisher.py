@@ -4,7 +4,7 @@ import torch
 from torch.func import functional_call, grad, vmap
 from torch.nn.functional import cross_entropy
 
-from ..layout import EPSILONS, condition_root
+from ..layout import EPSILONS, FISHER, condition_root
 from ..reports import write_csv
 from .sharpness import load_member, load_training_data, open_run
 
@@ -73,7 +73,7 @@ def main():
             print(condition, seed, row["model_trace"], flush=True)
 
     rows.sort(key=lambda row: row["seed"])
-    write_csv("fisher/heartbeat.csv", rows)
+    write_csv(FISHER, rows)
 
 
 if __name__ == "__main__":
