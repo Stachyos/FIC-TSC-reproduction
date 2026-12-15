@@ -56,7 +56,7 @@ BINS = 50
 
 
 def _class_label(cls: str) -> str:
-    """Human label for a class in the histogram legend."""
+    """Use the same class name in the histogram and distance matrix."""
     # strip a trailing ".0" from float-like labels ("1.0" -> "1")
     if cls.endswith(".0") and cls[:-2].isdigit():
         cls = cls[:-2]
@@ -86,7 +86,7 @@ def plot_panel(fig, spec, cfg):
     matrix_classes = classes if cfg["matrix"] is None else cfg["matrix"]
     hist_classes = cfg["hist"]
 
-    inner = spec.subgridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.28)
+    inner = spec.subgridspec(1, 2, width_ratios=[1.0, 1.25], wspace=0.40)
     ax_hist = fig.add_subplot(inner[0])
     ax_mat = fig.add_subplot(inner[1])
 
@@ -114,7 +114,10 @@ def plot_panel(fig, spec, cfg):
     ax_hist.set_title(name, loc="left", fontsize=12)
     ax_hist.set_ylabel("Density")
     ax_hist.tick_params(labelsize=8)
-    ax_hist.legend(fontsize=7, loc="upper right", frameon=False)
+    ax_hist.legend(
+        fontsize=7, loc="lower left", bbox_to_anchor=(1.03, 1.01), frameon=False,
+        ncol=4, columnspacing=1, handlelength=1.3, handletextpad=0.4, borderaxespad=0,
+    )
 
     # --- dissimilarity matrix (right) --------------------------------------
     M = build_matrix(Xtr, ytr, Xte, yte, matrix_classes)
@@ -140,7 +143,7 @@ def plot_panel(fig, spec, cfg):
             )
 
     ticks = list(range(C))
-    tick_labels = [f"class {k + 1}" for k in range(C)]
+    tick_labels = [_class_label(label) for label in matrix_classes]
     ax_mat.set_xticks(ticks)
     ax_mat.set_yticks(ticks)
     ax_mat.set_xticklabels(

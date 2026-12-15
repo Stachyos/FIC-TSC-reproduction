@@ -23,6 +23,7 @@ pretrained/
 *.npz
 *.zip
 *.pdf
+!results/paper/instance-normalization.pdf
 .DS_Store
 Thumbs.db
 !results/**/*.pt

@@ -39,9 +39,34 @@ For offline use, place the original TRAIN and TEST files together in `data/<arch
 
 Full training and timing require CUDA. To resume a fresh study, use its printed command with `--results-dir`. To evaluate a single backbone pair, run `python -m experiments.backbones.run_pair --model TimesNet --dataset Heartbeat --evaluate-only` after downloading Heartbeat.
 
+## Manuscript figures and Fisher measurements
+
+The [manuscript results](results/README.md#manuscript-figures) use the saved study outputs. With the core dependencies installed, redraw Figures 2, 4 and 5 offline in [results/paper/](results/paper/).
+
+```bash
+python -m experiments.figures.paper
+```
+
+To regenerate [Figure 1](results/outputs-preliminary/figures/distribution.png) from the original splits, run the following. The module name follows Figure 2 of Chen et al. Both the histogram and matrix use the dataset's class labels.
+
+```bash
+python main.py download --datasets ArrowHead FaceDetection PEMS-SF SelfRegulationSCP1
+python -m experiments.preliminary.analysis.figure2
+```
+
+[Tables 5–7](results/README.md#heartbeat-fisher-traces) use a separate post-training measurement. The following commands recompute [25 Heartbeat rows](results/fisher/heartbeat.csv) on CPU from the included weights and run the tests, including the nine-recording double-precision check in Appendix A.
+
+```bash
+python main.py download --datasets Heartbeat
+python -m experiments.figures.fisher
+python -m unittest discover -s tests
+```
+
+These commands replace the corresponding figures and Fisher CSV. They leave model weights and predictions unchanged. Run the two manuscript modules separately after a fresh study, with `FIC_TSC_RESULTS` set to that study's results directory.
+
 ## Preliminary analysis
 
-The [Section 3 results](results/outputs-preliminary/) include three PNGs in `figures/` and two CSVs in `summary/`. The study reuses these files when present. To regenerate just this section, install `requirements.txt` and run the following from the project root. These commands replace the corresponding files. Set `FIC_TSC_RESULTS` to a different results root to keep the supplied copies.
+The [preliminary results](results/outputs-preliminary/) for Section 2 of our manuscript (Section 3 of Chen et al.) include three PNGs in `figures/` and two CSVs in `summary/`. The study reuses these files when present. To regenerate just this section, install `requirements.txt` and run the following from the project root. These commands replace the corresponding files. Set `FIC_TSC_RESULTS` to a different results root to keep the supplied copies.
 
 ```bash
 python main.py download --datasets analysis10 ArrowHead
@@ -53,11 +78,11 @@ python -m experiments.preliminary.analysis.revin_effectiveness --device cuda
 
 Using `--datasets` to run a subset of `distribution_discrepancy` or `revin_effectiveness` saves its outputs in `outputs-preliminary/subset/` and preserves the full results.
 
-Only the last command trains models. It compares raw inputs with per-instance normalization on ten UEA datasets. Each condition uses one [small-kernel InceptionTime](experiments/preliminary/models/itime.py) model per dataset, seed 0, 100 epochs, fixed-length padding and final-epoch evaluation. The included table was generated with PyTorch 2.11.0 and CUDA 13.0. Training scores may vary between runs. The main study uses a [different backbone](tsbench/models/native.py) and separate weights.
+Only the last command trains models. It compares raw inputs with per-instance normalization on ten UEA datasets. Each condition uses one [small-kernel InceptionTime](experiments/preliminary/models/itime.py) model per dataset, seed 0, fixed-length padding and final-epoch evaluation after 100 epochs. AdamW uses a learning rate of 0.005, weight decay of 0.0001 and batch size 64. The included table was generated with PyTorch 2.11.0 and CUDA 13.0. Training scores may vary between runs. The main study uses a [different backbone](tsbench/models/native.py) and separate weights.
 
 ## Experiment settings
 
-The [training code](tsbench/) fits channel statistics on TRAIN and reserves TEST for evaluation. InceptionTime averages the final probabilities of five members trained for 1,500 epochs with seeds 0–4. AdamW uses a learning rate of 0.005, weight decay of 0.0001 and batch sizes of 16 for UCR and 64 for UEA.
+The [training code](tsbench/) fits channel statistics on TRAIN and reserves TEST for evaluation. For our reproduction we average the final probabilities of five InceptionTime members trained for 1,500 epochs with seeds 0–4. AdamW uses a learning rate of 0.005, weight decay of 0.0001 and batch sizes of 16 for UCR and 64 for UEA.
 
 [FIC](tsbench/fic.py) rescales all gradients together when their squared norm reaches ε. The main comparison uses ε = 2 and [SAM](tsbench/sam.py) uses ρ = 0.05. TimesNet and PatchTST use seed 0 for both conditions. The [experiment scripts](experiments/) also cover threshold sweeps, timing and TRAIN diagnostics.
 
