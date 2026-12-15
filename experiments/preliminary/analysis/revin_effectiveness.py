@@ -37,6 +37,7 @@ from ..config import (
     REVIN_FIG,
     SEED,
     WEIGHT_DECAY,
+    output_path,
 )
 from ..dataloader.uea import build_loaders
 from ..models.instance_norm import ModelWithInstanceNorm
@@ -173,8 +174,8 @@ def main() -> None:
     base = [r["baseline"] for r in rows]
     in_acc = [r["in"] for r in rows]
 
-    write_summary(names, base, in_acc, REVIN_CSV)
-    plot_accuracy(names, base, in_acc, REVIN_FIG)
+    write_summary(names, base, in_acc, output_path(REVIN_CSV, keys))
+    plot_accuracy(names, base, in_acc, output_path(REVIN_FIG, keys))
 
 
 def plot_accuracy(names, base, in_acc, path: Path) -> None:

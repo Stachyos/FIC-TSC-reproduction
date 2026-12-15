@@ -37,11 +37,13 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
     label = "SAM" if sam else ("baseline" if epsilon is None else f"eps{epsilon}")
     plan_file = root / "run_plan.json"
     if plan_file.exists():
-        entry = read_json(plan_file)["runs"].get(f"{dataset}/seed_0", {})
+        plan = read_json(plan_file)
+        entry = plan["runs"].get(f"{dataset}/seed_0", {})
         state = entry.get("state")
         if state == "complete":
             files = ("metrics.json", "probabilities.npy", "test_predictions.csv")
-            if all((root / name).is_file() for name in files):
+            weights = (root / f"member_{i}/best.pt" for i in range(plan["ensemble_size"]))
+            if all((root / name).is_file() for name in files) and all(p.is_file() for p in weights):
                 return Job(stage, dataset, label)
         if state in {"complete", "trained", "testing"} or (root / "training_result.json").is_file():
             return Job(
@@ -171,13 +173,13 @@ def jobs(tslib_python=None):
 
 
 def full_plan(tslib_python=None):
-    from .preliminary.config import OUTPUTS
+    from .preliminary.config import OUTPUTS, output_ready
 
     core = list(jobs(tslib_python))
     plan = []
     for name, files in OUTPUTS.items():
         command = ()
-        if not all(path.is_file() for path in files):
+        if not all(output_ready(path) for path in files):
             command = (sys.executable, "-m", f"experiments.preliminary.analysis.{name}")
             if name == "revin_effectiveness":
                 command += ("--device", "cuda")

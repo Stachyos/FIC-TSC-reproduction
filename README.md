@@ -51,6 +51,8 @@ python -m experiments.preliminary.analysis.instance_norm_illustration
 python -m experiments.preliminary.analysis.revin_effectiveness --device cuda
 ```
 
+Using `--datasets` to run a subset of `distribution_discrepancy` or `revin_effectiveness` saves its outputs in `outputs-preliminary/subset/` and preserves the full results.
+
 Only the last command trains models. It compares raw inputs with per-instance normalization on ten UEA datasets. Each condition uses one [small-kernel InceptionTime](experiments/preliminary/models/itime.py) model per dataset, seed 0, 100 epochs, fixed-length padding and final-epoch evaluation. The included table was generated with PyTorch 2.11.0 and CUDA 13.0. Training scores may vary between runs. The main study uses a [different backbone](tsbench/models/native.py) and separate weights.
 
 ## Experiment settings

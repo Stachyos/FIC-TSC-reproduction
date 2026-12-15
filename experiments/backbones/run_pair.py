@@ -209,6 +209,13 @@ def backbone_environment(model):
     return env
 
 
+def require_weights(output, groups):
+    for group in groups:
+        path = output / group / CHECKPOINT
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing saved weights: {path}")
+
+
 def evaluate_pair(
     output, model, dataset, epsilon=2, groups=GROUPS, *, read_only=False, python=None
 ):
@@ -217,10 +224,7 @@ def evaluate_pair(
     if python and Path(python).is_file():
         python = str(Path(python).resolve())
     epochs = saved_epochs(output, model, dataset, epsilon)
-    for group in groups:
-        path = output / group / CHECKPOINT
-        if not path.is_file():
-            raise FileNotFoundError(f"Missing saved weights: {path}")
+    require_weights(output, groups)
     with TemporaryDirectory(dir=None if read_only else output.parent) as temp:
         work = Path(temp)
         data = data_directory(dataset, work)
@@ -267,6 +271,8 @@ def run_pair(model, dataset, seed, epsilon, output_dir=None, *, evaluate_only=Fa
         print(f"Reusing pair: {output}")
         return pair
     missing = [g for g in GROUPS if not (output / g / PREDICTIONS).is_file()]
+    if not evaluate_only and ((output / "comparison.csv").is_file() or not missing):
+        require_weights(output, GROUPS)
     if not evaluate_only and not missing:
         return read_pair(output, model, dataset, epsilon=epsilon, rebuild=True)
     if evaluate_only or any((output / g / CHECKPOINT).is_file() for g in GROUPS):

@@ -88,7 +88,7 @@ def pair_ready(folder):
         table.is_file()
         and table.stat().st_size > 0
         and all(
-            (folder / g / PREDICTIONS).is_file() or not (folder / g / CHECKPOINT).is_file()
+            (folder / g / PREDICTIONS).is_file() and (folder / g / CHECKPOINT).is_file()
             for g in GROUPS
         )
     )

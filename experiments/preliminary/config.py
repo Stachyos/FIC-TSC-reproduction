@@ -5,6 +5,8 @@ Section 3 has two parts:
   3.2  Effectiveness of RevIN/IN (baseline vs. +Instance-Normalization accuracy)
 """
 
+import csv
+
 from ..layout import REPO, RESULTS
 
 DATA_DIR = REPO / "data"
@@ -58,3 +60,18 @@ OUTPUTS = {
     "instance_norm_illustration": (FIG_DIR / f"{DATASETS['SCP1']}_instance_norm_illustration.png",),
     "revin_effectiveness": (REVIN_CSV, REVIN_FIG),
 }
+
+
+def output_path(path, keys):
+    if keys == list(DATASETS):
+        return path
+    return OUTPUT_DIR / "subset" / path.name
+
+
+def output_ready(path):
+    if not path.is_file():
+        return False
+    if path.suffix != ".csv":
+        return True
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return set(DATASETS.values()).issubset(row.get("dataset") for row in csv.DictReader(f))

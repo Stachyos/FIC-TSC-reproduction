@@ -20,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ..config import DATA_DIR, DATASETS, DISTRIBUTION_CSV, FIG_DIR
+from ..config import DATA_DIR, DATASETS, DISTRIBUTION_CSV, FIG_DIR, output_path
 from ..dataloader.tsfile import first_channel_values, load_dataset
 from ..utils.wasserstein import minmax_normalize, wasserstein1
 
@@ -217,9 +217,10 @@ def main() -> None:
         import pandas as pd
 
         summary = pd.DataFrame(rows)
-        DISTRIBUTION_CSV.parent.mkdir(parents=True, exist_ok=True)
-        summary.to_csv(DISTRIBUTION_CSV, index=False, lineterminator="\n")
-        print(f"\nSummary saved -> {DISTRIBUTION_CSV}")
+        path = output_path(DISTRIBUTION_CSV, keys)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        summary.to_csv(path, index=False, lineterminator="\n")
+        print(f"\nSummary saved -> {path}")
         print(summary.to_string(index=False))
 
 
