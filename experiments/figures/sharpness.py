@@ -41,7 +41,6 @@ def load_training_data(dataset, folder, config):
         dataset,
         archive=config["archive"],
         data_dir=saved_data_dir(config),
-        download=False,
         normalization="none",
     )
     with np.load(folder / "normalizer.npz", allow_pickle=False) as normalizer:
@@ -49,8 +48,7 @@ def load_training_data(dataset, folder, config):
     return torch.from_numpy(features), torch.from_numpy(data.y_train).long()
 
 
-def evaluate_checkpoint(folder, member, record, config, features, labels, device, batch_size):
-    path = folder / f"member_{member}" / "best.pt"
+def load_member(path, record, config, device):
     checkpoint = _load_local_checkpoint(path)
     model = build_torch_model(
         config["model"],
@@ -59,7 +57,12 @@ def evaluate_checkpoint(folder, member, record, config, features, labels, device
         config["model_config"],
     )
     model.load_state_dict(checkpoint["model"])
-    model.to(device).eval()
+    return model.to(device).eval(), checkpoint["epoch"]
+
+
+def evaluate_checkpoint(folder, member, record, config, features, labels, device, batch_size):
+    path = folder / f"member_{member}" / "best.pt"
+    model, epoch = load_member(path, record, config, device)
     model.zero_grad(set_to_none=True)
 
     loss_sum = torch.zeros((), dtype=torch.float64, device=device)
@@ -83,7 +86,7 @@ def evaluate_checkpoint(folder, member, record, config, features, labels, device
         raise ValueError(f"Non-finite sharpness calculation: {path}")
     return dict(
         member=member,
-        checkpoint_epoch=checkpoint["epoch"],
+        checkpoint_epoch=epoch,
         cross_entropy=mean_loss,
         gradient_norm_squared=norm_squared,
         sharpness_proxy=score,

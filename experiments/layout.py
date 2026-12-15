@@ -17,13 +17,23 @@ BACKBONES = "backbones/summary.csv"
 SAM = "sam/summary.csv"
 TIMINGS = "sam/timings.csv"
 SHARPNESS = "sharpness/summary.csv"
-PLOTS = (
-    "ablation/ablation",
-    "backbones/timesnet",
-    "backbones/patchtst",
-    "sharpness/sharpness",
-    "landscape/landscape",
-)
+FLATNESS = "flatness/summary.csv"
+FLATNESS_RUN = "flatness/flatness.json"
+FLATNESS_UW = "flatness/uw_48.json"
+
+
+def _plots(*names):
+    return tuple(f"{name}.{ext}" for name in names for ext in ("png", "svg"))
+
+
+# The flatness comparison uses the gradient proxies computed by sharpness.
+FIGURE_OUTPUTS = {
+    "ablation": _plots("ablation/ablation"),
+    "backbones": _plots("backbones/timesnet", "backbones/patchtst"),
+    "sharpness": (*_plots("sharpness/sharpness"), "sharpness/sharpness.json"),
+    "landscape": (*_plots("landscape/landscape"), "landscape/landscape.json"),
+    "flatness": (*_plots("flatness/flatness"), FLATNESS_RUN, FLATNESS_UW, FLATNESS),
+}
 EPSILONS = (2, 4, 10, 20)
 MODELS = ("TimesNet", "PatchTST")
 DATASETS = {

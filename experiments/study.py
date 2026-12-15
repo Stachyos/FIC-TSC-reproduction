@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 from dataclasses import dataclass
+from importlib import import_module
 from uuid import uuid4
 
 from tsbench.storage import record_path
@@ -29,6 +30,7 @@ class Job:
     label: str
     # Empty commands represent existing outputs.
     command: tuple = ()
+    trains_pair: bool = False
 
 
 def ensemble(stage, dataset, root, epsilon, *, sam=False):
@@ -78,6 +80,7 @@ def ensemble(stage, dataset, root, epsilon, *, sam=False):
             record_path(root),
             "--fail-fast",
         ),
+        trains_pair=not sam and dataset in DATASETS.values() and epsilon in (None, 2),
     )
 
 
@@ -184,22 +187,32 @@ def full_plan(tslib_python=None):
         plan.append(Job("preliminary", name, "", command))
 
     plan.extend(core)
-    expected = [f"{plot}.{ext}" for plot in layout.PLOTS for ext in ("png", "svg")]
-    expected += ["sharpness/sharpness.json", "landscape/landscape.json"]
-    redraw = any(job.command for job in core) or any(
-        not (layout.RESULTS / name).is_file() for name in expected
-    )
-    if include_preliminary or redraw:
-        command = (sys.executable, "main.py", "study", "figures") if redraw else ()
-        plan.append(Job("figures", "plots and diagnostics", "", command))
+    changed = [job for job in core if job.command]
+    refresh_plots = {
+        "backbones": any(job.stage == "backbones" for job in changed),
+        "ablation": any(
+            job.stage in {"main", "ablation"} and job.dataset in DATASETS.values()
+            for job in changed
+        ),
+    }
+    refresh_models = any(job.trains_pair for job in changed)
+    for name, files in layout.FIGURE_OUTPUTS.items():
+        refresh = refresh_plots.get(name, refresh_models)
+        command = ()
+        if refresh or any(not (layout.RESULTS / f).is_file() for f in files):
+            command = (sys.executable, "-m", f"experiments.figures.{name}")
+            if name == "flatness" and not refresh:
+                command += ("--reuse",)
+        if name == "flatness":
+            plan.append(Job("flatness", "parameter search", "", command))
+        else:
+            plan.append(Job("figures", name, "", command))
     return plan
 
 
 def figures():
-    from .figures import ablation, backbones, landscape, sharpness
-
-    for plot in (ablation, backbones, sharpness, landscape):
-        plot.main()
+    for name in layout.FIGURE_OUTPUTS:
+        import_module(f"experiments.figures.{name}").main()
 
 
 def isolated_study(action, fresh, results_dir, tslib_python):
@@ -261,17 +274,14 @@ def execute(action, tslib_python=None, *, fresh=False, results_dir=None):
 
     if not pending:
         print("Reusing existing results. Use study run --fresh to retrain.")
-    if any(job.stage in {"preliminary", "figures"} for job in pending):
+    if any(job.stage == "preliminary" for job in pending):
         from tsbench.data import download_dataset
 
         from .preliminary import config
 
-        datasets = set(DATASETS.values())
-        for job in pending:
-            if job.stage == "preliminary":
-                datasets.update(config.DATASETS.values())
-                if job.dataset == "figure2":
-                    datasets.add("ArrowHead")
+        datasets = set(config.DATASETS.values())
+        if any(job.dataset == "figure2" for job in pending):
+            datasets.add("ArrowHead")
         for name in sorted(datasets):
             download_dataset(name, data_dir=REPO / "data")
     for job in pending:

@@ -81,3 +81,7 @@ def plot(model):
 def main():
     for model in MODELS:
         plot(model)
+
+
+if __name__ == "__main__":
+    main()

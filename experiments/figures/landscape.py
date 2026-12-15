@@ -6,13 +6,11 @@ import numpy as np
 import torch
 from torch import nn
 
-from tsbench.models import build_torch_model
 from tsbench.runner import environment
 from tsbench.storage import record_path, save_json
-from tsbench.training import _load_local_checkpoint
 
 from ..layout import DATASETS, RESULTS, condition_root
-from .sharpness import configure_fp32, load_training_data, open_run
+from .sharpness import configure_fp32, load_member, load_training_data, open_run
 
 OUTPUT = RESULTS / "landscape/landscape"
 GRID = np.linspace(-0.5, 0.5, 21)
@@ -48,15 +46,7 @@ def loss_surface(label, run, batches, sample_count, device):
     folder, record, config = run
     checkpoint_name = f"member_{MEMBER}/best.pt"
     checkpoint_path = folder / checkpoint_name
-    checkpoint = _load_local_checkpoint(checkpoint_path)
-    model = build_torch_model(
-        config["model"],
-        record["n_channels"],
-        record["n_classes"],
-        config["model_config"],
-    )
-    model.load_state_dict(checkpoint["model"])
-    model = model.to(device).eval()
+    model, _ = load_member(checkpoint_path, record, config, device)
     perturbations = filter_directions(model)
     criterion = nn.CrossEntropyLoss(reduction="sum")
     losses = torch.empty((len(GRID), len(GRID)), dtype=torch.float64, device=device)

@@ -1,0 +1,1096 @@
+{
+  "evaluation": {
+    "split": "official TRAIN",
+    "model_mode": "eval",
+    "fic_epsilon": 2,
+    "epoch": 1500,
+    "device": "cuda",
+    "batch_size": 128,
+    "radii": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "steps": 12,
+    "step_size": "radius / 4",
+    "starts": "center and two random boundary points",
+    "direction_seed": 2026,
+    "precision": "FP32 model, FP64 cross-entropy"
+  },
+  "environment": {
+    "python": "3.10.16",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "packages": {
+      "torch": "2.5.1",
+      "numpy": "2.2.1",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "pandas": "2.2.3",
+      "requests": "2.32.3"
+    },
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "datasets": {
+    "HW": {
+      "dataset": "Handwriting",
+      "members": [
+        {
+          "seed": 0,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Handwriting/baseline/member_0/best.pt",
+          "center_loss": 3.3945842149005575e-05,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 7.745787128559703e-05,
+              "relative_increase": 4.351055213425689e-05,
+              "halfway_increase": 4.350926634235792e-05
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.002088459056827612,
+              "relative_increase": 0.002054443474864705,
+              "halfway_increase": 0.002048204571141831
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.054098722124365485,
+              "relative_increase": 0.054062941070152803,
+              "halfway_increase": 0.05173990454027316
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Handwriting/baseline/member_1/best.pt",
+          "center_loss": 8.327658790843881e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 9.407253790334275e-07,
+              "relative_increase": 1.0795941004412642e-07,
+              "halfway_increase": 1.0761997209564088e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 2.0970697419426194e-06,
+              "relative_increase": 1.2643028099899903e-06,
+              "halfway_increase": 1.1179630261621364e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.9576187853758438e-05,
+              "relative_increase": 1.8743406365804772e-05,
+              "halfway_increase": 8.042583562668213e-06
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Handwriting/baseline/member_2/best.pt",
+          "center_loss": 0.0002802644390226365,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.00038285507457534815,
+              "relative_increase": 0.00010256189110183687,
+              "halfway_increase": 0.00010252600737365705
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.0015284965401397507,
+              "relative_increase": 0.0012478823640663828,
+              "halfway_increase": 0.0012127980150664099
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.011590774677691214,
+              "relative_increase": 0.011307341193032273,
+              "halfway_increase": 0.009369213861474112
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Handwriting/baseline/member_3/best.pt",
+          "center_loss": 1.0108052171892084e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.2538770582224334e-06,
+              "relative_increase": 2.430715953351883e-07,
+              "halfway_increase": 2.4070789070344806e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 7.132985113570245e-06,
+              "relative_increase": 6.122173708055913e-06,
+              "halfway_increase": 5.263189086117238e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.000979464718034452,
+              "relative_increase": 0.0009784529237919428,
+              "halfway_increase": 0.00018040140137414736
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Handwriting/baseline/member_4/best.pt",
+          "center_loss": 3.0447585782337306e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 3.631786751519917e-06,
+              "relative_increase": 5.87026385932562e-07,
+              "halfway_increase": 5.864474482847133e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.1150117345621803e-05,
+              "relative_increase": 8.105334088602579e-06,
+              "halfway_increase": 7.393460075239178e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.00014284609167007905,
+              "relative_increase": 0.00013980090743183316,
+              "halfway_increase": 0.00010274157431164087
+            }
+          ]
+        },
+        {
+          "seed": 0,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/Handwriting/eps2/member_0/best.pt",
+          "center_loss": 0.0298331483963355,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.0427733037592361,
+              "relative_increase": 0.012565293108938199,
+              "halfway_increase": 0.012564961074221857
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.10949430433583501,
+              "relative_increase": 0.07735345872634661,
+              "halfway_increase": 0.07716753609668027
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.22020901227747555,
+              "relative_increase": 0.18486088176283208,
+              "halfway_increase": 0.1823947743594288
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/Handwriting/eps2/member_1/best.pt",
+          "center_loss": 2.251634180025406e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 2.7006472182832596e-07,
+              "relative_increase": 4.4901293715656605e-08,
+              "halfway_increase": 4.483133057816158e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.1941534855653308e-06,
+              "relative_increase": 9.68989849381724e-07,
+              "halfway_increase": 5.908035013682621e-07
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.00016498845923925063,
+              "relative_increase": 0.0001647632587225896,
+              "halfway_increase": 4.4601436632788765e-05
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/Handwriting/eps2/member_2/best.pt",
+          "center_loss": 9.782398097420134e-08,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.1603192761811815e-07,
+              "relative_increase": 1.8207944862743167e-08,
+              "halfway_increase": 1.8178951866145717e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 3.268327268548283e-07,
+              "relative_increase": 2.2900872347808198e-07,
+              "halfway_increase": 2.0542305189500217e-07
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 7.430814337596067e-06,
+              "relative_increase": 7.332989639279627e-06,
+              "halfway_increase": 2.746425641419869e-06
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/Handwriting/eps2/member_3/best.pt",
+          "center_loss": 1.0341873663713114e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.3111945945833462e-06,
+              "relative_increase": 2.770069417349553e-07,
+              "halfway_increase": 2.767928852414228e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 4.455125590681078e-06,
+              "relative_increase": 3.4209346864223323e-06,
+              "halfway_increase": 3.3172127071573226e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 4.0316508871566655e-05,
+              "relative_increase": 3.928228087995673e-05,
+              "halfway_increase": 2.9350818304544922e-05
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/Handwriting/eps2/member_4/best.pt",
+          "center_loss": 0.30171487410347797,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.3393141670682454,
+              "relative_increase": 0.028884430617467566,
+              "halfway_increase": 0.028881838203367698
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.5249425228490949,
+              "relative_increase": 0.17148736116222005,
+              "halfway_increase": 0.1709509721637902
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.8517189386256605,
+              "relative_increase": 0.4225226856234422,
+              "halfway_increase": 0.4192505337018552
+            }
+          ]
+        }
+      ]
+    },
+    "HB": {
+      "dataset": "Heartbeat",
+      "members": [
+        {
+          "seed": 0,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_0/best.pt",
+          "center_loss": 0.14696147380736518,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.19216409896270148,
+              "relative_increase": 0.039410761553555176,
+              "halfway_increase": 0.03940914828196371
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.5269377737008577,
+              "relative_increase": 0.33128950585598343,
+              "halfway_increase": 0.3310556429254374
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.3330282482230587,
+              "relative_increase": 1.0340946941125382,
+              "halfway_increase": 1.0310977224491602
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_1/best.pt",
+          "center_loss": 1.1723717622289875,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.347565719521496,
+              "relative_increase": 0.08064639779369472,
+              "halfway_increase": 0.0806435425423625
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 2.1693073750335383,
+              "relative_increase": 0.4589157482794903,
+              "halfway_increase": 0.4586077360639072
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 3.4117320451113926,
+              "relative_increase": 1.0308365823097807,
+              "halfway_increase": 1.0288367080050718
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_2/best.pt",
+          "center_loss": 0.8371551412238125,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.9325437791966003,
+              "relative_increase": 0.05192192854722385,
+              "halfway_increase": 0.05191937712036558
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.3496148289059735,
+              "relative_increase": 0.27894197729038184,
+              "halfway_increase": 0.27874417473921353
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.9329951875079983,
+              "relative_increase": 0.5964874831170747,
+              "halfway_increase": 0.5950732147886463
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_3/best.pt",
+          "center_loss": 5.100255076009269,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 5.346478092842469,
+              "relative_increase": 0.04036274119118919,
+              "halfway_increase": 0.04036128737672293
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 6.354059091641882,
+              "relative_increase": 0.20553304739067407,
+              "halfway_increase": 0.20537297244767305
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 7.657756787596712,
+              "relative_increase": 0.4192450446286154,
+              "halfway_increase": 0.4182437686445034
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/Heartbeat/baseline/member_4/best.pt",
+          "center_loss": 0.0055941411150603046,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.007427660389964622,
+              "relative_increase": 0.0018233193690559955,
+              "halfway_increase": 0.001823128190613048
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.024159896275663194,
+              "relative_increase": 0.01846247347863037,
+              "halfway_increase": 0.018428262765991514
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.08459706365684236,
+              "relative_increase": 0.07856342764107505,
+              "halfway_increase": 0.07783364324477372
+            }
+          ]
+        },
+        {
+          "seed": 0,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/Heartbeat/member_0/best.pt",
+          "center_loss": 0.022907373631407848,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.029065632211655975,
+              "relative_increase": 0.00602034821431171,
+              "halfway_increase": 0.00601725243419652
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.05725435459938678,
+              "relative_increase": 0.033577801718296586,
+              "halfway_increase": 0.03310118360932379
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.13613374071548073,
+              "relative_increase": 0.11069073310334022,
+              "halfway_increase": 0.10189786461601803
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/Heartbeat/member_1/best.pt",
+          "center_loss": 1.690119089294717,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.8580747123957568,
+              "relative_increase": 0.06243427057538689,
+              "halfway_increase": 0.06243176428396776
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 2.555811568956469,
+              "relative_increase": 0.32180451902919843,
+              "halfway_increase": 0.3215349056976445
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 3.5893805049304097,
+              "relative_increase": 0.7060138799035964,
+              "halfway_increase": 0.7044809675171776
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/Heartbeat/member_2/best.pt",
+          "center_loss": 0.00012408975304943924,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.0006384710414197816,
+              "relative_increase": 0.0005143174668428927,
+              "halfway_increase": 0.0005142482258686667
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.03444046321011853,
+              "relative_increase": 0.03431211567510837,
+              "halfway_increase": 0.03424740617075021
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.1716776296874251,
+              "relative_increase": 0.17153225453926985,
+              "halfway_increase": 0.16949620273427632
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/Heartbeat/member_3/best.pt",
+          "center_loss": 0.39818278885851766,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.4617673679265877,
+              "relative_increase": 0.04547658544701494,
+              "halfway_increase": 0.04547162603822511
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.7675679778522284,
+              "relative_increase": 0.2641894836191471,
+              "halfway_increase": 0.2635760168424754
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.2226534492787229,
+              "relative_increase": 0.5896730148518754,
+              "halfway_increase": 0.5854608095489765
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/Heartbeat/member_4/best.pt",
+          "center_loss": 0.07987379868582806,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.1168304547972397,
+              "relative_increase": 0.03422312510627327,
+              "halfway_increase": 0.03421438378524116
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.4357663017407756,
+              "relative_increase": 0.3295686065242599,
+              "halfway_increase": 0.32918639169668135
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.2599338054607245,
+              "relative_increase": 1.09277584863249,
+              "halfway_increase": 1.0873069807866884
+            }
+          ]
+        }
+      ]
+    },
+    "JV": {
+      "dataset": "JapaneseVowels",
+      "members": [
+        {
+          "seed": 0,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_0/best.pt",
+          "center_loss": 0.009820806604890427,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.012298589666123775,
+              "relative_increase": 0.0024536858866712006,
+              "halfway_increase": 0.0024531458840936883
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.027871491410456334,
+              "relative_increase": 0.017875136546506656,
+              "halfway_increase": 0.01783499916403172
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.05776914381321595,
+              "relative_increase": 0.04748202541947239,
+              "halfway_increase": 0.04732273911109358
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_1/best.pt",
+          "center_loss": 6.338260237133835e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 7.1366700732089e-06,
+              "relative_increase": 7.984047755778231e-07,
+              "halfway_increase": 7.98335462933744e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.1801882285924163e-05,
+              "relative_increase": 5.463587419151437e-06,
+              "halfway_increase": 5.442305860487759e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 2.3657671548609172e-05,
+              "relative_increase": 1.731930153723507e-05,
+              "halfway_increase": 1.6581901912773682e-05
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_2/best.pt",
+          "center_loss": 7.933009024310054e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 8.877337081434686e-06,
+              "relative_increase": 9.443205658210619e-07,
+              "halfway_increase": 9.440664504464368e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.4870173220766842e-05,
+              "relative_increase": 6.937109164307185e-06,
+              "halfway_increase": 6.74740392845963e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 3.890888484384119e-05,
+              "relative_increase": 3.09756300895781e-05,
+              "halfway_increase": 2.5747461614214355e-05
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_3/best.pt",
+          "center_loss": 0.0033106448221186676,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.004762100240242963,
+              "relative_increase": 0.001446666020753353,
+              "halfway_increase": 0.0014466110082316998
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.014727165726870124,
+              "relative_increase": 0.011378849575323244,
+              "halfway_increase": 0.011367038739870144
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.03416483962877617,
+              "relative_increase": 0.030752384583867122,
+              "halfway_increase": 0.03069679757824704
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/baseline/member_4/best.pt",
+          "center_loss": 4.623613223749759e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 5.2533189387463e-06,
+              "relative_increase": 6.297028034943312e-07,
+              "halfway_increase": 6.291664964572261e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.1321161220039869e-05,
+              "relative_increase": 6.6975170295618044e-06,
+              "halfway_increase": 6.3593338369694595e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 6.017558761292051e-05,
+              "relative_increase": 5.555171753951493e-05,
+              "halfway_increase": 4.896377745226641e-05
+            }
+          ]
+        },
+        {
+          "seed": 0,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_0/best.pt",
+          "center_loss": 4.263988320778188e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 5.112488621675534e-06,
+              "relative_increase": 8.484966829173998e-07,
+              "halfway_increase": 8.484602202927558e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.0834183479258005e-05,
+              "relative_increase": 6.570167143363852e-06,
+              "halfway_increase": 6.54210182837929e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 2.867836350931957e-05,
+              "relative_increase": 2.4414271086374608e-05,
+              "halfway_increase": 2.411964361092933e-05
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_1/best.pt",
+          "center_loss": 5.035795625357415e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 5.851405997635661e-07,
+              "relative_increase": 8.15609961553739e-08,
+              "halfway_increase": 8.154597232763236e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.0878554786630566e-06,
+              "relative_increase": 5.842756218980531e-07,
+              "halfway_increase": 5.830258912200301e-07
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 2.4729822895210725e-06,
+              "relative_increase": 1.9694017352348668e-06,
+              "halfway_increase": 1.953010383642551e-06
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_2/best.pt",
+          "center_loss": 4.3232624652668323e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 4.890436363886149e-07,
+              "relative_increase": 5.6717365341526e-08,
+              "halfway_increase": 5.6711267736958554e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 8.280573789049308e-07,
+              "relative_increase": 3.9573096129336637e-07,
+              "halfway_increase": 3.9250368219656783e-07
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.810196642897516e-06,
+              "relative_increase": 1.3778698006815537e-06,
+              "halfway_increase": 1.2952431179091424e-06
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_3/best.pt",
+          "center_loss": 0.002960083032017679,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 0.004041259329733215,
+              "relative_increase": 0.00107798537150857,
+              "halfway_increase": 0.001074538924427615
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.009388234783740042,
+              "relative_increase": 0.006409180046617224,
+              "halfway_increase": 0.006406975013391733
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.017363804652452818,
+              "relative_increase": 0.014361211242716351,
+              "halfway_increase": 0.01435041283560379
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "fic",
+          "checkpoint": "results/ablation/runs/JapaneseVowels/eps2/member_4/best.pt",
+          "center_loss": 3.2892496356023217e-06,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 3.7554246714953507e-06,
+              "relative_increase": 4.661735025320057e-07,
+              "halfway_increase": 4.6612404132606156e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 6.5465791288311975e-06,
+              "relative_increase": 3.2573187790942686e-06,
+              "halfway_increase": 3.2265171415491816e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 1.539132968627296e-05,
+              "relative_increase": 1.2102040244039175e-05,
+              "halfway_increase": 1.0965408417434786e-05
+            }
+          ]
+        }
+      ]
+    },
+    "UW": {
+      "dataset": "UWaveGestureLibrary",
+      "members": [
+        {
+          "seed": 0,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_0/best.pt",
+          "center_loss": 3.355111689462525e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 5.303520313456093e-07,
+              "relative_increase": 1.948407970280933e-07,
+              "halfway_increase": 1.8507962799765024e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 6.001461694017841e-05,
+              "relative_increase": 5.967908574823235e-05,
+              "halfway_increase": 4.14137425887935e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.21871379592574225,
+              "relative_increase": 0.21871338703378918,
+              "halfway_increase": 0.14497364834933288
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_1/best.pt",
+          "center_loss": 1.9583724094715312e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 2.831313668020511e-07,
+              "relative_increase": 8.729410875946058e-08,
+              "halfway_increase": 8.595376344142118e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 2.8158400499535717e-05,
+              "relative_increase": 2.7962557782478403e-05,
+              "halfway_increase": 7.799164780377739e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.08693945732559494,
+              "relative_increase": 0.08693924446241223,
+              "halfway_increase": 0.010669186680448731
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_2/best.pt",
+          "center_loss": 1.0894593374624815e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.5818259669357564e-07,
+              "relative_increase": 4.9236657583193857e-08,
+              "halfway_increase": 4.8325407598956e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.9937316338800128e-05,
+              "relative_increase": 1.9828368244833783e-05,
+              "halfway_increase": 6.1742274022566385e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.4102788863621537,
+              "relative_increase": 0.41027873271802034,
+              "halfway_increase": 0.23133453359616385
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_3/best.pt",
+          "center_loss": 4.6499389873771555e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 7.000731459376218e-07,
+              "relative_increase": 2.3507913788954143e-07,
+              "halfway_increase": 2.0714113981414106e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.007602800248540533,
+              "relative_increase": 0.007602331719603929,
+              "halfway_increase": 0.003035210545525235
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.29797892039438506,
+              "relative_increase": 0.29797831684238707,
+              "halfway_increase": 0.2298870433631723
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_4/best.pt",
+          "center_loss": 2.5227779097597657e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 3.883128000808317e-07,
+              "relative_increase": 1.3603497478625224e-07,
+              "halfway_increase": 1.3118618352542764e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.00012269506935475773,
+              "relative_increase": 0.00012244276067419258,
+              "halfway_increase": 3.5619148975709595e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.2435175201200568,
+              "relative_increase": 0.24351720640828298,
+              "halfway_increase": 0.1318498239736075
+            }
+          ]
+        },
+        {
+          "seed": 0,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_0/best.pt",
+          "center_loss": 6.415917405613017e-08,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.0265363302648242e-07,
+              "relative_increase": 3.849445650057972e-08,
+              "halfway_increase": 3.82086093560573e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 6.29998503046437e-06,
+              "relative_increase": 6.235825456322829e-06,
+              "halfway_increase": 2.481445878611385e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.29385642381381244,
+              "relative_increase": 0.2938563408010583,
+              "halfway_increase": 0.13521589606537127
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_1/best.pt",
+          "center_loss": 1.4650783544947008e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.9560663538694271e-07,
+              "relative_increase": 4.9098792744114786e-08,
+              "halfway_increase": 4.731064111566849e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 3.450406627818131e-05,
+              "relative_increase": 3.4357553409081056e-05,
+              "halfway_increase": 2.760523733974997e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.1573303475423343,
+              "relative_increase": 0.15733017798439503,
+              "halfway_increase": 0.0737849331943602
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_2/best.pt",
+          "center_loss": 1.822901688303335e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 2.4005456758620353e-07,
+              "relative_increase": 5.7764388225989944e-08,
+              "halfway_increase": 5.631416113497054e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 8.310136966574076e-06,
+              "relative_increase": 8.127845316117448e-06,
+              "halfway_increase": 1.8933270382468084e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.27669069897277937,
+              "relative_increase": 0.27669046624465876,
+              "halfway_increase": 0.014364543177241581
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_3/best.pt",
+          "center_loss": 3.063053762992352e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 4.468220786505489e-07,
+              "relative_increase": 1.4051665931030546e-07,
+              "halfway_increase": 1.2745910117571227e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.00026823999535179787,
+              "relative_increase": 0.00026793360790599403,
+              "halfway_increase": 4.748483239940824e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.5446396935503512,
+              "relative_increase": 0.5446392204190535,
+              "halfway_increase": 0.2796883377508393
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_4/best.pt",
+          "center_loss": 3.0368291626981294e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 4.096269516743916e-07,
+              "relative_increase": 1.0594400323119478e-07,
+              "halfway_increase": 1.022858378653841e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.740136182897395e-05,
+              "relative_increase": 1.709767372043272e-05,
+              "halfway_increase": 4.308954037494429e-06
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.25645059213321675,
+              "relative_increase": 0.2564502105707526,
+              "halfway_increase": 0.0541133902873209
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

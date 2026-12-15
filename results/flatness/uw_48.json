@@ -1,0 +1,301 @@
+{
+  "evaluation": {
+    "split": "official TRAIN",
+    "model_mode": "eval",
+    "fic_epsilon": 2,
+    "epoch": 1500,
+    "device": "cuda",
+    "batch_size": 128,
+    "radii": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "steps": 48,
+    "step_size": "radius / 4",
+    "starts": "center and two random boundary points",
+    "direction_seed": 2026,
+    "precision": "FP32 model, FP64 cross-entropy"
+  },
+  "environment": {
+    "python": "3.10.16",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "packages": {
+      "torch": "2.5.1",
+      "numpy": "2.2.1",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.6.1",
+      "pandas": "2.2.3",
+      "requests": "2.32.3"
+    },
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "datasets": {
+    "UW": {
+      "dataset": "UWaveGestureLibrary",
+      "members": [
+        {
+          "seed": 0,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_0/best.pt",
+          "center_loss": 3.355111689462525e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 5.324976280536995e-07,
+              "relative_increase": 1.9698639301631204e-07,
+              "halfway_increase": 1.9680311016540157e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 7.477237767090358e-05,
+              "relative_increase": 7.443684152756561e-05,
+              "halfway_increase": 7.285719415978212e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.29761162342429376,
+              "relative_increase": 0.29761118806124726,
+              "halfway_increase": 0.2546821137524545
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_1/best.pt",
+          "center_loss": 1.9583724094715312e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 2.834525451680008e-07,
+              "relative_increase": 8.761528706251162e-08,
+              "halfway_increase": 8.759816570663046e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 7.218862816023046e-05,
+              "relative_increase": 7.199277682041653e-05,
+              "halfway_increase": 7.100268685388439e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.09883445709950288,
+              "relative_increase": 0.09883424190683669,
+              "halfway_increase": 0.09869457012855944
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_2/best.pt",
+          "center_loss": 1.0894593374624815e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.586873725622865e-07,
+              "relative_increase": 4.974143339691146e-08,
+              "halfway_increase": 4.967970075335009e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 2.587590544608626e-05,
+              "relative_increase": 2.5766956705134853e-05,
+              "halfway_increase": 2.5702016846789926e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.47546388548014834,
+              "relative_increase": 0.47546372473437515,
+              "halfway_increase": 0.4363969798350816
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_3/best.pt",
+          "center_loss": 4.6499389873771555e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 7.060713400299107e-07,
+              "relative_increase": 2.410773291927079e-07,
+              "halfway_increase": 2.4092718505313187e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.008119004807583381,
+              "relative_increase": 0.00811853603861492,
+              "halfway_increase": 0.008115437617953485
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.31005235786581853,
+              "relative_increase": 0.3100517486997484,
+              "halfway_increase": 0.3099258452357749
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "baseline",
+          "checkpoint": "results/ablation/runs/UWaveGestureLibrary/baseline/member_4/best.pt",
+          "center_loss": 2.5227779097597657e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 3.894068675002469e-07,
+              "relative_increase": 1.3712904192965858e-07,
+              "halfway_increase": 1.3708794155482232e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.00022498185614581512,
+              "relative_increase": 0.00022472952166057187,
+              "halfway_increase": 0.0002186061507806922
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.3031475954068801,
+              "relative_increase": 0.30314726665176633,
+              "halfway_increase": 0.2850521277080709
+            }
+          ]
+        },
+        {
+          "seed": 0,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_0/best.pt",
+          "center_loss": 6.415917405613017e-08,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.0269719051216032e-07,
+              "relative_increase": 3.853801398346301e-08,
+              "halfway_increase": 3.8535589860820486e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 1.3427841855502493e-05,
+              "relative_increase": 1.3363681824043575e-05,
+              "halfway_increase": 1.2768079344664028e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.32473322345992,
+              "relative_increase": 0.32473313846613605,
+              "halfway_increase": 0.3212660370155148
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_1/best.pt",
+          "center_loss": 1.4650783544947008e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 1.9815905971693887e-07,
+              "relative_increase": 5.1651216700160835e-08,
+              "halfway_increase": 5.1097239593456566e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 5.344625897995247e-05,
+              "relative_increase": 5.3299743335672975e-05,
+              "halfway_increase": 5.3090040683250966e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.17472638834737306,
+              "relative_increase": 0.1747262162407779,
+              "halfway_increase": 0.17075933140237287
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_2/best.pt",
+          "center_loss": 1.822901688303335e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 2.407705804842914e-07,
+              "relative_increase": 5.8480400993555724e-08,
+              "halfway_increase": 5.8325798183993884e-08
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 4.9140665446686016e-05,
+              "relative_increase": 4.8958366353226816e-05,
+              "halfway_increase": 3.802223893101541e-05
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.33246618932922073,
+              "relative_increase": 0.3324659464337784,
+              "halfway_increase": 0.32959577509213955
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_3/best.pt",
+          "center_loss": 3.063053762992352e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 4.49460957403686e-07,
+              "relative_increase": 1.4315553725514006e-07,
+              "halfway_increase": 1.4306872990361723e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.00046020106597315764,
+              "relative_increase": 0.0004598946197286638,
+              "halfway_increase": 0.00045809099540226677
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.5818378518374757,
+              "relative_increase": 0.5818373673121856,
+              "halfway_increase": 0.5815109275518386
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "condition": "fic",
+          "checkpoint": "results/main/runs/UWaveGestureLibrary/member_4/best.pt",
+          "center_loss": 3.0368291626981294e-07,
+          "search": [
+            {
+              "radius": 0.01,
+              "peak_loss": 4.1286079505196106e-07,
+              "relative_increase": 1.0917784562670155e-07,
+              "halfway_increase": 1.0829774793775412e-07
+            },
+            {
+              "radius": 0.05,
+              "peak_loss": 0.0002509200732856348,
+              "relative_increase": 0.00025061631426147177,
+              "halfway_increase": 0.00023986568224492282
+            },
+            {
+              "radius": 0.1,
+              "peak_loss": 0.3539523086305629,
+              "relative_increase": 0.35395189745850214,
+              "halfway_increase": 0.3448356186534497
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

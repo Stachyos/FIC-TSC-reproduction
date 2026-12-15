@@ -14,7 +14,7 @@ python -m experiments.backbones.setup
 python main.py study test
 ```
 
-After setup, repeat **`python main.py study test`** to download missing datasets into `data/`, evaluate 46 ensembles and eight backbone pairs, and update predictions and tables in [results/](results/). The command keeps the saved weights and timings. The two pinned [Time-Series-Library](https://github.com/thuml/Time-Series-Library) checkouts live in `.local/`.
+After setup, repeat **`python main.py study test`** to download missing datasets into `data/`, evaluate 46 ensembles and eight backbone pairs, and update predictions and tables in [results/](results/). This keeps the saved weights and reuses the timing, sharpness and flatness measurements. The two pinned [Time-Series-Library](https://github.com/thuml/Time-Series-Library) checkouts live in `.local/`.
 
 For a quick check on one dataset, the core dependencies are enough.
 
@@ -31,7 +31,8 @@ For offline use, place the original TRAIN and TEST files together in `data/<arch
 | --- | --- |
 | `python main.py study status` | Show completed and pending tasks. |
 | `python main.py study report` | Rebuild the CSV tables from saved metrics. |
-| `python main.py study figures` | Redraw plots and recompute sharpness and loss landscapes with CUDA. |
+| `python main.py study figures` | Recompute sharpness, loss landscapes and flatness with CUDA and redraw all six plots. |
+| `python -m experiments.figures.flatness` | Recompute only the [parameter perturbation experiment](results/README.md#parameter-perturbations) on four datasets. Add `--reuse` to keep existing measurements and rebuild the table and plot. |
 | `python main.py smoke --datasets CBF` | Try two training epochs on a small sample. |
 | `python main.py study run` | Complete missing experiments and refresh the tables. |
 | `python main.py study run --fresh` | Train from scratch, including preliminary analyses, under `.local/studies/`. |
