@@ -1,21 +1,24 @@
-# Local study
+# Experiment results
+
+For installation and saved-weight evaluation, see the [quick start](../README.md#quick-start). The [reproduction commands](../README.md#reproduction-commands) explain which files each command updates.
 
 | Experiment | Summary | Details |
 | --- | --- | --- |
 | Preliminary distributions | [Wasserstein-1 distances](outputs-preliminary/summary/distribution_discrepancy_summary.csv) | [Four datasets](outputs-preliminary/figures/distribution.png) · [Before and after IN](outputs-preliminary/figures/SelfRegulationSCP1_instance_norm_illustration.png) |
 | Preliminary normalization | [Accuracy, mean and Wilcoxon test](outputs-preliminary/summary/revin_effectiveness_summary.csv) | [Baseline vs. +IN](outputs-preliminary/figures/revin_effectiveness.png) · [Reproduction steps](../README.md#preliminary-analysis) |
-| Main | [24 datasets](main/summary.csv) | [Runs](main/runs/) |
-| Ablation | [Thresholds](ablation/summary.csv) | [Plot](ablation/ablation.png) · [Runs](ablation/runs/) |
+| Main | [24 datasets](main/summary.csv) | [Five-member ensembles](main/runs/) · 85.59% mean accuracy |
+| Ablation | [20 rows across four datasets](ablation/summary.csv) | [Plot](ablation/ablation.png) · [Runs](ablation/runs/) |
 | Backbones | [Eight pairs](backbones/summary.csv) | [TimesNet](backbones/timesnet.png) · [PatchTST](backbones/patchtst.png) · [Runs](backbones/runs/) |
 | Sharpness | [Four datasets](sharpness/summary.csv) | [Plot](sharpness/sharpness.png) · [Members](sharpness/sharpness.json) |
 | Heartbeat Fisher traces | [25 members](fisher/heartbeat.csv) | [Calculations and pairing](#heartbeat-fisher-traces) · [Reproduction steps](../README.md#manuscript-figures-and-fisher-measurements) |
 | Flatness | [Paired estimates](flatness/summary.csv) | [Plot](flatness/flatness.png) · [Members](flatness/flatness.json) · [Longer UW search](flatness/uw_48.json) |
 | Landscape | [Handwriting](landscape/landscape.png) | [Loss grids](landscape/landscape.json) |
 | SAM | [Comparison](sam/summary.csv) | [Timings](sam/timings.csv) · [Runs](sam/runs/) |
+| Manuscript figures | [Figure sources](#manuscript-figures) | [Instance normalization](paper/instance-normalization.pdf) · [Gradient proxy](paper/sharpness.png) · [Handwriting](paper/handwriting.png) |
 
-Shared runs are stored once. The `source` and `output_dir` columns point to the original runs relative to this directory.
+The ablation table contains a baseline and four FIC thresholds for each of four datasets. Heartbeat and UWaveGestureLibrary reuse the main ε = 2 runs, so the 20 rows use 18 additional ensembles. Together with the 24 main and four SAM ensembles, this gives 46 distinct ensembles. The `source` and `output_dir` columns in the summary tables are relative to this directory.
 
-Run `python main.py study status` from the project root to check completion. [Reproduction guide](../README.md#quick-start)
+Run `python main.py study report` from the project root to rebuild the main, ablation, backbone, SAM, timing, sharpness and flatness tables. The [preliminary tables](../README.md#preliminary-analysis) and [Fisher measurements](../README.md#manuscript-figures-and-fisher-measurements) have their own generation commands.
 
 ## Manuscript figures
 
@@ -29,7 +32,7 @@ Run `python main.py study status` from the project root to check completion. [Re
 | [5. Handwriting](paper/handwriting.png) | Use each seed-0 model's own [center loss](landscape/landscape.json) plus 0.01. The measured grids contain 130 qualifying points for the baseline and 57 for FIC out of 441 each. |
 | [6. Parameter perturbations](flatness/flatness.png) | Use the 12-step rows in the [paired search summary](flatness/summary.csv). Run `python -m experiments.figures.flatness --reuse` to redraw from saved measurements. |
 
-Figure 3 is a schematic of the gradient quantities. The study's original accuracy bars, relative reduction bars and absolute loss contours remain available in the experiment folders.
+Figure 3 is a manuscript schematic and has no plotting script in this repository. The original [accuracy bars](outputs-preliminary/figures/revin_effectiveness.png), [relative reduction bars](sharpness/sharpness.png) and [absolute loss contours](landscape/landscape.png) remain available alongside the manuscript versions.
 
 ## Heartbeat Fisher traces
 
