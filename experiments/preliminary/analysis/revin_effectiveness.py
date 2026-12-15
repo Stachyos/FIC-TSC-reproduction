@@ -16,6 +16,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import csv
 import random
 from pathlib import Path
 
@@ -29,10 +30,11 @@ from ..config import (
     DATA_DIR,
     DATASETS,
     EPOCHS,
-    FIG_DIR,
     LEARNING_RATE,
     N_BLOCKS,
     N_FILTERS,
+    REVIN_CSV,
+    REVIN_FIG,
     SEED,
     WEIGHT_DECAY,
 )
@@ -117,6 +119,22 @@ def analyze(name: str, data_dir: Path, args, device) -> dict:
     return {"dataset": name, "baseline": acc_base, "in": acc_in}
 
 
+def write_summary(names, base, in_acc, path: Path) -> None:
+    # Exclude zero differences before SciPy chooses the signed-rank test method.
+    diff = np.subtract(base, in_acc)
+    nonzero = diff[diff != 0]
+    p = wilcoxon(nonzero).pvalue if nonzero.size else 1.0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["dataset", "baseline", "in"])
+        writer.writerows(zip(names, base, in_acc))
+        writer.writerow(["Avg.", np.mean(base), np.mean(in_acc)])
+        writer.writerow(["Wilcoxon p-value (baseline vs +IN)", f"{p:.4f}", ""])
+    print(f"Wilcoxon signed-rank (baseline vs +IN) p-value = {p:.4f}")
+    print(f"CSV saved -> {path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -151,16 +169,21 @@ def main() -> None:
     if not rows:
         return
 
+    names = [r["dataset"] for r in rows]
+    base = [r["baseline"] for r in rows]
+    in_acc = [r["in"] for r in rows]
+
+    write_summary(names, base, in_acc, REVIN_CSV)
+    plot_accuracy(names, base, in_acc, REVIN_FIG)
+
+
+def plot_accuracy(names, base, in_acc, path: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    names = [r["dataset"] for r in rows]
-    base = [r["baseline"] for r in rows]
-    in_acc = [r["in"] for r in rows]
-
-    # Fig. 4: grouped bar chart + average
+    # Fig. 4 shows only the per-dataset accuracies.
     x = np.arange(len(names))
     width = 0.36
     fig, ax = plt.subplots(figsize=(max(8, 0.9 * len(names)), 4.6))
@@ -170,40 +193,14 @@ def main() -> None:
     ax.set_xticklabels(names, rotation=45, ha="right", fontsize=8)
     ax.set_ylabel("Accuracy")
     ax.set_title("Effectiveness of Instance Normalization (Sec. 3.2)")
-    ax.legend()
+    ax.legend(loc="upper left")
     ax.set_ylim(0, 1.0)
     fig.tight_layout()
 
-    fig_dir = Path(FIG_DIR)
-    fig_dir.mkdir(parents=True, exist_ok=True)
-    fig_path = fig_dir / "revin_effectiveness.png"
-    fig.savefig(fig_path, dpi=150)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
     plt.close(fig)
-
-    # summary + optional Wilcoxon test (Appendix E.1)
-    import pandas as pd
-
-    summary = pd.DataFrame(rows)
-    summary.loc["Avg."] = {"dataset": "Avg.", "baseline": np.mean(base), "in": np.mean(in_acc)}
-    csv_path = fig_dir / "revin_effectiveness_summary.csv"
-    summary.assign(
-        padding="fixed",
-        seed=args.seed,
-        epochs=args.epochs,
-        batch_size=args.batch_size,
-        lr=args.lr,
-        weight_decay=args.weight_decay,
-    ).to_csv(csv_path, index=False)
-
-    p = wilcoxon(base, in_acc).pvalue
-    print("\n=== Summary (Fig. 4) ===")
-    print(summary.to_string(index=False))
-    print(
-        f"Wilcoxon signed-rank (baseline vs +IN) p-value = {p:.4f}  "
-        f"(paper Appendix E.1 reports 0.889)"
-    )
-    print(f"Figure saved -> {fig_path}")
-    print(f"CSV saved    -> {csv_path}")
+    print(f"Figure saved -> {path}")
 
 
 if __name__ == "__main__":

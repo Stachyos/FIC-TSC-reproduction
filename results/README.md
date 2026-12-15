@@ -2,6 +2,8 @@
 
 | Experiment | Summary | Details |
 | --- | --- | --- |
+| Preliminary distributions | [Wasserstein-1 distances](outputs-preliminary/summary/distribution_discrepancy_summary.csv) | [Four datasets](outputs-preliminary/figures/distribution.png) · [Before and after IN](outputs-preliminary/figures/SelfRegulationSCP1_instance_norm_illustration.png) |
+| Preliminary normalization | [Accuracy, mean and Wilcoxon test](outputs-preliminary/summary/revin_effectiveness_summary.csv) | [Baseline vs. +IN](outputs-preliminary/figures/revin_effectiveness.png) · [Reproduction steps](../README.md#preliminary-analysis) |
 | Main | [24 datasets](main/summary.csv) | [Runs](main/runs/) |
 | Ablation | [Thresholds](ablation/summary.csv) | [Plot](ablation/ablation.png) · [Runs](ablation/runs/) |
 | Backbones | [Eight pairs](backbones/summary.csv) | [TimesNet](backbones/timesnet.png) · [PatchTST](backbones/patchtst.png) · [Runs](backbones/runs/) |

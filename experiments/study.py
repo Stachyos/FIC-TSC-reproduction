@@ -171,16 +171,13 @@ def jobs(tslib_python=None):
 
 
 def full_plan(tslib_python=None):
-    core = list(jobs(tslib_python))
-    from .preliminary.config import FIGURES
+    from .preliminary.config import OUTPUTS
 
-    # A copy of the supplied study has the same scope as the original.
-    preliminary = layout.RESULTS / "preliminary"
-    include_preliminary = preliminary.is_dir() or not (layout.RESULTS / "main/runs").is_dir()
+    core = list(jobs(tslib_python))
     plan = []
-    for name in FIGURES if include_preliminary else ():
+    for name, files in OUTPUTS.items():
         command = ()
-        if not all((preliminary / "figures" / f).is_file() for f in FIGURES[name]):
+        if not all(path.is_file() for path in files):
             command = (sys.executable, "-m", f"experiments.preliminary.analysis.{name}")
             if name == "revin_effectiveness":
                 command += ("--device", "cuda")

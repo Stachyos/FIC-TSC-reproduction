@@ -8,8 +8,9 @@ Section 3 has two parts:
 from ..layout import REPO, RESULTS
 
 DATA_DIR = REPO / "data"
-OUTPUT_DIR = RESULTS / "preliminary"
+OUTPUT_DIR = RESULTS / "outputs-preliminary"
 FIG_DIR = OUTPUT_DIR / "figures"
+SUMMARY_DIR = OUTPUT_DIR / "summary"
 
 # ---------------------------------------------------------------------------
 # The ten UEA (multivariate) datasets used in Section 3.
@@ -47,12 +48,13 @@ N_BLOCKS = 3
 N_FILTERS = 32
 
 # Files produced by each preliminary analysis.
-FIGURES = {
-    "distribution_discrepancy": [
-        "distribution_discrepancy_summary.csv",
-        *(f"{dataset}_distribution_discrepancy.png" for dataset in DATASETS.values()),
-    ],
-    "figure2": ["figure2.png"],
-    "instance_norm_illustration": ["SelfRegulationSCP1_instance_norm_illustration.png"],
-    "revin_effectiveness": ["revin_effectiveness_summary.csv", "revin_effectiveness.png"],
+DISTRIBUTION_CSV = SUMMARY_DIR / "distribution_discrepancy_summary.csv"
+DISTRIBUTION_FIG = FIG_DIR / "distribution.png"
+REVIN_CSV = SUMMARY_DIR / "revin_effectiveness_summary.csv"
+REVIN_FIG = FIG_DIR / "revin_effectiveness.png"
+OUTPUTS = {
+    "distribution_discrepancy": (DISTRIBUTION_CSV,),
+    "figure2": (DISTRIBUTION_FIG,),
+    "instance_norm_illustration": (FIG_DIR / f"{DATASETS['SCP1']}_instance_norm_illustration.png",),
+    "revin_effectiveness": (REVIN_CSV, REVIN_FIG),
 }

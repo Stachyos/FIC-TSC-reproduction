@@ -143,7 +143,9 @@ def main() -> None:
         f"AFTER IN = {w1_test_in:.4f}  (change {w1_test_in - w1_test_raw:+.4f})"
     )
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.4))
+    # Keep the original PNG dimensions independent of font-dependent tight cropping.
+    dpi = 150
+    fig, axes = plt.subplots(1, 2, figsize=(1933 / dpi, 671 / dpi))
 
     # filled = train, outline (step) = test; blue = class 1, orange = class 2
     common = dict(bins=60, density=True)
@@ -169,13 +171,13 @@ def main() -> None:
 
     # shared legend (both panels use the same four series)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, 1.02))
+    fig.legend(handles, labels, loc="upper center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, 0.99))
 
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(pad=0.75, w_pad=1.1, rect=(0, 0, 1, 0.91))
     fig_dir = Path(args.fig_dir)
     fig_dir.mkdir(parents=True, exist_ok=True)
     out = fig_dir / f"{name}_instance_norm_illustration.png"
-    fig.savefig(out, dpi=150, bbox_inches="tight")
+    fig.savefig(out, dpi=dpi)
     plt.close(fig)
     print(f"  saved figure -> {out}")
 

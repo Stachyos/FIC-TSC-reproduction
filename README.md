@@ -39,6 +39,20 @@ For offline use, place the original TRAIN and TEST files together in `data/<arch
 
 Full training and timing require CUDA. To resume a fresh study, use its printed command with `--results-dir`. To evaluate a single backbone pair, run `python -m experiments.backbones.run_pair --model TimesNet --dataset Heartbeat --evaluate-only` after downloading Heartbeat.
 
+## Preliminary analysis
+
+The [Section 3 results](results/outputs-preliminary/) include three PNGs in `figures/` and two CSVs in `summary/`. The study reuses these files when present. To regenerate just this section, install `requirements.txt` and run the following from the project root. These commands replace the corresponding files. Set `FIC_TSC_RESULTS` to a different results root to keep the supplied copies.
+
+```bash
+python main.py download --datasets analysis10 ArrowHead
+python -m experiments.preliminary.analysis.distribution_discrepancy
+python -m experiments.preliminary.analysis.figure2
+python -m experiments.preliminary.analysis.instance_norm_illustration
+python -m experiments.preliminary.analysis.revin_effectiveness --device cuda
+```
+
+Only the last command trains models. It compares raw inputs with per-instance normalization on ten UEA datasets. Each condition uses one [small-kernel InceptionTime](experiments/preliminary/models/itime.py) model per dataset, seed 0, 100 epochs, fixed-length padding and final-epoch evaluation. The included table was generated with PyTorch 2.11.0 and CUDA 13.0. Training scores may vary between runs. The main study uses a [different backbone](tsbench/models/native.py) and separate weights.
+
 ## Experiment settings
 
 The [training code](tsbench/) fits channel statistics on TRAIN and reserves TEST for evaluation. InceptionTime averages the final probabilities of five members trained for 1,500 epochs with seeds 0–4. AdamW uses a learning rate of 0.005, weight decay of 0.0001 and batch sizes of 16 for UCR and 64 for UEA.

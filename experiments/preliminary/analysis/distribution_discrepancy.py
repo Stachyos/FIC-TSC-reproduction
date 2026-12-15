@@ -1,17 +1,7 @@
 """Section 3.1 -- Distribution Discrepancy (no PyTorch needed).
 
-Reproduces Fig. 2 of the paper: for each dataset we
-
-  1. plot the histogram of the **first channel** for two selected classes, each
-     split into train vs. test (four histograms) to expose the train/test shift;
-  2. build a min-max-normalized **dissimilarity matrix** whose element (i, j) is
-     the Wasserstein-1 distance between class i of the training set and class j
-     of the test set (so the upper-left element is class 1 train vs. class 1
-     test, exactly as described in the paper).
-
-It also prints the within-class (cross-set) vs. between-class (within-set)
-Wasserstein-1 distances, reproducing the observation that within-class distance
-can be as large as (or larger than) between-class distance.
+Summarize first-channel Wasserstein-1 distances within and between classes.
+Use figure2 for the four-panel plot or --fig-dir for per-dataset plots.
 
 Usage::
 
@@ -30,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ..config import DATA_DIR, DATASETS, FIG_DIR
+from ..config import DATA_DIR, DATASETS, DISTRIBUTION_CSV, FIG_DIR
 from ..dataloader.tsfile import first_channel_values, load_dataset
 from ..utils.wasserstein import minmax_normalize, wasserstein1
 
@@ -84,7 +74,7 @@ def select_two_classes(M, classes, override=None):
     return int(order[0]), int(order[1])
 
 
-def analyze(name: str, data_dir: Path, fig_dir: Path, class_override=None) -> dict:
+def analyze(name: str, data_dir: Path, fig_dir: Path | None = None, class_override=None) -> dict:
     print(f"\n=== {name} ===")
     X_train, y_train, X_test, y_test, meta = load_dataset(name, data_dir)
     classes = np.unique(np.concatenate([y_train, y_test]))
@@ -104,7 +94,6 @@ def analyze(name: str, data_dir: Path, fig_dir: Path, class_override=None) -> di
 
     # --- cross-set dissimilarity matrix ---
     M = build_dissimilarity(X_train, y_train, X_test, y_test, classes)
-    M_norm = minmax_normalize(M)
 
     # --- within-set matrices (to support the within-vs-between observation) ---
     M_train = build_within_matrix(X_train, y_train, classes)
@@ -118,7 +107,20 @@ def analyze(name: str, data_dir: Path, fig_dir: Path, class_override=None) -> di
     print(f"  between-class (within train, mean off-diag) = {between_class_within_train:.4f}")
     print(f"  between-class (within test,  mean off-diag) = {between_class_within_test:.4f}")
 
-    # --- select the two classes shown in the histogram panel ---
+    if fig_dir is not None:
+        plot_dataset(name, fig_dir, X_train, y_train, X_test, y_test, M, classes, class_override)
+
+    return {
+        "dataset": name,
+        "n_classes": int(len(classes)),
+        "overall_w1": overall_w1,
+        "within_class_cross_set": within_class_cross_set,
+        "between_class_train": between_class_within_train,
+        "between_class_test": between_class_within_test,
+    }
+
+
+def plot_dataset(name, fig_dir, X_train, y_train, X_test, y_test, M, classes, class_override):
     i1, i2 = select_two_classes(M, classes, class_override)
     c1, c2 = classes[i1], classes[i2]
     train_c1 = first_channel_values(X_train, y_train, c1)
@@ -162,7 +164,7 @@ def analyze(name: str, data_dir: Path, fig_dir: Path, class_override=None) -> di
     ax.legend(fontsize=8)
 
     ax = axes[1]
-    im = ax.imshow(M_norm, cmap="viridis", aspect="auto")
+    im = ax.imshow(minmax_normalize(M), cmap="viridis", aspect="auto")
     ax.set_title(f"{name} -- W1 dissimilarity (min-max)")
     ax.set_xlabel("test class")
     ax.set_ylabel("train class")
@@ -178,15 +180,6 @@ def analyze(name: str, data_dir: Path, fig_dir: Path, class_override=None) -> di
     fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"  saved figure -> {out}")
-
-    return {
-        "dataset": name,
-        "n_classes": int(len(classes)),
-        "overall_w1": overall_w1,
-        "within_class_cross_set": within_class_cross_set,
-        "between_class_train": between_class_within_train,
-        "between_class_test": between_class_within_test,
-    }
 
 
 def _shape_str(X) -> str:
@@ -208,25 +201,25 @@ def main() -> None:
         "(default: auto-pick the two most-shifted classes).",
     )
     parser.add_argument("--data-dir", default=str(DATA_DIR))
-    parser.add_argument("--fig-dir", default=str(FIG_DIR))
+    parser.add_argument("--fig-dir", type=Path, help="Also save individual dataset plots here.")
     args = parser.parse_args()
 
-    class_override = args.classes if args.classes else None
+    fig_dir = args.fig_dir or (FIG_DIR if args.classes else None)
     keys = args.datasets if args.datasets else list(DATASETS)
     rows = []
     for key in keys:
         if key not in DATASETS:
             print(f"[warn] unknown dataset key '{key}' (known: {', '.join(DATASETS)})")
             continue
-        rows.append(analyze(DATASETS[key], Path(args.data_dir), Path(args.fig_dir), class_override))
+        rows.append(analyze(DATASETS[key], Path(args.data_dir), fig_dir, args.classes))
 
     if rows:
         import pandas as pd
 
         summary = pd.DataFrame(rows)
-        summary_path = Path(args.fig_dir) / "distribution_discrepancy_summary.csv"
-        summary.to_csv(summary_path, index=False)
-        print(f"\nSummary saved -> {summary_path}")
+        DISTRIBUTION_CSV.parent.mkdir(parents=True, exist_ok=True)
+        summary.to_csv(DISTRIBUTION_CSV, index=False, lineterminator="\n")
+        print(f"\nSummary saved -> {DISTRIBUTION_CSV}")
         print(summary.to_string(index=False))
 
 

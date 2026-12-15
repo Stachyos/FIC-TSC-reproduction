@@ -13,7 +13,7 @@ PEMS-SF, SelfRegulationSCP1). Each panel contains:
 Usage::
 
     python -m experiments.preliminary.analysis.figure2                 # all four panels
-    python -m experiments.preliminary.analysis.figure2 --fig-dir outputs/figures
+    python -m experiments.preliminary.analysis.figure2 --no-pems-2class  # all seven PEMS-SF classes
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 
-from ..config import FIG_DIR
+from ..config import DISTRIBUTION_FIG, FIG_DIR
 from ..dataloader.tsfile import first_channel_values, load_dataset
 from ..utils.wasserstein import minmax_normalize, wasserstein1
 
@@ -162,10 +162,13 @@ def main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", default="figure2", help="output filename (without extension)")
+    parser.add_argument(
+        "--output", default=DISTRIBUTION_FIG.stem, help="filename without extension"
+    )
     parser.add_argument(
         "--pems-2class",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=True,
         help="show only the two selected classes (2x2) in the PEMS-SF dissimilarity matrix",
     )
     parser.add_argument("--fig-dir", default=str(FIG_DIR))
